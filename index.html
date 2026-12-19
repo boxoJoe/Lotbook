@@ -254,7 +254,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .dh .px{margin-left:auto}
 .dsec{margin-top:16px}
 .dsec>h2{margin-bottom:8px}
-.rd{font-size:15.5px;line-height:1.55;margin:0;color:var(--ink)}
+.rd{font-size:15.5px;line-height:1.55;margin:0 0 12px;color:var(--ink)}.rdh{font-size:15.5px;font-weight:600;margin:16px 0 6px}
 .dnews a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.35}
 .dnews a small{display:block;color:var(--mute);font-size:11.5px;font-weight:400;margin-top:2px}
 .dnews a:last-child{border-bottom:0}
@@ -963,7 +963,31 @@ const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.r
 const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
 const NBY={};const nkey=i=>{NBY[i.u]=i;return i.u};
 function openReader(i){if(!i)return;
-  openSheet(`<div class="mute" style="font-size:12.5px;margin-bottom:6px">${esc(newsSrc(i))} · ${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3>${i.d?`<p class="rd">${esc(i.d)}</p>`:'<p class="note" style="margin:0 0 4px">This feed gave no summary for this story.</p>'}<div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><a class="btn pri" style="flex:1;text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Read the full article</a><button type="button" class="btn" id="rd-x">Close</button></div><p class="note">Summary from the publisher’s feed. The full article opens on the publisher’s site.</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet});
+  openSheet(`<div class="mute" style="font-size:12.5px;margin-bottom:6px">${esc(newsSrc(i))} · ${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note">Text from ${esc(newsSrc(i))}, loaded for reading here through a reader service (r.jina.ai).</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet;
+    const body=s.querySelector('#rd-body'),show=paras=>{if(!body.isConnected||body.dataset.u!==i.u)return;
+      if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
+      body.textContent='';for(const t of paras){const el=document.createElement(t.h?'h4':'p');el.className=t.h?'rdh':'rd';el.textContent=t.x;body.appendChild(el)}};
+    body.dataset.u=i.u;articleText(i).then(show)});
+}
+const ART={};
+function cleanArticle(raw,title){
+  let t=String(raw||'');const k=t.indexOf('Markdown Content:');if(k>=0)t=t.slice(k+17);
+  t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,'').replace(/[*_`]{1,3}/g,'').replace(/\r/g,'');
+  const nt=(title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),out=[];
+  for(let line of t.split(/\n+/)){line=line.trim();if(!line)continue;
+    const h=/^#{1,6}\s+/.test(line);line=line.replace(/^#{1,6}\s+/,'').replace(/^[-•>]\s+/,'').replace(/\s+/g,' ').trim();
+    if(line.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===nt)continue;
+    if(h){if(line.length>3&&line.length<110)out.push({h:1,x:line});continue}
+    if(line.length<60||!/[.!?”"’)]$/.test(line))continue;                 /* menus, bylines, buttons, captions */
+    if(/^(sign in|subscribe|advertisement|read more|related|share this|follow us|copyright|©|by clicking|we use cookies)/i.test(line))continue;
+    out.push({x:line})}
+  while(out.length&&out.at(-1).h)out.pop();
+  const paras=out.filter(o=>!o.h);return paras.length>=2&&paras.reduce((a,o)=>a+o.x.length,0)>500?out.slice(0,120):null;
+}
+function articleText(i){
+  if(ART[i.u]!==undefined)return Promise.resolve(ART[i.u]);
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
+  return fetch('https://r.jina.ai/'+i.u,{signal:c.signal,headers:{Accept:'text/plain'}}).then(r=>r.ok?r.text():Promise.reject()).then(t=>(ART[i.u]=cleanArticle(t,i.t))).catch(()=>null).finally(()=>clearTimeout(tm));
 }
 const newsFor=(sym,n)=>NEWS.items.filter(i=>i.s.includes(sym)).slice(0,n);
 function renderNews(){
