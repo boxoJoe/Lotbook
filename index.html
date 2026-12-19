@@ -45,7 +45,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + var(--safe-b))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
 nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);border-radius:12px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
@@ -143,23 +143,23 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .lot.hd{font-size:11px;color:var(--mute);padding:8px 0 4px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
 .stw{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100dvh - 205px - env(safe-area-inset-bottom));border-radius:0 0 var(--r) var(--r)}
-.st{--cols:84px 84px 92px 100px 84px 74px 74px 84px 80px 104px;font-size:13px;min-width:max-content}
-.sr{display:grid;grid-template-columns:var(--cols);gap:8px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.st{--cols:58px 70px 86px 96px 84px 74px 74px 84px 80px 104px;font-size:13px;min-width:max-content}
+.sr{display:grid;grid-template-columns:var(--cols);gap:6px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line)}
 .sr>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sr>:first-child,.sl .lr>:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--panel);margin-left:-14px;padding-left:14px;box-shadow:8px 0 0 0 var(--panel)}
+.sr>:first-child,.sl .lr>:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--panel);margin-left:-10px;padding-left:10px;box-shadow:6px 0 0 0 var(--panel)}
 .sr b{font-weight:600;font-size:14px}.sr small{display:block;font-size:11.5px;color:var(--mute)}
-.sr.hd{font-size:11px;color:var(--mute);padding:6px 14px 8px;position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line)}
+.sr.hd{font-size:11px;color:var(--mute);padding:6px 10px 8px;position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line)}
 .sr.hd>:first-child{z-index:4}
 .sr .sp{overflow:visible}.sr .sp svg{display:block;width:96px;height:26px;margin:0 0 0 auto}
 .sr.hd button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;width:100%;text-align:inherit;min-height:32px}
 .sr.hd button[aria-sort]{color:var(--ink);font-weight:600}
-.sr.hd>button:first-child{background:var(--panel);padding-left:14px}
+.sr.hd>button:first-child{background:var(--panel);padding-left:10px}
 button.sr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:inherit;min-height:52px}
 button.sr[aria-expanded=true],button.sr[aria-expanded=true]>:first-child{background:var(--panel2)}
-button.sr[aria-expanded=true]>:first-child,.sl .lr>:first-child{box-shadow:8px 0 0 0 var(--panel2)}
+button.sr[aria-expanded=true]>:first-child,.sl .lr>:first-child{box-shadow:6px 0 0 0 var(--panel2)}
 .sr.tot{font-weight:600;border-bottom:0}
-.sl{background:var(--panel2);padding:2px 14px 8px;border-bottom:1px solid var(--line)}
-.sl .lr{display:grid;grid-template-columns:var(--cols);gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.sl{background:var(--panel2);padding:2px 10px 8px;border-bottom:1px solid var(--line)}
+.sl .lr{display:grid;grid-template-columns:var(--cols);gap:6px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
 .sl .lr:first-child{border-top:0}
 .sl .lr>*{text-align:right;white-space:nowrap}
 .sl .lr>:first-child{background:var(--panel2)}
@@ -216,15 +216,14 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 </div></header>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" data-v="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Overview</button>
-  <button role="tab" data-v="summary" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Summary</button>
+  <button role="tab" data-v="summary" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Summary</button>
   <button role="tab" data-v="holdings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Holdings</button>
   <button role="tab" data-v="realized" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Realized</button>
   <button role="tab" data-v="data" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
 </nav>
 
 <main class="wrap">
-  <section class="view on" id="v-overview">
+  <section class="view on" id="v-summary">
     <div class="hero">
       <div class="lbl">Portfolio value</div>
       <div class="big" id="pv">—</div>
@@ -245,10 +244,8 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
         <div class="lg" id="plg"></div>
       </div>
     </div>
-  </section>
-
-  <section class="view" id="v-summary">
-    <div class="tools"><div class="seg" id="sumSpark" aria-label="Trend period"></div></div>
+    <div class="hrow" style="margin:20px 0 10px"><h2>Holdings</h2></div>
+    <div class="tools" style="margin-top:-4px"><div class="seg" id="sumSpark" aria-label="Trend period"></div></div>
     <div class="card" style="padding:0;overflow:hidden">
       <div class="stw"><div class="st" id="sumTable"></div></div>
     </div>
@@ -691,7 +688,7 @@ function renderSummary(H){
 <span>${c0(h.value)}</span><span>${sh(h.shares)}</span><span>${px(h.avg)}</span><span>${c0(h.cost)}</span><span class="${cls(h.gainp)}">${pct(h.gainp)}</span><span class="sp">${sparkSVG(series(h.sym,S.prefs.spark),96,26)}</span></button>`;
     if(o)html+=`<div class="sl">${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
       const dg=q.price!=null&&q.prev?l.rem*(q.price-(l.date>=(q.day||today())?l.price:q.prev)):null;
-      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span class="${cls(dg)}">${sc0(dg)}</span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}</span><span>${sh(l.rem)}</span><span>${px(l.price)}</span><span>${c0(l.rem*l.price)}</span><span class="${cls(gp)}">${pct(gp)}</span><span></span></div>`}).join('')}</div>`;
+      return`<div class="lr"><span>${fdate(l.date).replace(/\/(\d\d)(\d\d)$/,'/$2')}<small>${lt?'Long':'Short'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span class="${cls(dg)}">${sc0(dg)}</span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}</span><span>${sh(l.rem)}</span><span>${px(l.price)}</span><span>${c0(l.rem*l.price)}</span><span class="${cls(gp)}">${pct(gp)}</span><span></span></div>`}).join('')}</div>`;
   }
   html+=`<div class="sr tot"><span>Total</span><span></span><span class="${cls(day)}">${sc0(day)}<small class="${cls(day)}">${pct(dayp)}</small></span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span>${c0(val)}</span><span></span><span></span><span>${c0(cost)}</span><span class="${cls(val-cost)}">${pct((val/cost-1)*100)}</span><span></span></div>`;
   el.innerHTML=html;
@@ -814,7 +811,7 @@ document.body.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
   const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
   const t=e.target.closest('[data-act],.tile');if(!t)return;
-  if(t.classList.contains('tile')){openSym.add(t.dataset.sym);show('holdings');const el=$('h-'+t.dataset.sym);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)}return}
+  if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});const w=el.closest('.stw');w.scrollTop=el.offsetTop-40}return}
   const a=t.dataset.act,sym=t.dataset.sym;
   if(a==='lots'){openSym.has(sym)?openSym.delete(sym):openSym.add(sym);renderHoldings(holdings())}
   else if(a==='add')lotSheet(sym);
@@ -843,7 +840,7 @@ const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
-const h0=location.hash.slice(1);if(['overview','summary','holdings','realized','data'].includes(h0))show(h0);
+const h0=location.hash.slice(1);if(['summary','holdings','realized','data'].includes(h0))show(h0);else if(h0==='overview')show('summary');
 setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
 }
 </script>
