@@ -276,7 +276,7 @@ def readable_stats(text):
         if len(line) >= 60 and re.search(r"[.!?\"”’)]$", line) and not BOILER.search(line):
             paras += 1
             kept += len(line)
-    return paras >= 3 and kept >= 900, kept, paras
+    return paras >= 2 and kept >= 500, kept, paras
 
 
 def test_domain(url):
