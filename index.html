@@ -45,7 +45,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;padding:6px 4px calc(6px + var(--safe-b))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior:none;touch-action:pan-x;scrollbar-width:none;padding:6px 4px calc(6px + var(--safe-b))}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:1 0 46px;background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:-.01em;white-space:nowrap;color:var(--mute);border-radius:12px}
 nav.tabs button svg{width:22px;height:22px}
@@ -1251,7 +1251,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function show(v){if(v==='data')v='settings';if(v==='overview')v='summary';if(!TABS[v])v=tabOrder()[0];curTab=v;
   if(det&&!isWide()){det=null;document.body.classList.remove('dt')}
   buildNav();document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0});
-  $('nav').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+  const nv=$('nav'),sb=nv.querySelector('[aria-selected=true]');if(sb&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,sb.offsetLeft-(nv.clientWidth-sb.offsetWidth)/2)}
 document.body.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
   const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
@@ -1292,6 +1292,13 @@ if(!SEED_LOTS.length)$('resetCard').hidden=true;
 const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized();drawDetChart()});ro.observe($('heat'));ro.observe($('perf'));ro.observe($('detail'));
 function setDims(){const r=document.documentElement,rail=r.classList.contains('railin');r.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');r.style.setProperty('--nh',(rail?0:$('nav').offsetHeight)+'px')}
 addEventListener('resize',()=>setTimeout(setDims,200));
+/* iOS can leave the fixed tab bar floating after the keyboard closes: re-pin it */
+{const vv=window.visualViewport;let kb=false;
+ const repin=()=>{const n=$('nav');n.style.transform='translateZ(0)';scrollTo(scrollX,scrollY);requestAnimationFrame(()=>{n.style.transform=''})};
+ const chk=()=>{const open=!!vv&&innerHeight-vv.height>120||(!vv&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''));if(kb&&!open)[0,120,400].forEach(t=>setTimeout(repin,t));kb=open;document.documentElement.classList.toggle('kb',open)};
+ if(vv){vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk)}
+ document.addEventListener('focusout',()=>[60,300,700].forEach(t=>setTimeout(()=>{chk();if(!kb)repin()},t)));
+ document.addEventListener('focusin',()=>setTimeout(chk,300));}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
