@@ -25,7 +25,6 @@ GENERAL_FEEDS = [
     ("mw-pulse", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"),
     ("axios", "https://api.axios.com/feed/"),
     ("techcrunch", "https://techcrunch.com/feed/"),
-    ("yahoo-top", "https://finance.yahoo.com/news/rssindex"),
 ]
 PUBLISHERS = {
     "reuters.com": "Reuters", "cnbc.com": "CNBC", "axios.com": "Axios", "apnews.com": "AP",
