@@ -1,42 +1,32 @@
-"""Fetch quotes and price history for symbols.txt into data/prices.json (used by the Lotbook page)."""
-import json, time, urllib.request, urllib.parse, datetime, sys, os
+"""Fetch prices and history for symbols.txt into data/prices.json (read by the Lotbook page).
+
+Uses yfinance batch downloads, which handle Yahoo's cookies and rate limits far better
+than raw requests from a cloud runner.
+"""
+import json, os, sys, time, datetime
+import yfinance as yf
 
 INDICES = ["^GSPC", "^IXIC", "^DJI", "^RUT"]
-HOSTS = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
-UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
-def chart(sym, rng, iv):
-    q = urllib.parse.urlencode({"range": rng, "interval": iv, "includePrePost": "false"})
-    last = None
+def frame(tickers, **kw):
     for attempt in range(3):
-        for h in HOSTS:
-            url = f"{h}/v8/finance/chart/{urllib.parse.quote(sym)}?{q}"
-            try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
-                    j = json.load(r)
-                res = j["chart"]["result"][0]
-                return res
-            except Exception as e:  # noqa
-                last = e
-        time.sleep(2 + attempt * 3)
-    raise RuntimeError(f"{sym} {rng}: {last}")
+        try:
+            df = yf.download(tickers, group_by="ticker", auto_adjust=False, progress=False, threads=True, **kw)
+            if df is not None and not df.empty:
+                return df
+        except Exception as e:  # noqa
+            print("download error", kw, e, file=sys.stderr)
+        time.sleep(5 + attempt * 10)
+    return None
 
 
-def series(res):
-    off = res["meta"].get("gmtoffset", 0) or 0
-    q = res["indicators"]["quote"][0]
-    t, c, h, l, o = [], [], [], [], []
-    for i, ts in enumerate(res.get("timestamp") or []):
-        cl = q["close"][i]
-        if cl is None:
-            continue
-        t.append(datetime.datetime.utcfromtimestamp(ts + off).strftime("%Y-%m-%d"))
-        c.append(round(cl, 4))
-        h.append(q["high"][i] if q["high"][i] is not None else cl)
-        l.append(q["low"][i] if q["low"][i] is not None else cl)
-        o.append(q["open"][i] if q["open"][i] is not None else cl)
-    return t, c, h, l, o
+def col(df, sym, field):
+    try:
+        s = df[sym][field] if len(df.columns.levels[0]) > 1 or sym in df.columns.levels[0] else df[field]
+    except Exception:
+        return None
+    return s.dropna()
 
 
 def main():
@@ -49,54 +39,72 @@ def main():
             old = json.load(open(path))
         except Exception:
             old = {}
-    out = {"at": int(time.time()), "q": {}, "d": {}, "i": {}, "w": {}}
     now = datetime.datetime.utcnow()
-    need_weekly = not old.get("w") or now.hour == 22 or os.environ.get("FULL") == "1"
-    fails = 0
+    full = os.environ.get("FULL") == "1" or not old.get("w") or now.hour >= 22
+
+    daily = frame(syms, period="1y", interval="1d")
+    intra = frame(syms, period="1d", interval="5m")
+    weekly = frame(syms, period="5y", interval="1wk") if full else None
+    if daily is None:
+        print("No daily data; keeping old file", file=sys.stderr)
+        sys.exit(1)
+
+    out = {"at": int(time.time()), "q": {}, "d": {}, "i": {}, "w": {}}
+    ok = 0
     for s in syms:
-        try:
-            r1 = chart(s, "1d", "5m")
-            m = r1["meta"]
-            _, c1, h1, l1, o1 = series(r1)
-            q = {
-                "name": m.get("longName") or m.get("shortName") or s,
-                "price": m.get("regularMarketPrice"),
-                "prev": m.get("chartPreviousClose") or m.get("previousClose"),
-                "open": o1[0] if o1 else None,
-                "hi": m.get("regularMarketDayHigh") or (max(h1) if h1 else None),
-                "lo": m.get("regularMarketDayLow") or (min(l1) if l1 else None),
-                "hi52": m.get("fiftyTwoWeekHigh"),
-                "lo52": m.get("fiftyTwoWeekLow"),
-                "mstate": m.get("marketState", ""),
-                "mtime": m.get("regularMarketTime"),
-            }
-            out["i"][s] = [round(x, 4) for x in c1]
-            rd = chart(s, "1y", "1d")
-            t, c, h, l, _ = series(rd)
-            out["d"][s] = {"t": t, "c": c}
-            if h:
-                q["hi52"] = q["hi52"] or max(h)
-                q["lo52"] = q["lo52"] or min(l)
-            out["q"][s] = q
-            if need_weekly:
-                rw = chart(s, "5y", "1wk")
-                tw, cw, *_ = series(rw)
-                out["w"][s] = {"t": tw, "c": cw}
-            elif s in old.get("w", {}):
-                out["w"][s] = old["w"][s]
-        except Exception as e:
-            fails += 1
-            print("FAILED", s, e, file=sys.stderr)
+        c = col(daily, s, "Close")
+        if c is None or len(c) < 2:
+            print("FAILED", s, file=sys.stderr)
             for k in ("q", "d", "i", "w"):
                 if s in old.get(k, {}):
                     out[k][s] = old[k][s]
-        time.sleep(0.4)
-    if fails == len(syms):
-        print("All symbols failed; keeping old file", file=sys.stderr)
-        sys.exit(1)
+            continue
+        ok += 1
+        h, l, o = col(daily, s, "High"), col(daily, s, "Low"), col(daily, s, "Open")
+        t = [d.strftime("%Y-%m-%d") for d in c.index]
+        out["d"][s] = {"t": t, "c": [round(float(x), 4) for x in c.values]}
+        price = float(c.iloc[-1])
+        ic = col(intra, s, "Close") if intra is not None else None
+        if ic is not None and len(ic):
+            out["i"][s] = [round(float(x), 4) for x in ic.values]
+            if ic.index[-1].strftime("%Y-%m-%d") == t[-1]:
+                price = float(ic.iloc[-1])
+        last = t[-1]
+        out["q"][s] = {
+            "name": (old.get("q", {}).get(s, {}) or {}).get("name"),
+            "price": round(price, 4),
+            "prev": round(float(c.iloc[-2]), 4),
+            "open": round(float(o.iloc[-1]), 4) if o is not None and len(o) else None,
+            "hi": round(float(h.iloc[-1]), 4) if h is not None and len(h) else None,
+            "lo": round(float(l.iloc[-1]), 4) if l is not None and len(l) else None,
+            "hi52": round(float(h.max()), 4) if h is not None and len(h) else None,
+            "lo52": round(float(l.min()), 4) if l is not None and len(l) else None,
+            "day": last,
+        }
+        if weekly is not None:
+            wc = col(weekly, s, "Close")
+            if wc is not None and len(wc):
+                out["w"][s] = {"t": [d.strftime("%Y-%m-%d") for d in wc.index], "c": [round(float(x), 4) for x in wc.values]}
+        elif s in old.get("w", {}):
+            out["w"][s] = old["w"][s]
+
+    # company names, fetched once and then kept
+    for s in syms:
+        if s.startswith("^") or out["q"].get(s, {}).get("name"):
+            continue
+        try:
+            info = yf.Ticker(s).get_info()
+            if s in out["q"]:
+                out["q"][s]["name"] = info.get("longName") or info.get("shortName")
+        except Exception:
+            pass
+        time.sleep(0.5)
+
     os.makedirs("data", exist_ok=True)
     json.dump(out, open(path, "w"), separators=(",", ":"))
-    print(f"ok: {len(syms) - fails}/{len(syms)} symbols")
+    print(f"ok: {ok}/{len(syms)} symbols")
+    if ok == 0:
+        sys.exit(1)
 
 
 main()
