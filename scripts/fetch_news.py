@@ -42,6 +42,9 @@ GENERAL_FEEDS = [
     ("investing-news", "https://www.investing.com/rss/news_25.rss"),
     ("foxbusiness", "https://moxie.foxbusiness.com/google-publisher/markets.xml"),
     ("fed-press", "https://www.federalreserve.gov/feeds/press_all.xml"),
+    ("investopedia-alt", "https://www.investopedia.com/feedbuilder/feed/getfeed/?feedName=rss_headline"),
+    ("investing-alt", "https://www.investing.com/rss/news.rss"),
+    ("investing-stocks", "https://www.investing.com/rss/news_25.rss"),
     ("sec-press", "https://www.sec.gov/news/pressreleases.rss"),
 ]
 # Subscription publishers: opened in the publisher's own app/site, never readability-tested, flagged x:1.
@@ -58,6 +61,10 @@ EXT_FEEDS = [
     ("law360-securities", "https://www.law360.com/securities/rss"),
     ("law360-corporate", "https://www.law360.com/corporate/rss"),
     ("law360-technology", "https://www.law360.com/technology/rss"),
+    ("law360-alt", "https://www.law360.com/articles/rss"),
+    ("law360-markets", "https://www.law360.com/rss"),
+    ("spglobal-ratings-alt", "https://www.spglobal.com/ratings/en/rss-feed"),
+    ("spglobal-commodity-alt", "https://www.spglobal.com/commodityinsights/en/rss-feed"),
     ("spglobal-mi", "https://www.spglobal.com/marketintelligence/en/news-insights/rss"),
     ("spglobal-ratings", "https://www.spglobal.com/ratings/en/rss"),
     ("spglobal-commodity", "https://www.spglobal.com/commodityinsights/en/rss"),
@@ -478,11 +485,13 @@ def keep_old_or_write(items, now, path=OUT, dom=None):
 
 def main():
     now = int(time.time())
+    t_start = time.time()
     syms = [s for s in all_symbols() if not s.startswith("^")]
     key = os.environ.get("FINNHUB_KEY", "").strip()
     counts = {"finnhub": 0, "yahoo": 0, "google": 0, "nasdaq": 0}
     errors = {"finnhub": 0, "yahoo": 0, "google": 0, "nasdaq": 0}
     nasdaq_streak = 0
+    sym_hint = [""]
     per = {}
 
     def run(name, fn, *a):
@@ -492,12 +501,15 @@ def main():
             return r
         except Exception as e:  # noqa
             errors[name] += 1
+            if name == "nasdaq" and errors[name] <= 3:
+                print(f"nasdaq failed ({sym_hint[0]}):", type(e).__name__, getattr(e, "code", ""))
             if name != "nasdaq":
                 print(f"{name} failed:", type(e).__name__, file=sys.stderr)
             return []
 
     for n, s in enumerate(syms):
         got = []
+        sym_hint[0] = s
         if key:
             got += run("finnhub", src_finnhub, s, key, now)
         got += run("yahoo", src_yahoo, s)
@@ -520,7 +532,7 @@ def main():
             try:
                 return name, parse_rss(http_get(url, timeout=8, retries=0)), None
             except Exception as e:  # noqa
-                return name, [], type(e).__name__
+                return name, [], type(e).__name__ + (f" {e.code}" if hasattr(e, "code") else "")
 
         t0 = time.time()
         feeds = GENERAL_FEEDS + EXT_FEEDS
@@ -554,7 +566,7 @@ def main():
     msg = sum(1 for i in items if i.get("m"))
     print(f"tickers: {len(syms)}; raw items finnhub={counts['finnhub']} yahoo={counts['yahoo']} google={counts['google']} nasdaq={counts['nasdaq']}; "
           f"source errors finnhub={errors['finnhub']} yahoo={errors['yahoo']} google={errors['google']}; "
-          f"kept {len(items)} (r={sum(1 for i in items if i.get('r'))}, x={sum(1 for i in items if i.get('x'))}, market={msg}); {'written' if wrote else 'not written'}")
+          f"news step {time.time() - t_start:.0f}s; nasdaq errors={errors['nasdaq']}; kept {len(items)} (r={sum(1 for i in items if i.get('r'))}, x={sum(1 for i in items if i.get('x'))}, market={msg}); {'written' if wrote else 'not written'}")
 
 
 if __name__ == "__main__":
