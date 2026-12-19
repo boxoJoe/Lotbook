@@ -45,13 +45,14 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
-nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);border-radius:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;padding:6px 4px calc(6px + var(--safe-b))}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:1 0 52px;background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;white-space:nowrap;color:var(--mute);border-radius:12px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
 nav.tabs button[aria-selected=true] svg{color:var(--acc)}
-html.railin nav.tabs{top:0;left:auto;width:env(safe-area-inset-right);grid-template-columns:1fr;align-content:end;gap:6px;border-top:0;border-left:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 2px calc(16px + var(--safe-b))}html.railin nav.tabs button{font-size:9.5px;min-height:58px;padding:8px 0}html.railin body{padding-right:env(safe-area-inset-right)}html.railin .wrap{padding-bottom:calc(24px + var(--safe-b))}html.railin .stw{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}html.railin .toast{bottom:calc(24px + var(--safe-b))}
-@media(min-width:900px){nav.tabs{padding-left:calc(50% - 360px);padding-right:calc(50% - 360px)}}
+html.railin nav.tabs{display:grid;overflow:visible;top:0;left:auto;width:env(safe-area-inset-right);grid-template-columns:1fr;align-content:end;gap:6px;border-top:0;border-left:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 2px calc(16px + var(--safe-b))}html.railin nav.tabs button{font-size:9.5px;min-height:58px;padding:8px 0}html.railin body{padding-right:env(safe-area-inset-right)}html.railin .wrap{padding-bottom:calc(24px + var(--safe-b))}html.railin .stw{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}html.railin .toast{bottom:calc(24px + var(--safe-b))}
+@media(min-width:800px){nav.tabs{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}}
 
 section.view{display:none;padding-top:16px}section.view.on{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -79,7 +80,7 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .fold summary .mute{font-size:13px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fold summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .2s}
 .fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
-@media(min-width:900px){.ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:800px){.ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 /* segmented */
 .seg{display:inline-flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
@@ -168,15 +169,15 @@ button.sr[aria-expanded=true]>:first-child,.sl .lr>:first-child{box-shadow:6px 0
 .sr.tot>:first-child{z-index:4}
 .sl{background:var(--panel2);padding:2px 10px 8px;border-bottom:1px solid var(--line)}
 .sl .lr{display:grid;grid-template-columns:var(--cols);gap:6px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
-.sl .lr:first-child{border-top:0}
+.sl .lr:first-of-type{border-top:0}
 .sl .lr>*{text-align:right;white-space:nowrap}
 .sl .lr>:first-child{background:var(--panel2)}
 .sl .lr small{display:block;font-size:11px;color:var(--mute)}
-@media(min-width:900px){.st{--cols:minmax(90px,1.2fr) repeat(8,minmax(80px,1fr)) 110px;min-width:0}}
+@media(min-width:800px){.st{--cols:minmax(90px,1.2fr) repeat(8,minmax(80px,1fr)) 110px;min-width:0}}
 
 /* realized */
 .rz{display:grid;gap:16px}
-@media(min-width:900px){.rz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:800px){.rz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .sale{padding:12px 0;border-bottom:1px solid var(--line)}
 .sale:last-child{border-bottom:0}
 .sale .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -221,6 +222,61 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .kpis{gap:8px}.kpi{padding:10px 12px}
 .h{padding:12px 10px 10px}
 }
+
+/* watchlist, taxes, news, detail, settings */
+.wt{--cols:64px 70px 74px 74px 70px 70px 118px 118px 104px}
+.tt{--cols:58px 62px 92px 96px 84px 74px 74px 84px}
+@media(min-width:800px){.wt{--cols:minmax(90px,1.2fr) repeat(5,minmax(70px,1fr)) minmax(118px,1.3fr) minmax(118px,1.3fr) 110px}.tt{--cols:minmax(80px,1.2fr) repeat(7,minmax(74px,1fr))}}
+.sr .tag,.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:5px;padding:0 5px;background:var(--panel2);color:var(--mute);vertical-align:1px}
+.tag.lt{color:var(--up)}.tag.st{color:var(--acc)}
+.slb{position:sticky;left:0;width:max-content;padding:6px 0 2px}
+.addrow{display:flex;gap:8px;margin-bottom:12px}
+.addrow input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;text-transform:uppercase}
+.addrow input::placeholder{text-transform:none}
+.soon{display:grid;gap:0}
+.soon button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:52px;font-size:13px}
+.soon button:last-child{border-bottom:0}
+.soon small{color:var(--mute);font-size:12px;display:block}
+.soon .r{text-align:right}
+.ytab{display:grid;grid-template-columns:3.5em repeat(3,minmax(0,1fr));gap:6px 10px;font-size:13px;align-items:center}
+.ytab>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytab>:nth-child(4n+1){text-align:left}
+.ytab .hdc{font-size:11px;color:var(--mute)}
+.tx{display:grid;gap:16px;margin-top:16px}
+@media(min-width:800px){.tx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.nl{display:grid;gap:10px}
+@media(min-width:800px){.nl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ni{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+.ni a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.35;display:block}
+.ni a:active{opacity:.7}
+.ni .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.chip{border:0;background:var(--panel2);color:var(--ink);border-radius:7px;font-size:11.5px;font-weight:600;padding:0 8px;min-height:26px}
+.dh{display:flex;align-items:center;gap:10px;padding:10px 0;position:sticky;top:var(--hh,62px);background:var(--bg);z-index:6}
+.dh .px{margin-left:auto}
+.dsec{margin-top:16px}
+.dsec>h2{margin-bottom:8px}
+.dnews a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.35}
+.dnews a small{display:block;color:var(--mute);font-size:11.5px;font-weight:400;margin-top:2px}
+.dnews a:last-child{border-bottom:0}
+#detail{display:none;padding-top:0}
+body.dt #detail{display:block}
+#detail .perf{height:220px}
+#detail .stats{border-top:0}
+@media(max-width:799px){body.dt section.view.on{display:none}}
+@media(min-width:800px){
+:root{--dw:min(46vw,560px)}
+body.dt .wrap{max-width:none;margin:0;padding-right:calc(var(--dw) + 16px)}
+body.dt #detail{position:fixed;right:0;top:var(--hh,62px);bottom:var(--nh,70px);width:var(--dw);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-left:1px solid var(--line);background:var(--bg);padding:0 16px 20px;z-index:5}
+body.dt .dh{top:0}
+body.dt .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.dt .ov,body.dt .rz,body.dt .tx,body.dt .nl,body.dt .grid{grid-template-columns:minmax(0,1fr)}
+body.dt #detail .perf{height:200px}
+}
+.ord{display:grid;margin-top:8px}
+.ord div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:500}
+.ord div:last-child{border-bottom:0}
+.ord span{flex:1;display:flex;align-items:center;gap:8px}
+.ord button{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+.ord button:disabled{opacity:.3}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
@@ -232,12 +288,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
   <button class="iconbtn" id="refresh" aria-label="Refresh prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
 </div></header>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" data-v="summary" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Summary</button>
-  <button role="tab" data-v="holdings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Holdings</button>
-  <button role="tab" data-v="realized" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Realized</button>
-  <button role="tab" data-v="data" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
-</nav>
+<nav class="tabs" role="tablist" id="nav"></nav>
 
 <main class="wrap">
   <section class="view on" id="v-summary">
@@ -288,11 +339,42 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
     </div>
   </section>
 
-  <section class="view" id="v-data">
+  <section class="view" id="v-watch">
+    <form class="addrow" id="wf"><input id="w-sym" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Add a ticker, e.g. AAPL" aria-label="Ticker to watch"><button class="btn pri">Add</button></form>
+    <div class="tools"><div class="seg" id="wSpark" aria-label="Trend period"></div></div>
+    <div class="card" id="wCard" style="padding:0;overflow:hidden"><div class="stw"><div class="st wt" id="wTable"></div></div></div>
+    <p class="note" style="margin:10px 2px" id="wNote"></p>
+  </section>
+
+  <section class="view" id="v-news">
+    <div class="tools"><div class="seg" id="nSeg" aria-label="Which stocks"></div><select class="sel" id="nSym" aria-label="Filter by stock"></select></div>
+    <div class="nl" id="nList"></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" id="nMore" hidden>Show more</button></div>
+    <p class="note" style="margin:10px 2px" id="nNote"></p>
+  </section>
+
+  <section class="view" id="v-taxes">
+    <div class="kpis" id="tkpis"></div>
+    <div class="hrow" style="margin:4px 0 10px"><h2>Open lots by tax term</h2></div>
+    <div class="tools" style="margin-top:-4px"><div class="seg" id="tSeg" aria-label="Filter lots"></div></div>
+    <div class="card" id="tCard" style="padding:0;overflow:hidden"><div class="stw"><div class="st tt" id="tTable"></div></div></div>
+    <div class="tx">
+      <div class="card"><div class="hrow"><h2>Turning long-term next</h2></div><div class="soon" id="tSoon"></div></div>
+      <div class="card"><div class="hrow"><h2>Realized gains by year</h2></div><div class="ytab" id="tYears"></div></div>
+    </div>
+    <p class="note" style="margin:10px 2px">A lot is long-term once you have held it more than one year. Tap a lot to open its stock. This is a planning aid, not tax advice.</p>
+  </section>
+
+  <section class="view" id="v-settings">
     <div class="data">
+      <div class="card">
+        <h2>Tab order</h2>
+        <p class="note">The first tab opens when you start Lotbook. Use the arrows to move a tab.</p>
+        <div class="ord" id="ord"></div>
+      </div>
       <div class="card" id="syncCard">
         <h2>Sync across devices</h2>
-        <p class="note">Keeps your lots and sales in a private Gist on your GitHub account, so your phone, iPad and computer all show the same thing. Make an access key once (<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Lotbook" target="_blank" rel="noopener">create one here</a>: keep only the "gist" box ticked, pick "No expiration", tap Generate, then copy it), and paste it on each device.</p>
+        <p class="note">Keeps your lots, sales and watchlist in a private Gist on your GitHub account, so your phone, iPad and computer all show the same thing. Make an access key once (<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Lotbook" target="_blank" rel="noopener">create one here</a>: keep only the "gist" box ticked, pick "No expiration", tap Generate, then copy it), and paste it on each device.</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">GitHub access key<input id="ghk" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
           <div class="row"><button class="btn sm pri" id="link">Connect and sync</button><button class="btn sm" id="syncBtn">Sync now</button><button class="btn sm warn" id="unlink" hidden>Disconnect this device</button></div>
@@ -302,7 +384,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
       </div>
       <div class="card">
         <h2>Back up or move your lots</h2>
-        <p class="note">Your lots and sales are saved in this browser only. Copy the backup and paste it into Lotbook on another device, or keep it somewhere safe.</p>
+        <p class="note">Your lots, sales and watchlist are saved in this browser only. Copy the backup and paste it into Lotbook on another device, or keep it somewhere safe.</p>
         <textarea id="io" spellcheck="false" aria-label="Backup JSON"></textarea>
         <div class="row" style="margin-top:8px">
           <button class="btn sm" id="copy">Copy backup</button>
@@ -313,7 +395,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
       </div>
       <div class="card">
         <h2>Price source</h2>
-        <p class="note">Prices and history are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. Tickers you add are picked up by the job automatically once your sync file ID is saved in the project (see setup).</p>
+        <p class="note">Prices, history and news headlines are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. Tickers you add or watch are picked up by the job automatically once your sync file ID is saved in the project (see setup).</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">Finnhub API key (optional)<input id="fhk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
           <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
@@ -328,6 +410,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
       </div>
     </div>
   </section>
+  <aside id="detail" aria-label="Stock details"></aside>
 </main>
 
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
@@ -368,6 +451,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.lots))S=seed();
 if(!Array.isArray(S.deleted))S.deleted=[];
+if(!Array.isArray(S.watch))S.watch=[];
 S.prefs=Object.assign({spark:'1M',perf:'1Y',sort:'value',fhk:'',relay:''},S.prefs||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const touch=()=>{save();SY.dirty=true;saveSY();schedulePush()};
@@ -418,17 +502,17 @@ async function gh(path,opt={}){
   if(!r.ok)throw new Error('GitHub error '+r.status);
   return r.status===204?null:r.json();
 }
-const docOf=()=>({app:'lotbook',v:1,rev:SY.base,updated:new Date().toISOString(),lots:S.lots,sales:S.sales,deleted:S.deleted.slice(-2000)});
+const docOf=()=>({app:'lotbook',v:1,rev:SY.base,updated:new Date().toISOString(),lots:S.lots,sales:S.sales,watch:S.watch,deleted:S.deleted.slice(-2000)});
 async function readGist(){
   const g=await gh('/gists/'+SY.gist);const f=g.files&&g.files[GFILE];if(!f)throw new Error('Sync file missing in Gist');
   const txt=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
-  const j=JSON.parse(txt||'{}');if(!Array.isArray(j.lots))j.lots=[];if(!Array.isArray(j.sales))j.sales=[];if(!Array.isArray(j.deleted))j.deleted=[];j.rev=+j.rev||0;return j;
+  const j=JSON.parse(txt||'{}');if(!Array.isArray(j.lots))j.lots=[];if(!Array.isArray(j.sales))j.sales=[];if(!Array.isArray(j.deleted))j.deleted=[];j.hasWatch=Array.isArray(j.watch);if(!j.hasWatch)j.watch=[];j.rev=+j.rev||0;return j;
 }
 async function writeGist(doc){await gh('/gists/'+SY.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(doc)}}})})}
 function mergeDocs(remote){
   const del=new Set([...remote.deleted,...S.deleted]);
   const m=(a,b)=>{const map=new Map();for(const x of a)map.set(x.id,x);for(const x of b){const y=map.get(x.id);if(!y||(x.u||0)>=(y.u||0))map.set(x.id,x)}return[...map.values()].filter(x=>!del.has(x.id))};
-  return{lots:m(remote.lots,S.lots),sales:m(remote.sales,S.sales),deleted:[...del]};
+  return{lots:m(remote.lots,S.lots),sales:m(remote.sales,S.sales),watch:m(remote.watch,S.watch),deleted:[...del]};
 }
 let syncing=null,pushT=0;
 function schedulePush(){if(!SY.token)return;clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),900)}
@@ -444,7 +528,7 @@ function syncNow(){if(!SY.token)return Promise.resolve();if(syncing)return synci
     if(r.rev>SY.base||(r.rev===0&&!SY.base)){
       const firstLink=!SY.base;
       if(SY.dirty&&!firstLink){const m=mergeDocs(r);Object.assign(S,m);SY.base=r.rev+1;await writeGist(docOf())}
-      else{S.lots=r.lots;S.sales=r.sales;S.deleted=r.deleted;SY.base=r.rev}
+      else{S.lots=r.lots;S.sales=r.sales;S.deleted=r.deleted;if(r.hasWatch)S.watch=r.watch;else if(S.watch.length){SY.base=r.rev+1;await writeGist(docOf())}if(!(SY.base>r.rev))SY.base=r.rev}
       save();renderAll();
     }else if(SY.dirty){SY.base=Math.max(SY.base,r.rev)+1;await writeGist(docOf())}
     SY.dirty=false;SY.state='ok';SY.at=Date.now();SY.msg='';
@@ -504,6 +588,8 @@ async function finnhub(sym){
   if(!x.hi52){try{const m=await tryFetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(sym)}&metric=all&token=${encodeURIComponent(k)}`);x.hi52=m.metric['52WeekHigh'];x.lo52=m.metric['52WeekLow']}catch(e){}}
 }
 function symbols(){return[...new Set(S.lots.map(l=>l.sym))]}
+const watchSyms=()=>[...new Set(S.watch.map(w=>w.sym))];
+const allSyms=()=>[...new Set([...symbols(),...watchSyms()])];
 function persistCache(){try{const slim={};for(const[s,x]of Object.entries(M)){if(x.src==='snap')continue;slim[s]={...x,w:undefined}}localStorage.setItem(CKEY,JSON.stringify({ts:Date.now(),M:slim}))}catch(e){}}
 
 let busy=false,lastLive=null,lastErr=0,snapAt=0,yahooDead=false;
@@ -521,8 +607,8 @@ async function loadSnapshot(){
 }
 async function refresh(full){
   if(busy)return;busy=true;$('refresh').classList.add('spin');setStatus('load');
-  const gotSnap=await loadSnapshot();if(gotSnap)renderAll();
-  const syms=symbols(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
+  const gotSnap=await loadSnapshot();loadNews().then(ok=>ok&&renderNews());if(gotSnap)renderAll();
+  const syms=allSyms(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
   const missing=s=>!M[s]||M[s].src==='snap'||M[s].price==null;
   // live quotes: Finnhub if a key is set; Yahoo relays only when the job's file is missing or stale
   const now=new Date(),mkt=now.getUTCDay()%6&&now.getUTCHours()>=13&&now.getUTCHours()<22;const stale=!gotSnap||(mkt&&Date.now()-snapAt>25*60e3);
@@ -541,7 +627,7 @@ async function refresh(full){
   if(newest){lastLive=newest;persistCache()}
   lastErr=all.filter(missing).length;setStatus(newest?'live':'err');renderAll();
 }
-async function loadAllWeekly(){if(yahooDead)return;const need=[...symbols(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
+async function loadAllWeekly(){if(yahooDead)return;const need=[...allSyms(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
 function setStatus(k){
   const d=$('sdot'),t=$('stxt');d.className='dot';
   if(k==='load'){t.textContent='Updating…';return}
@@ -668,7 +754,7 @@ function renderHoldings(H){
   if(!H.length){$('hold').innerHTML='<div class="empty">No open lots yet. Add a lot, or turn on sync on the Data tab to load your lots.</div>';return}
   $('hold').innerHTML=H.map(h=>{const q=h.q,o=openSym.has(h.sym);
     return`<article class="h" id="h-${esc(h.sym)}">
-<div class="hh"><div style="min-width:0"><div class="tk">${esc(h.sym)}</div><div class="nm">${esc(q.name||NAMES[h.sym]||'')}</div></div>
+<div class="hh" data-det="${esc(h.sym)}" style="cursor:pointer"><div style="min-width:0"><div class="tk">${esc(h.sym)}</div><div class="nm">${esc(q.name||NAMES[h.sym]||'')}</div></div>
 <div class="px"><b>${px(q.price)}</b><span class="${cls(h.dayp)}">${q.price!=null&&q.prev?smoney(q.price-q.prev).replace('$',''):'—'} (${pct(h.dayp)})</span></div></div>
 ${sparkSVG(series(h.sym,S.prefs.spark),300,38)}
 <div class="stats">
@@ -706,7 +792,7 @@ function renderSummary(H){
 <span><b class="${cls(h.dayAbs)}">${sc0(h.dayAbs)}</b><small class="${cls(h.dayp)}">${pct(h.dayp)}</small></span>
 <span><b class="${cls(h.gain)}">${sc0(h.gain)}</b><small class="${cls(h.gainp)}">${pct(h.gainp)}</small></span>
 <span>${c0(h.value)}</span><span>${sh(h.shares)}</span><span>${px(h.avg)}</span><span>${c0(h.cost)}</span><span class="${cls(h.gainp)}">${pct(h.gainp)}</span><span class="sp">${sparkSVG(series(h.sym,S.prefs.spark),96,26)}</span></button>`;
-    if(o)html+=`<div class="sl">${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
+    if(o)html+=`<div class="sl"><div class="slb"><button type="button" class="btn sm" data-det="${esc(h.sym)}">Chart and details</button></div>${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
       const dg=q.price!=null&&q.prev?l.rem*(q.price-(l.date>=(q.day||today())?l.price:q.prev)):null;
       return`<div class="lr"><span>${fdate(l.date).replace(/\/(\d\d)(\d\d)$/,'/$2')}<small>${lt?'Long':'Short'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span class="${cls(dg)}">${sc0(dg)}</span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}</span><span>${sh(l.rem)}</span><span>${px(l.price)}</span><span>${c0(l.rem*l.price)}</span><span class="${cls(gp)}">${pct(gp)}</span><span></span></div>`}).join('')}</div>`;
   }
@@ -737,7 +823,7 @@ function renderRealized(){
 const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
 for(const id of['io','fhk','relay','ghk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
-function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);
   const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
@@ -745,7 +831,189 @@ function renderAll(){
   segs($('perfSeg'),perfP,S.prefs.perf,v=>{S.prefs.perf=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
   for(const id of['sparkSeg','sumSpark'])segs($(id),sparkP,S.prefs.spark,v=>{S.prefs.spark=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
   $('sort').value=S.prefs.sort;
-  renderOverview(H);renderSummary(H);renderHoldings(H);renderRealized();renderData();renderSync();
+  segs($('wSpark'),sparkP,S.prefs.spark,v=>{S.prefs.spark=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
+  renderOverview(H);renderSummary(H);renderHoldings(H);renderRealized();renderWatch(H);renderTaxes(H);renderNews();renderOrder();renderDetail(H);renderData();renderSync();
+}
+
+/* ===== tabs: order, nav ===== */
+const IC=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TABS={
+  summary:['Summary',IC('<path d="M4 6h16M4 12h16M4 18h16"/>')],
+  holdings:['Holdings',IC('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>')],
+  watch:['Watchlist',IC('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')],
+  news:['News',IC('<rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 9h3v9a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>')],
+  taxes:['Taxes',IC('<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>')],
+  realized:['Realized',IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')],
+  settings:['Settings',IC('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>')]
+};
+let curTab='summary';
+function tabOrder(){const o=(Array.isArray(S.prefs.tabs)?S.prefs.tabs:[]).filter((t,i,a)=>TABS[t]&&a.indexOf(t)===i);for(const t of Object.keys(TABS))if(!o.includes(t))o.push(t);return o}
+function buildNav(){$('nav').innerHTML=tabOrder().map(t=>`<button role="tab" data-v="${t}" aria-selected="${t===curTab}">${TABS[t][1]}${TABS[t][0]}</button>`).join('')}
+function renderOrder(){const o=tabOrder();$('ord').innerHTML=o.map((t,i)=>`<div><span>${TABS[t][0]}${i===0?' <em class="tag">Opens first</em>':''}</span><button type="button" data-act="tabup" data-t="${t}" aria-label="Move ${TABS[t][0]} up" ${i===0?'disabled':''}>↑</button><button type="button" data-act="tabdn" data-t="${t}" aria-label="Move ${TABS[t][0]} down" ${i===o.length-1?'disabled':''}>↓</button></div>`).join('')}
+const isWide=()=>matchMedia('(min-width:800px)').matches;
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const c0=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+'$'+(Math.abs(v)>=1000?f0:f2).format(Math.abs(v)),sc0=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+c0(v);
+const sortBtn=(attr,st)=>(k,l)=>`<button type="button" data-${attr}="${k}" ${st.k===k?`aria-sort="${st.d>0?'ascending':'descending'}"`:''}>${l}${st.k===k?(st.d>0?' ↑':' ↓'):''}</button>`;
+
+/* ===== watchlist ===== */
+let wSort={k:'sym',d:1};
+function toggleWatch(sym){
+  sym=String(sym||'').trim().toUpperCase();if(!/^[A-Z0-9.\-^=]{1,12}$/.test(sym))return toast('Enter a valid ticker symbol.');
+  const hit=S.watch.filter(w=>w.sym===sym);
+  if(hit.length){S.watch=S.watch.filter(w=>w.sym!==sym);S.deleted.push(...hit.map(w=>w.id));touch();renderAll();toast(`${sym} removed from watchlist`);return}
+  S.watch.push({id:uid(),sym,u:Date.now()});touch();renderAll();toast(`Watching ${sym}`);
+  if(M[sym]?.price==null||!M[sym]?.d){const jobs=[];if(S.prefs.fhk)jobs.push(finnhub(sym));if(!yahooDead)jobs.push(loadIntraday(sym),loadDaily(sym));Promise.allSettled(jobs).then(()=>{persistCache();renderAll()})}
+}
+function renderWatch(H){
+  const el=$('wTable');if(!el)return;const held=new Set(H.map(h=>h.sym));
+  const rows=watchSyms().map(sym=>{const q=M[sym]||{};const P=q.price;return{sym,q,P,ch:P!=null&&q.prev?P-q.prev:null,dayp:P!=null&&q.prev?(P/q.prev-1)*100:null}});
+  if(!rows.length){el.innerHTML='<div class="empty">Nothing on your watchlist yet. Add a ticker above to follow a stock you don’t own.</div>';$('wNote').textContent='';return}
+  const K={sym:r=>r.sym,price:r=>r.P??-1e9,dayp:r=>r.dayp??-1e9,ch:r=>r.ch??-1e9};const f=K[wSort.k]||K.sym;
+  rows.sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*wSort.d});
+  const th=sortBtn('wsort',wSort);const rg=(a,b)=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)?`${px(a)} – ${px(b)}`:'—';
+  let html=`<div class="sr hd">${th('sym','Stock')}${th('price','Price')}${th('dayp','1D %')}${th('ch','1D $')}<span>Open</span><span>Prev close</span><span>Day range</span><span>52-wk range</span><span>Trend · ${S.prefs.spark}</span></div>`;
+  for(const r of rows){const q=r.q;
+    html+=`<button type="button" class="sr" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b><small>${held.has(r.sym)?'Owned':esc((q.name||NAMES[r.sym]||'').slice(0,14))}</small></span><span><b>${px(r.P)}</b></span><span><b class="${cls(r.dayp)}">${pct(r.dayp)}</b></span><span class="${cls(r.ch)}">${r.ch==null?'—':(r.ch>=0?'+':'')+f2.format(r.ch)}</span><span>${px(q.open)}</span><span>${px(q.prev)}</span><span>${rg(q.lo,q.hi)}</span><span>${rg(q.lo52,q.hi52)}</span><span class="sp">${sparkSVG(series(r.sym,S.prefs.spark),96,26)}</span></button>`}
+  el.innerHTML=html;
+  const miss=rows.filter(r=>r.P==null).length;
+  $('wNote').textContent='Tap a stock for its chart and details; remove it from there. Swipe left for more columns.'+(miss?` ${miss} ticker${miss>1?'s are':' is'} waiting for a price: new tickers appear after the next price update (up to 15 minutes on market days, and only once sync is on).`:'');
+}
+$('wf').onsubmit=e=>{e.preventDefault();const v=$('w-sym').value.trim().toUpperCase();if(!v)return;if(S.watch.some(w=>w.sym===v)){toast(`${v} is already on your watchlist`);return}toggleWatch(v);if(S.watch.some(w=>w.sym===v))$('w-sym').value=''};
+
+/* ===== taxes ===== */
+let tSort={k:'term',d:1},tFilter='All';
+function taxLots(H){const out=[],td=today();for(const h of H)for(const l of h.lots){const P=h.q.price,held=daysBetween(l.date,td),long=held>365;
+  out.push({sym:h.sym,l,long,daysTo:long?0:366-held,ltDate:addDays(l.date,366),cost:l.rem*l.price,value:P!=null?l.rem*P:null,g:P!=null?l.rem*(P-l.price):null,gp:P!=null?(P/l.price-1)*100:null})}return out}
+function renderTaxes(H){
+  const el=$('tTable');if(!el)return;const L=taxLots(H),y=today().slice(0,4);
+  const sum=(a,f)=>a.reduce((x,r)=>x+(f(r)||0),0);
+  const st=L.filter(r=>!r.long),lt=L.filter(r=>r.long),loss=L.filter(r=>r.g<0);
+  const R=realizedRows().filter(r=>r.date.startsWith(y)),rst=sum(R,r=>r.st),rlt=sum(R,r=>r.lt);
+  $('tkpis').innerHTML=[
+    ['Unrealized, short-term',`<span class="${cls(sum(st,r=>r.g))}">${smoney(sum(st,r=>r.g))}</span>`,`<small class="mute">${st.length} lot${st.length==1?'':'s'}</small>`],
+    ['Unrealized, long-term',`<span class="${cls(sum(lt,r=>r.g))}">${smoney(sum(lt,r=>r.g))}</span>`,`<small class="mute">${lt.length} lot${lt.length==1?'':'s'}</small>`],
+    ['Losses you could harvest',`<span class="${loss.length?'dn':'mute'}">${money(sum(loss,r=>r.g))}</span>`,`<small class="mute">${loss.length} lot${loss.length==1?'':'s'} below cost</small>`],
+    [`Realized in ${y}`,`<span class="${cls(rst+rlt)}">${smoney(rst+rlt)}</span>`,`<small class="mute">Short ${sc0(rst)} · Long ${sc0(rlt)}</small>`]
+  ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+  segs($('tSeg'),['All','Short','Long','Losses'],tFilter,v=>{tFilter=v;renderTaxes(holdings())});
+  let rows=L.filter(r=>tFilter==='Short'?!r.long:tFilter==='Long'?r.long:tFilter==='Losses'?r.g<0:true);
+  const K={sym:r=>r.sym,term:r=>r.long?1e6+daysBetween(r.l.date,today()):r.daysTo,date:r=>r.l.date,gain:r=>r.g??-1e9,value:r=>r.value??0,shares:r=>r.l.rem,cost:r=>r.l.price};const f=K[tSort.k]||K.term;
+  rows.sort((a,b)=>{const x=f(a),y2=f(b);return(typeof x==='string'?x.localeCompare(y2):x-y2)*tSort.d||a.sym.localeCompare(b.sym)});
+  const th=sortBtn('tsort',tSort),d2=s=>fdate(s).replace(/\/(\d\d)(\d\d)$/,'/$2');
+  if(!L.length)el.innerHTML='<div class="empty">No open lots yet.</div>';
+  else{let html=`<div class="sr hd">${th('sym','Stock')}${th('term','Term')}<span>Turns long</span>${th('gain','Gain')}${th('value','Value')}${th('shares','Shares')}${th('cost','Cost/sh')}${th('date','Bought')}</div>`;
+    for(const r of rows)html+=`<button type="button" class="sr" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b></span><span><em class="tag ${r.long?'lt':'st'}">${r.long?'Long':'Short'}</em></span><span>${r.long?'<span class="mute">Already</span>':`${d2(r.ltDate)}<small>in ${r.daysTo} day${r.daysTo==1?'':'s'}</small>`}</span><span><b class="${cls(r.g)}">${sc0(r.g)}</b><small class="${cls(r.gp)}">${pct(r.gp)}</small></span><span>${c0(r.value)}</span><span>${sh(r.l.rem)}</span><span>${px(r.l.price)}</span><span>${d2(r.l.date)}</span></button>`;
+    if(!rows.length)html+='<div class="empty">No lots match this filter.</div>';
+    html+=`<div class="sr tot"><span>Total</span><span></span><span></span><span class="${cls(sum(rows,r=>r.g))}">${sc0(sum(rows,r=>r.g))}</span><span>${c0(sum(rows,r=>r.value))}</span><span></span><span></span><span></span></div>`;
+    el.innerHTML=html}
+  const soon=st.slice().sort((a,b)=>a.daysTo-b.daysTo).slice(0,8);
+  $('tSoon').innerHTML=soon.length?soon.map(r=>`<button type="button" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b> · ${sh(r.l.rem)} sh<small>Bought ${fdate(r.l.date)} · long-term on ${fdate(r.ltDate)}</small></span><span class="r"><b>${r.daysTo} day${r.daysTo==1?'':'s'}</b><small class="${cls(r.g)}">${sc0(r.g)}</small></span></button>`).join(''):'<div class="empty" style="padding:20px 0">Every open lot is already long-term.</div>';
+  const by={};for(const r of realizedRows()){const k=r.date.slice(0,4);(by[k]??={st:0,lt:0});by[k].st+=r.st;by[k].lt+=r.lt}
+  const yrs=Object.keys(by).sort().reverse();
+  $('tYears').innerHTML=yrs.length?`<span class="hdc">Year</span><span class="hdc">Short-term</span><span class="hdc">Long-term</span><span class="hdc">Total</span>`+yrs.map(k=>`<span>${k}</span><span class="${cls(by[k].st)}">${sc0(by[k].st)}</span><span class="${cls(by[k].lt)}">${sc0(by[k].lt)}</span><b class="${cls(by[k].st+by[k].lt)}">${sc0(by[k].st+by[k].lt)}</b>`).join(''):'<div class="empty" style="grid-column:1/-1;padding:20px 0">No sales recorded yet.</div>';
+}
+
+/* ===== news (data/news.json is written by the site's GitHub job) ===== */
+let NEWS={at:0,items:[]},newsF='All',newsSym='',newsN=40;
+try{const n=JSON.parse(localStorage.getItem('lotbook.news'));if(n&&Array.isArray(n.items))NEWS=n}catch(e){}
+async function loadNews(){
+  if(location.protocol==='file:')return false;
+  try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(!Array.isArray(j.items))return false;
+    NEWS={at:+j.at||0,items:j.items.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')&&Array.isArray(i.s)).slice(0,500)};
+    try{localStorage.setItem('lotbook.news',JSON.stringify({at:NEWS.at,items:NEWS.items.slice(0,200)}))}catch(e){}
+    return true}catch(e){return false}
+}
+const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.round(m)||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
+const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
+const newsFor=(sym,n)=>NEWS.items.filter(i=>i.s.includes(sym)).slice(0,n);
+function renderNews(){
+  const el=$('nList');if(!el)return;
+  const own=new Set(symbols()),wat=new Set(watchSyms());
+  segs($('nSeg'),['All','Holdings','Watchlist'],newsF,v=>{newsF=v;newsSym='';newsN=40;renderNews()});
+  const inF=s=>newsF==='Holdings'?own.has(s):newsF==='Watchlist'?wat.has(s):true;
+  const base=NEWS.items.filter(i=>i.s.some(inF));
+  const counts={};for(const i of base)for(const s of i.s)if(inF(s))counts[s]=(counts[s]||0)+1;
+  const sel=$('nSym');if(newsSym&&!counts[newsSym])newsSym='';
+  sel.innerHTML=`<option value="">All stocks (${base.length})</option>`+Object.keys(counts).sort().map(s=>`<option value="${esc(s)}" ${s===newsSym?'selected':''}>${esc(s)} (${counts[s]})</option>`).join('');
+  const list=newsSym?base.filter(i=>i.s.includes(newsSym)):base;
+  el.innerHTML=list.length?list.slice(0,newsN).map(i=>`<div class="ni"><a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
+  $('nMore').hidden=list.length<=newsN;
+  $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Tapping a headline opens the article in your browser.`:'';
+}
+$('nSym').onchange=e=>{newsSym=e.target.value;newsN=40;renderNews()};
+$('nMore').onclick=()=>{newsN+=40;renderNews()};
+
+/* ===== stock detail page ===== */
+let det=null,detP='6M',detY=0,detData=null;
+const detPeriods=['1D','1M','3M','6M','YTD','1Y','5Y'];
+function openDetail(sym){
+  if(!sym)return;const was=det;if(!det&&!isWide())detY=scrollY;det=sym;document.body.classList.add('dt');renderDetail(holdings());
+  if(isWide())$('detail').scrollTop=0;else scrollTo(0,0);
+  if(!was&&isWide())renderAll();
+  if(detP==='5Y'&&!M[sym]?.w)loadAllWeekly().then(()=>renderDetail(holdings()));
+}
+function closeDetail(){if(!det)return;det=null;document.body.classList.remove('dt');renderAll();if(!isWide())scrollTo(0,detY)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&det&&!$('scrim').classList.contains('on'))closeDetail()});
+function detailSeries(sym,p){
+  const x=M[sym];if(!x)return null;
+  if(p==='1D')return x.i?.c?.length>1?{c:x.i.c,t:null,base:x.prev}:null;
+  if(p==='5Y')return x.w&&x.w.c.length>1?{c:[...x.w.c],t:[...x.w.t]}:null;
+  const d=x.d;if(!d||d.c.length<2)return null;
+  let n={'1M':22,'3M':64,'6M':127,'1Y':d.c.length}[p];
+  if(p==='YTD'){const y=today().slice(0,4)+'-01-01';n=d.t.length-d.t.findIndex(t=>t>=y)+1}
+  n=Math.max(2,Math.min(n,d.c.length));const c=d.c.slice(-n),t=d.t.slice(-n);
+  if(x.price!=null&&x.src!=='snap'&&d.t.at(-1)<today()){c.push(x.price);t.push(today())}
+  return{c,t};
+}
+function renderDetail(H){
+  const el=$('detail');if(!det){el.innerHTML='';detData=null;return}
+  const sym=det,q=M[sym]||{},h=(H||holdings()).find(x=>x.sym===sym),watched=S.watch.some(w=>w.sym===sym);
+  const P=q.price,ch=P!=null&&q.prev?P-q.prev:null,dayp=P!=null&&q.prev?(P/q.prev-1)*100:null;
+  const news=newsFor(sym,6);
+  el.innerHTML=`<div class="dh"><button class="iconbtn" data-act="dclose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div style="min-width:0"><div class="tk">${esc(sym)}</div><div class="nm">${esc(q.name||NAMES[sym]||'')}</div></div>
+<div class="px"><b>${px(P)}</b><span class="${cls(dayp)}">${ch==null?'—':(ch>=0?'+':'')+f2.format(ch)} (${pct(dayp)})</span></div></div>
+<div class="seg" id="detSeg" aria-label="Chart period" style="display:flex"></div>
+<svg class="perf" id="detChart" style="margin-top:8px"></svg><div class="tip" id="detTip"></div>
+${h?`<div class="dsec"><h2>Your position</h2><div class="stats">
+<div><span>Shares · lots</span><b>${sh(h.shares)} · ${h.lots.length}</b></div><div><span>Market value</span><b>${moneyK(h.value)}</b></div><div><span>Today $</span><b class="${cls(h.dayAbs)}">${h.dayAbs==null?'—':smoney(h.dayAbs)}</b></div>
+<div><span>Avg cost</span><b>${px(h.avg)}</b></div><div><span>Total cost</span><b>${moneyK(h.cost)}</b></div><div><span>Total gain</span><b class="${cls(h.gain)}">${h.gain==null?'—':sc0(h.gain)} <small class="${cls(h.gainp)}" style="font-weight:500">${pct(h.gainp)}</small></b></div>
+</div></div>`:''}
+<div class="dsec"><h2>Today and the past year</h2><div class="stats">
+<div><span>Open</span><b>${px(q.open)}</b></div><div><span>Prev close</span><b>${px(q.prev)}</b></div><div><span>1D change</span><b class="${cls(dayp)}">${pct(dayp)}</b></div></div>
+<div class="rng">${rangeBar(q.lo,q.hi,P,'Day')}${rangeBar(q.lo52,q.hi52,P,'52 wk',h?h.avg:null)}</div></div>
+<div class="hact"><button class="btn" data-act="add" data-sym="${esc(sym)}">Add lot</button>${h?`<button class="btn" data-act="sell" data-sym="${esc(sym)}">Sell</button>`:''}<button class="btn" data-act="watch" data-sym="${esc(sym)}">${watched?'Unwatch':'Watch'}</button></div>
+${h?`<div class="dsec"><h2>Lots</h2><div class="lots" style="margin-top:0"><div class="lot hd"><span>Bought</span><span class="r">Shares @ cost</span><span class="r">Gain</span><span></span></div>${h.lots.map(l=>{const g=P!=null?l.rem*(P-l.price):null,gp=P!=null?(P/l.price-1)*100:null,held=daysBetween(l.date,today()),lt=held>365;
+return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${lt?'Long term':`Short term · long in ${366-held}d`}</small></span><span class="r"><b>${sh(l.rem)}</b>${l.rem<l.shares?`<small>of ${sh(l.shares)}</small>`:''}<small>@ ${px(l.price)}</small></span><span class="r"><b class="${cls(g)}">${g==null?'—':smoney(g)}</b><small class="${cls(gp)}">${pct(gp)}</small></span><button data-act="edit" data-id="${l.id}" aria-label="Edit lot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}</div></div>`:''}
+<div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>`;
+  segs($('detSeg'),detPeriods,detP,v=>{detP=v;renderDetail(holdings());if(v==='5Y'&&!M[det]?.w)loadAllWeekly().then(()=>renderDetail(holdings()))});
+  $('detSeg').querySelectorAll('button').forEach(b=>b.style.flex='1');
+  detData={sym,h};drawDetChart();
+}
+function drawDetChart(){
+  const svg=$('detChart');if(!svg||!detData)return;const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+  const {sym,h}=detData,s=detailSeries(sym,detP),tip=$('detTip');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  let nDots=0,avgOn=false;const idle=()=>{tip.textContent=s?(detP==='1D'?'Today, compared with the previous close.':[nDots?'Orange dots mark your buys.':'',avgOn?'The dashed orange line is your average cost.':''].filter(Boolean).join(' ')||'Drag across the chart to read a price.'):''};
+  if(!s){svg.innerHTML=`<text x="0" y="${Hh/2}" fill="currentColor" opacity=".5" font-size="13">${detP==='5Y'?'Loading 5-year history…':detP==='1D'?'Today’s chart appears while the market is open.':'Price history arrives with the next price update.'}</text>`;svg.onpointermove=svg.onpointerleave=null;tip.textContent='';return}
+  const c=s.c,t=s.t,base=s.base??c[0],padL=4,padR=46,padT=10,padB=t?22:8;
+  let mn=Math.min(...c,s.base??Infinity),mx=Math.max(...c,s.base??-Infinity);
+  const avg=h?h.avg:null,showAvg=avg!=null&&avg>=mn-(mx-mn)*.25&&avg<=mx+(mx-mn)*.25;if(showAvg){mn=Math.min(mn,avg);mx=Math.max(mx,avg);avgOn=true}
+  const sp=mx-mn||1;mn-=sp*.06;mx+=sp*.06;
+  const X=i=>padL+i/(c.length-1)*(W-padL-padR),Y=v=>padT+(mx-v)/(mx-mn)*(Hh-padT-padB);
+  const up=c.at(-1)>=base,col=up?'var(--up)':'var(--dn)',hex=up?'#3ecf6e':'#ff5a4e';
+  let g='';for(let k=0;k<4;k++){const v=mn+(mx-mn)*(k+.5)/4;g+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1" stroke-dasharray="3 4"/><text x="${W-padR+6}" y="${Y(v)+4}" font-size="11" fill="currentColor" opacity=".6">${v>=1000?f0.format(v):f2.format(v)}</text>`}
+  if(t){const nT=W<420?3:5;for(let k=0;k<nT;k++){const i=Math.round(k/(nT-1)*(c.length-1));const d=new Date(t[i]+'T12:00');const lab=d.toLocaleDateString('en-US',detP==='5Y'||detP==='1Y'?{month:'short',year:'2-digit'}:{month:'short',day:'numeric'});g+=`<text x="${X(i)}" y="${Hh-5}" font-size="11" fill="currentColor" opacity=".6" text-anchor="${k==0?'start':k==nT-1?'end':'middle'}">${lab}</text>`}}
+  const d=c.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+  let extra='';
+  if(s.base!=null)extra+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(s.base)}" y2="${Y(s.base)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 3"/>`;
+  if(showAvg)extra+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--acc)" stroke-opacity=".8" stroke-dasharray="5 4"/>`;
+  let dots='';if(h&&t){for(const l of h.allLots){if(l.date<t[0]||l.date>t.at(-1))continue;let i=t.findIndex(x=>x>=l.date);if(i<0)i=t.length-1;nDots++;dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(c[i]).toFixed(1)}" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="1.5"/>`}}
+  svg.innerHTML=`<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${hex}" stop-opacity=".25"/><stop offset="1" stop-color="${hex}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${d}L${X(c.length-1)},${Hh-padB}L${padL},${Hh-padB}Z" fill="url(#dg)"/>${extra}<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>${dots}<line id="dcx" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" stroke-opacity=".45" visibility="hidden"/><circle id="dcd" r="4" fill="${col}" stroke="var(--bg)" stroke-width="1.5" visibility="hidden"/>`;
+  idle();
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(c.length-1,Math.round((e.clientX-r.left-padL)/(W-padL-padR)*(c.length-1))));const l=svg.querySelector('#dcx'),o=svg.querySelector('#dcd');l.setAttribute('x1',X(i));l.setAttribute('x2',X(i));l.setAttribute('visibility','visible');o.setAttribute('cx',X(i));o.setAttribute('cy',Y(c[i]));o.setAttribute('visibility','visible');
+    const pc=(c[i]/base-1)*100;tip.innerHTML=`${t?new Date(t[i]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' · ':''}<b style="color:var(--ink)">${px(c[i])}</b> · <span class="${cls(pc)}">${pct(pc)}</span> ${s.base!=null?'vs prev close':'since start'}`};
+  svg.onpointerleave=()=>{svg.querySelector('#dcx')?.setAttribute('visibility','hidden');svg.querySelector('#dcd')?.setAttribute('visibility','hidden');idle()};
 }
 
 /* ===== sheets (add / edit lot, sell) ===== */
@@ -825,14 +1093,23 @@ function sellSheet(sym){
 }
 
 /* ===== events ===== */
-document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v)});
-function show(v){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0})}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v)});
+function show(v){if(v==='data')v='settings';if(v==='overview')v='summary';if(!TABS[v])v=tabOrder()[0];curTab=v;
+  if(det&&!isWide()){det=null;document.body.classList.remove('dt')}
+  buildNav();document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0});
+  $('nav').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 document.body.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
   const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
+  const dt=e.target.closest('[data-det]');if(dt){openDetail(dt.dataset.det);return}
+  const ws=e.target.closest('[data-wsort]');if(ws){const k=ws.dataset.wsort;wSort=wSort.k===k?{k,d:-wSort.d}:{k,d:k==='sym'?1:-1};renderWatch(holdings());return}
+  const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;tSort=tSort.k===k?{k,d:-tSort.d}:{k,d:k==='sym'||k==='term'||k==='date'?1:-1};renderTaxes(holdings());return}
   const t=e.target.closest('[data-act],.tile');if(!t)return;
   if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});const w=el.closest('.stw');w.scrollTop=el.offsetTop-40}return}
   const a=t.dataset.act,sym=t.dataset.sym;
+  if(a==='dclose')return closeDetail();
+  if(a==='tabup'||a==='tabdn'){const o=tabOrder(),i=o.indexOf(t.dataset.t),j=i+(a==='tabup'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.prefs.tabs=o;save();buildNav();renderOrder();return}
+  if(a==='watch'){toggleWatch(sym);return}
   if(a==='lots'){openSym.has(sym)?openSym.delete(sym):openSym.add(sym);renderHoldings(holdings())}
   else if(a==='add')lotSheet(sym);
   else if(a==='sell')sellSheet(sym);
@@ -845,23 +1122,25 @@ $('sort').onchange=e=>{S.prefs.sort=e.target.value;save();renderHoldings(holding
 $('refresh').onclick=()=>refresh(true);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);toast('Backup copied')}catch(e){$('io').select();toast('Select all and copy')}};
 $('dl').onclick=()=>{const b=new Blob([$('io').value],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`lotbook-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))throw 0;for(const l of j.lots)if(!l.id||!l.sym||!l.date||!(l.shares>0)||!(l.price>0))throw 0;S.deleted.push(...S.lots.map(l=>l.id),...S.sales.map(x=>x.id));S.lots=j.lots.map(l=>({...l,u:Date.now()}));S.sales=(Array.isArray(j.sales)?j.sales:[]).map(x=>({...x,u:Date.now()}));const keep=new Set([...S.lots,...S.sales].map(x=>x.id));S.deleted=S.deleted.filter(i=>!keep.has(i));touch();renderAll();refresh(true);toast(`Loaded ${S.lots.length} lots`)}catch(e){toast('That backup could not be read')}}
+function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))throw 0;for(const l of j.lots)if(!l.id||!l.sym||!l.date||!(l.shares>0)||!(l.price>0))throw 0;S.deleted.push(...S.lots.map(l=>l.id),...S.sales.map(x=>x.id));if(Array.isArray(j.watch)){S.deleted.push(...S.watch.map(x=>x.id));S.watch=j.watch.filter(w=>w&&w.id&&w.sym).map(w=>({...w,u:Date.now()}))}S.lots=j.lots.map(l=>({...l,u:Date.now()}));S.sales=(Array.isArray(j.sales)?j.sales:[]).map(x=>({...x,u:Date.now()}));const keep=new Set([...S.lots,...S.sales,...S.watch].map(x=>x.id));S.deleted=S.deleted.filter(i=>!keep.has(i));touch();renderAll();refresh(true);toast(`Loaded ${S.lots.length} lots`)}catch(e){toast('That backup could not be read')}}
 $('imp').onclick=()=>{delete $('io').dataset.ed;importText($('io').value)};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
 $('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
-let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
+let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
 $('link').onclick=()=>{const v=$('ghk').value.trim();if(!v||v.startsWith('••')){if(!SY.token)return toast('Paste your access key first');return syncNow()}SY.token=v;SY.gist='';SY.base=0;saveSY();delete $('ghk').dataset.ed;setGhk();syncNow().then(()=>toast(SY.state==='ok'?'Sync is on':'Sync could not connect'))};
 $('syncBtn').onclick=()=>syncNow();
 $('gidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SY.gist);toast('ID copied')}catch(e){toast('Select the ID and copy it')}};
 let uArm=false;$('unlink').onclick=()=>{if(!uArm){uArm=true;$('unlink').textContent='Tap again to disconnect';return}uArm=false;$('unlink').textContent='Disconnect this device';SY={token:'',gist:'',base:0,dirty:false,at:0,state:'off',msg:''};saveSY();delete $('ghk').dataset.ed;setGhk();renderSync();toast('This device no longer syncs')};
 if(!SEED_LOTS.length)$('resetCard').hidden=true;
-const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized()});ro.observe($('heat'));ro.observe($('perf'));
+const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized();drawDetChart()});ro.observe($('heat'));ro.observe($('perf'));ro.observe($('detail'));
+function setDims(){const r=document.documentElement,rail=r.classList.contains('railin');r.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');r.style.setProperty('--nh',(rail?0:$('nav').offsetHeight)+'px')}
+addEventListener('resize',()=>setTimeout(setDims,200));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
-const h0=location.hash.slice(1);if(['summary','holdings','realized','data'].includes(h0))show(h0);else if(h0==='overview')show('summary');
-setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
+const h0=location.hash.slice(1),standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+setStatus('off');setGhk();show(!standalone&&(TABS[h0]||h0==='data'||h0==='overview')?h0:tabOrder()[0]);setDims();renderSync();syncNow();refresh(true);
 }
 </script>
 <script>(function(){function chk(){var t=document.createElement('div');t.style.cssText='position:fixed;padding-right:env(safe-area-inset-right)';document.body.appendChild(t);var r=parseInt(getComputedStyle(t).paddingRight)||0;t.remove();document.documentElement.classList.toggle('railin',r>=56)}chk();addEventListener('resize',function(){setTimeout(chk,150)});})();</script>
