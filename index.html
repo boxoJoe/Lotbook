@@ -573,8 +573,9 @@ function renderOverview(H){
   $('pday').innerHTML=`<span class="${cls(day)}">${smoney(day)} (${pct(dp)})</span>`;
   const best=[...H].filter(h=>h.dayp!=null).sort((a,b)=>b.dayp-a.dayp);
   $('kpis').innerHTML=[
-    ['Total gain',`<span class="${cls(gain)}">${smoney(gain)}</span>`,`<small class="${cls(gain)}">${pct(gain/cost*100)}</small>`],
-    ['Cost basis',money(cost),`<small class="mute">${H.length} holdings · ${H.reduce((a,h)=>a+h.lots.length,0)} lots</small>`],
+    ['1D gain',`<span class="${cls(day)}">${smoney(day)}</span>`,`<small class="${cls(dp)}">${pct(dp)} today</small>`],
+    ['Total gain',`<span class="${cls(gain)}">${smoney(gain)}</span>`,`<small><span class="${cls(gain)}">${pct(gain/cost*100)}</span> <span class="mute">on ${moneyK(cost)} cost</span></small>`],
+
     ['Top mover today',best[0]?`<span class="${cls(best[0].dayp)}">${esc(best[0].sym)} ${pct(best[0].dayp)}</span>`:'—',best.at(-1)?`<small class="${cls(best.at(-1).dayp)}">Worst: ${esc(best.at(-1).sym)} ${pct(best.at(-1).dayp)}</small>`:''],
     ['Realized (all time)',`<span class="${cls(rz)}">${smoney(rz)}</span>`,`<small class="mute">${S.sales.length} sale${S.sales.length==1?'':'s'}</small>`]
   ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
@@ -596,9 +597,9 @@ function squarify(items,x,y,w,h){
 }
 function drawHeat(H){
   const el=$('heat'),W=el.clientWidth,Hh=el.clientHeight;if(!W)return;
-  const items=H.filter(h=>h.value>0).sort((a,b)=>b.value-a.value).map(h=>({sym:h.sym,v:h.value,p:h.dayp}));
+  const items=H.filter(h=>h.value>0).sort((a,b)=>b.value-a.value).map(h=>({sym:h.sym,v:h.value,p:h.dayp,g:h.dayAbs}));
   el.innerHTML=squarify(items,0,0,W,Hh).map(t=>{const fs=Math.max(9,Math.min(22,Math.sqrt(t.w*t.h)/5.2));const tiny=t.w<34||t.h<26;
-    return`<button class="tile${tiny?' tiny':''}" data-sym="${esc(t.sym)}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${heatColor(t.p)};--fs:${fs}px" aria-label="${esc(t.sym)} ${pct(t.p)}"><b>${esc(t.sym)}</b><span>${pct(t.p)}</span></button>`}).join('');
+    return`<button class="tile${tiny?' tiny':''}" data-sym="${esc(t.sym)}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${heatColor(t.p)};--fs:${fs}px" aria-label="${esc(t.sym)} ${pct(t.p)}"><b>${esc(t.sym)}</b><span>${pct(t.p)}</span>${t.w>70&&t.h>58?`<span>${t.g==null?'':smoney(t.g)}</span>`:''}</button>`}).join('');
 }
 
 function perfData(p){
@@ -679,18 +680,18 @@ function renderSummary(H){
   const f=K[sumSort.k];H=[...H].sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sumSort.d});
   const th=(k,l,x)=>`<button type="button" data-sort="${k}" class="${x?'x':''}" ${sumSort.k===k?`aria-sort="${sumSort.d>0?'ascending':'descending'}"`:''}>${l}${sumSort.k===k?(sumSort.d>0?' ↑':' ↓'):''}</button>`;
   const val=H.reduce((a,h)=>a+(h.value||0),0),cost=H.reduce((a,h)=>a+h.cost,0),day=H.reduce((a,h)=>a+(h.dayAbs||0),0);
-  let html=`<div class="sr hd">${th('sym','Stock')}${th('day','Price · 1D')}${th('value','Value · %')}${th('gain','Total gain')}${th('shares','Shares',1)}${th('avg','Avg cost',1)}${th('cost','Total cost',1)}${th('dayabs','Today $',1)}${th('gainp','Gain %',1)}</div>`;
+  let html=`<div class="sr hd">${th('sym','Stock')}${th('value','Price')}${th('dayabs','1D gain')}${th('gain','Total gain')}${th('shares','Shares',1)}${th('avg','Avg cost',1)}${th('cost','Total cost',1)}${th('day','1D %',1)}${th('gainp','Gain %',1)}</div>`;
   for(const h of H){const q=h.q,o=sumOpen.has(h.sym);
     html+=`<button type="button" class="sr" data-srow="${esc(h.sym)}" aria-expanded="${o}">
 <span><b>${esc(h.sym)}</b><small>${h.lots.length} lot${h.lots.length>1?'s':''}</small></span>
-<span><b>${px(q.price)}</b><small class="${cls(h.dayp)}">${pct(h.dayp)}</small></span>
-<span><b>${c0(h.value)}</b><small>${h.value&&val?f2.format(h.value/val*100)+'%':''}</small></span>
+<span><b>${px(q.price)}</b><small>${c0(h.value)}</small></span>
+<span><b class="${cls(h.dayAbs)}">${sc0(h.dayAbs)}</b><small class="${cls(h.dayp)}">${pct(h.dayp)}</small></span>
 <span><b class="${cls(h.gain)}">${sc0(h.gain)}</b><small class="${cls(h.gainp)}">${pct(h.gainp)}</small></span>
-<span class="x">${sh(h.shares)}</span><span class="x">${px(h.avg)}</span><span class="x">${moneyK(h.cost)}</span><span class="x ${cls(h.dayAbs)}">${h.dayAbs==null?'—':smoney(h.dayAbs)}</span><span class="x ${cls(h.gainp)}">${pct(h.gainp)}</span></button>`;
+<span class="x">${sh(h.shares)}</span><span class="x">${px(h.avg)}</span><span class="x">${moneyK(h.cost)}</span><span class="x ${cls(h.dayp)}">${pct(h.dayp)}</span><span class="x ${cls(h.gainp)}">${pct(h.gainp)}</span></button>`;
     if(o)html+=`<div class="sl">${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
-      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}<small>cost ${c0(l.rem*l.price)}</small></span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span class="x">${sh(l.rem)}</span><span class="x">${px(l.price)}</span><span class="x">${moneyK(l.rem*l.price)}</span><span class="x"></span><span class="x ${cls(gp)}">${pct(gp)}</span></div>`}).join('')}</div>`;
+      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span>${(()=>{const dg=q.price!=null&&q.prev?l.rem*(q.price-(l.date>=(q.day||today())?l.price:q.prev)):null;return`<span class="${cls(dg)}">${sc0(dg)}<small>value ${q.price!=null?c0(l.rem*q.price):'—'}</small></span>`})()}<span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span class="x">${sh(l.rem)}</span><span class="x">${px(l.price)}</span><span class="x">${moneyK(l.rem*l.price)}</span><span class="x"></span><span class="x ${cls(gp)}">${pct(gp)}</span></div>`}).join('')}</div>`;
   }
-  html+=`<div class="sr tot"><span>Total</span><span class="${cls(day)}">${sc0(day)}</span><span>${c0(val)}</span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span class="x"></span><span class="x"></span><span class="x">${moneyK(cost)}</span><span class="x ${cls(day)}">${smoney(day)}</span><span class="x ${cls(val-cost)}">${pct((val/cost-1)*100)}</span></div>`;
+  html+=`<div class="sr tot"><span>Total</span><span>${c0(val)}<small>value</small></span><span class="${cls(day)}">${sc0(day)}<small class="${cls(day)}">${pct(val-day?day/(val-day)*100:0)}</small></span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span class="x"></span><span class="x"></span><span class="x">${moneyK(cost)}</span><span class="x ${cls(day)}">${pct(val-day?day/(val-day)*100:0)}</span><span class="x ${cls(val-cost)}">${pct((val/cost-1)*100)}</span></div>`;
   el.innerHTML=html;
 }
 function renderRealized(){
