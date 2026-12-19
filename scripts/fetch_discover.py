@@ -27,7 +27,7 @@ def rating(x):
     s = str(x or "").strip()
     if not s or s.lower() in ("none", "nan"):
         return None
-    if "-" in s and s.split("-")[0].replace(".", "").isdigit():
+    if "-" in s and s.split("-")[0].strip().replace(".", "").isdigit():
         s = s.split("-", 1)[1].strip()  # "2.0 - Buy"
     return REC.get(s.lower().replace(" ", "_"), s)
 
