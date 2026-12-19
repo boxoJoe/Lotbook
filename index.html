@@ -291,6 +291,7 @@ body.dt #detail .perf{height:200px}
 .rkey span{display:flex;align-items:center;gap:5px}.rkey i{width:8px;height:8px;border-radius:2px}
 .lkmsg{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
 .lkmsg .btn{flex:none}
+.pbar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .4s linear}
 .ord{display:grid;margin-top:8px}
 .ord div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:500}
 .ord div:last-child{border-bottom:0}
@@ -1008,7 +1009,9 @@ function renderDetail(H){
   el.innerHTML=`<div class="dh"><button class="iconbtn" data-act="dclose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div style="min-width:0"><div class="tk">${esc(sym)}</div><div class="nm">${esc(q.name||NAMES[sym]||NM[sym]||'')}</div></div>
 <div class="px"><b>${px(P)}</b><span class="${cls(dayp)}">${ch==null?'—':(ch>=0?'+':'')+f2.format(ch)} (${pct(dayp)})</span></div></div>
-${lk&&lk.msg?`<div class="lkmsg"><span style="flex:1">${esc(lk.msg)}</span>${lk.state==='err'?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Try again</button>`:''}</div>`:''}
+${lk&&lk.state==='loading'&&lk.t0?`<div class="lkmsg" style="display:block"><div style="display:flex;gap:10px"><span style="flex:1">${esc(lk.msg)}. <span id="lkstage">${lkStage(lk.t0)}</span>…</span><b id="lkpct" style="color:var(--ink)">${lkPct(lk.t0)}%</b></div><div class="pbar"><i id="lkbar" style="width:${lkPct(lk.t0)}%"></i></div></div>`
+:lk&&lk.msg?`<div class="lkmsg"><span style="flex:1">${esc(lk.msg)}</span>${lk.state==='err'?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Try again</button>`:''}</div>`
+:lk&&lk.state==='ok'&&!allSyms().includes(sym)&&q.at&&q.src==='job'&&Date.now()-q.at>30*60e3?`<div class="lkmsg"><span style="flex:1">Price as of ${new Date(q.at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.</span>${SY.token?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Refresh</button>`:''}</div>`:''}
 <div class="seg" id="detSeg" aria-label="Chart period" style="display:flex"></div>
 <svg class="perf" id="detChart" style="margin-top:8px"></svg><div class="tip" id="detTip"></div><div class="tlg" id="detLg"></div>
 ${h?`<div class="dsec"><h2>Your position</h2><div class="stats">
@@ -1072,29 +1075,38 @@ function applyLookup(j){
   if(Array.isArray(j.news))LNEWS[s]=j.news.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')).map(i=>({...i,s:[s]}));
   return true;
 }
+async function getJ(url,opt){try{const r=await fetch(url,opt);return r.ok?await r.json():null}catch(e){return null}}
+const lkPct=t0=>{const e=(Date.now()-t0)/1000;return Math.round(e<30?e/30*90:90+(1-Math.exp(-(e-30)/20))*9)};
+const lkStage=t0=>{const e=(Date.now()-t0)/1000;return e<7?'Starting the lookup':e<24?'Fetching chart, ratings and targets':'Saving the result'};
+setInterval(()=>{const l=det&&LK[det],b=$('lkbar');if(!b||!l||l.state!=='loading'||!l.t0)return;const p=lkPct(l.t0);b.style.width=p+'%';$('lkpct').textContent=p+'%';$('lkstage').textContent=lkStage(l.t0)},400);
 async function ensureLookup(sym,force){
   if(!validSym(sym))return;
   const tracked=allSyms().includes(sym)&&M[sym]?.d&&M[sym].src!=='snap';
   if(!force&&(tracked||LK[sym]?.state==='ok'))return;if(LK[sym]?.state==='loading')return;
-  const set=(state,msg)=>{LK[sym]={state,msg};if(det===sym)renderDetail(holdings())};
-  set('loading','Looking up…');
-  let old=null;
-  if(location.protocol!=='file:'){try{const r=await fetch(`data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store'});if(r.ok)old=await r.json()}catch(e){}}
-  const have=!!(old&&applyLookup(old));
-  if(have&&!force&&Date.now()-old.at*1000<20*3600e3)return set('ok','');
-  if(!have&&old&&old.error&&!force&&Date.now()-old.at*1000<3600e3)return set('err','No market data was found for this ticker.');
-  if(!SY.token)return set(have?'ok':'need',have?'':'To load the chart and analyst targets for a stock you don’t track, turn on sync in Settings. Or tap Watch and it arrives with the next price update.');
-  if(have)set('loading','Showing saved data while fresh data loads…');
+  const set=(state,msg,t0)=>{LK[sym]={state,msg,t0};if(det===sym)renderDetail(holdings())};
+  const local=location.protocol==='file:';
+  if(!(force&&M[sym]?.d))set('loading','Looking up…');
+  // 1) saved results: an earlier live lookup (site) and the daily cache of Discover stocks (cache branch)
+  const [a,b]=local?[null,null]:await Promise.all([getJ(`data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store'}),getJ(`https://raw.githubusercontent.com/${REPO}/cache/lookup/${encodeURIComponent(sym)}.json`)]);
+  let have=false,newest=0;for(const j of[a,b].filter(j=>j&&!j.error&&j.q).sort((x,y)=>x.at-y.at))if(applyLookup(j)){have=true;newest=j.at*1000}
+  if(S.prefs.fhk&&have)finnhub(sym).then(()=>{if(det===sym)renderDetail(holdings())}).catch(()=>{});
+  const fresh=have&&Date.now()-newest<26*3600e3,liveFresh=a&&Date.now()-a.at*1000<26*3600e3;
+  if(!force){
+    if(fresh&&(AN[sym]||liveFresh||!SY.token))return set('ok','');
+    if(!have&&a&&a.error&&Date.now()-a.at*1000<3600e3)return set('err','No market data was found for this ticker.');
+  }
+  if(!SY.token)return set(have?'ok':'need',have?'':'To load the chart and analyst targets for this stock, turn on sync in Settings. Or tap Watch and it arrives with the next price update.');
+  // 2) live lookup through the site's GitHub job
   const t0=Date.now();
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/lookup.yml/dispatches`,{method:'POST',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.token,'Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{symbol:sym}})});
     if(r.status===401||r.status===403||r.status===404)return set(have?'ok':'need',have?'':'Your GitHub access key can’t start lookups yet. See “Looking up other stocks” in Settings for the one-time fix. Or tap Watch and the data arrives with the next price update.');
     if(!r.ok)throw new Error(r.status)}
   catch(e){return set(have?'ok':'err',have?'':'The lookup could not start. Check your connection and try again.')}
-  if(!have)set('loading','Fetching the chart, analyst ratings and price targets. This takes about 30 seconds…');
+  set('loading',have?(AN[sym]?'Getting the latest price and targets':'Chart loaded. Getting analyst ratings and targets'):'Getting the chart, analyst ratings and price targets',t0);
   for(let k=0;k<28;k++){
-    await new Promise(r=>setTimeout(r,k<2?7000:4000));
-    try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+SY.token}});
-      if(r.ok){const j=await r.json();if(j.at*1000>=t0-90e3){if(j.error)return set(have?'ok':'err',have?'':'No market data was found for this ticker.');applyLookup(j);return set('ok','')}}}catch(e){}
+    await new Promise(r=>setTimeout(r,k<2?7000:3000));
+    const j=await getJ(`https://api.github.com/repos/${REPO}/contents/data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+SY.token}});
+    if(j&&j.at*1000>=t0-90e3){if(j.error)return set(have?'ok':'err',have?'':'No market data was found for this ticker.');applyLookup(j);return set('ok','')}
   }
   set(have?'ok':'err',have?'':'The lookup is taking longer than usual. Try again in a minute.');
 }
