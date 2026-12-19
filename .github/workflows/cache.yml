@@ -1,0 +1,46 @@
+name: Cache
+on:
+  schedule:
+    - cron: "50 22 * * 1-5"
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_cache.py
+      - .github/workflows/cache.yml
+permissions:
+  contents: write
+concurrency:
+  group: cache
+  cancel-in-progress: true
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements-lookup.txt
+      - run: pip install --quiet -r scripts/requirements-lookup.txt
+      - name: Build cache
+        working-directory: scripts
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          PYTHONPATH=scripts python scripts/build_cache.py "$RUNNER_TEMP/cache"
+          N=$(ls "$RUNNER_TEMP/cache/lookup" | wc -l)
+          echo "files=$N"
+          du -sh "$RUNNER_TEMP/cache"
+          if [ "$N" -lt 50 ]; then echo "too few files, not publishing"; exit 1; fi
+      - name: Publish orphan cache branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/cache"
+          git init -q -b cache
+          git config user.name "lotbook-cache"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Cache $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/cache
