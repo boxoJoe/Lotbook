@@ -73,7 +73,7 @@ EXT_FEEDS = [
 PUBLISHERS = {
     "reuters.com": "Reuters", "cnbc.com": "CNBC", "axios.com": "Axios", "apnews.com": "AP",
     "marketwatch.com": "MarketWatch", "barrons.com": "Barron's", "wsj.com": "WSJ", "law360.com": "Law360", "spglobal.com": "S&P Global", "federalreserve.gov": "Federal Reserve", "sec.gov": "SEC", "npr.org": "NPR", "bbci.co.uk": "BBC", "bloomberg.com": "Bloomberg",
-    "fool.com": "Motley Fool", "investors.com": "Investor's Business Daily", "benzinga.com": "Benzinga",
+    "fool.com": "Motley Fool", "bbc.co.uk": "BBC", "bbc.com": "BBC", "foxbusiness.com": "Fox Business", "npr.org": "NPR", "theguardian.com": "The Guardian", "arstechnica.com": "Ars Technica", "federalreserve.gov": "Federal Reserve", "sec.gov": "SEC", "money.cnn.com": "CNN", "cnn.com": "CNN", "investors.com": "Investor's Business Daily", "benzinga.com": "Benzinga",
     "seekingalpha.com": "Seeking Alpha", "247wallst.com": "24/7 Wall St.", "finance.yahoo.com": "Yahoo Finance",
     "yahoo.com": "Yahoo", "tikr.com": "TIKR", "zacks.com": "Zacks", "thestreet.com": "TheStreet",
     "businessinsider.com": "Business Insider", "fortune.com": "Fortune", "forbes.com": "Forbes",
