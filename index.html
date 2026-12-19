@@ -212,6 +212,14 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .snap{font-size:12px;color:var(--mute);margin:-8px 2px 12px}
+@media(max-width:600px){
+.wrap{padding-left:10px;padding-right:10px}
+.topin{padding-left:12px;padding-right:12px}
+#sumCard{margin-left:-10px;margin-right:-10px;border-radius:0;border-left:0;border-right:0}
+#v-summary .stw{border-radius:0}
+.kpis{gap:8px}.kpi{padding:10px 12px}
+.h{padding:12px 10px 10px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -253,7 +261,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
     </div>
     <div class="hrow" style="margin:20px 0 10px"><h2>Holdings</h2></div>
     <div class="tools" style="margin-top:-4px"><div class="seg" id="sumSpark" aria-label="Trend period"></div></div>
-    <div class="card" style="padding:0;overflow:hidden">
+    <div class="card" id="sumCard" style="padding:0;overflow:hidden">
       <div class="stw"><div class="st" id="sumTable"></div></div>
     </div>
     <p class="note" style="margin:10px 2px">Tap a row to see its lots. Tap a column name to sort. Swipe left for more columns; the trend is the last column.</p>
