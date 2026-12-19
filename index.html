@@ -51,7 +51,7 @@ nav.tabs button{flex:1 0 46px;background:none;border:0;padding:6px 0;min-height:
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
 nav.tabs button[aria-selected=true] svg{color:var(--acc)}
-html.railin nav.tabs{display:grid;overflow:visible;top:0;left:auto;width:env(safe-area-inset-right);grid-template-columns:1fr;align-content:end;gap:6px;border-top:0;border-left:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 2px calc(16px + var(--safe-b))}html.railin nav.tabs button{font-size:9.5px;min-height:58px;padding:8px 0}html.railin body{padding-right:env(safe-area-inset-right)}html.railin .wrap{padding-bottom:calc(24px + var(--safe-b))}html.railin .stw{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}html.railin .toast{bottom:calc(24px + var(--safe-b))}
+html.railin nav.tabs{display:grid;overflow:visible;top:0;left:auto;width:env(safe-area-inset-right);grid-template-columns:1fr;align-content:end;gap:6px;border-top:0;border-left:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 2px calc(16px + var(--safe-b))}html.railin nav.tabs button{font-size:9.5px;min-height:58px;padding:8px 0}html.railin body{padding-right:env(safe-area-inset-right)}html.railin .wrap{padding-bottom:calc(24px + var(--safe-b))}html.railin .toast{bottom:calc(24px + var(--safe-b))}
 @media(min-width:800px){nav.tabs{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}}
 
 section.view{display:none;padding-top:16px}section.view.on{display:block}
@@ -150,7 +150,11 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .lot button svg{width:15px;height:15px}
 .lot.hd{font-size:11px;color:var(--mute);padding:8px 0 4px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
-.stw{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100dvh - 150px - env(safe-area-inset-bottom) - env(safe-area-inset-top));border-radius:0 0 var(--r) var(--r)}
+.stw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.sth,.stf{position:sticky;z-index:4;overflow:hidden;background:var(--panel)}
+.sth{top:var(--hh,62px);border-radius:var(--r) var(--r) 0 0}.stf{bottom:var(--nh,70px);border-radius:0 0 var(--r) var(--r)}
+.sth:empty,.stf:empty{display:none}
+#sumCard,#wCard,#tCard{overflow:visible!important}
 .st{--cols:58px 70px 86px 96px 84px 74px 74px 84px 80px 104px;font-size:13px;min-width:max-content}
 .sr{display:grid;grid-template-columns:var(--cols);gap:6px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line)}
 .sr>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -166,7 +170,7 @@ button.sr{width:100%;background:none;border:0;border-bottom:1px solid var(--line
 button.sr[aria-expanded=true],button.sr[aria-expanded=true]>:first-child{background:var(--panel2)}
 button.sr[aria-expanded=true]>:first-child,.sl .lr>:first-child{box-shadow:6px 0 0 0 var(--panel2)}
 .sr.tot{font-weight:600;border-bottom:0;position:sticky;bottom:0;z-index:3;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 12px -8px #0008}
-.sr.tot>:first-child{z-index:4}
+.sr.tot>:first-child{z-index:4;align-self:stretch;display:flex;align-items:center}
 .sl{background:var(--panel2);padding:2px 10px 8px;border-bottom:1px solid var(--line)}
 .sl .lr{display:grid;grid-template-columns:var(--cols);gap:6px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
 .sl .lr:first-of-type{border-top:0}
@@ -218,7 +222,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .wrap{padding-left:10px;padding-right:10px}
 .topin{padding-left:12px;padding-right:12px}
 #sumCard{margin-left:-10px;margin-right:-10px;border-radius:0;border-left:0;border-right:0}
-#v-summary .stw{border-radius:0}
+#v-summary .sth,#v-summary .stf{border-radius:0}
 .kpis{gap:8px}.kpi{padding:10px 12px}
 .h{padding:12px 10px 10px}
 }
@@ -812,11 +816,21 @@ return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${daysBetween(l.date
 </article>`}).join('');
 }
 
+/* The table scrolls sideways in .stw; its header and total rows live outside it so they can stick to the page while everything else scrolls away. */
+function setTable(st,html){
+  st.innerHTML=html;const w=st.parentElement,card=w.parentElement;
+  let h=card.querySelector(':scope>.sth'),f=card.querySelector(':scope>.stf');
+  if(!h){h=document.createElement('div');h.className='sth';card.insertBefore(h,w);f=document.createElement('div');f.className='stf';card.appendChild(f);
+    w.addEventListener('scroll',()=>{h.scrollLeft=f.scrollLeft=w.scrollLeft},{passive:true})}
+  const mk=row=>{if(!row)return null;const d=document.createElement('div');d.className=st.className;d.appendChild(row);return d};
+  const hd=mk(st.querySelector(':scope>.sr.hd')),tot=mk(st.querySelector(':scope>.sr.tot'));
+  h.replaceChildren(...(hd?[hd]:[]));f.replaceChildren(...(tot?[tot]:[]));h.scrollLeft=f.scrollLeft=w.scrollLeft;
+}
 let sumSort={k:'value',d:-1},sumOpen=new Set();
 function renderSummary(H){
   const c0=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+'$'+(Math.abs(v)>=1000?f0:f2).format(Math.abs(v)),sc0=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+c0(v);
   const el=$('sumTable');if(!el)return;
-  if(!H.length){el.innerHTML='<div class="empty">No open lots yet.</div>';return}
+  if(!H.length){setTable(el,'<div class="empty">No open lots yet.</div>');return}
   const K={sym:h=>h.sym,price:h=>h.q.price??0,day:h=>h.dayp??-1e9,value:h=>h.value??0,gain:h=>h.gain??-1e9,gainp:h=>h.gainp??-1e9,shares:h=>h.shares,avg:h=>h.avg,cost:h=>h.cost,dayabs:h=>h.dayAbs??-1e9};
   const f=K[sumSort.k];H=[...H].sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sumSort.d});
   const th=(k,l)=>`<button type="button" data-sort="${k}" ${sumSort.k===k?`aria-sort="${sumSort.d>0?'ascending':'descending'}"`:''}>${l}${sumSort.k===k?(sumSort.d>0?' ↑':' ↓'):''}</button>`;
@@ -834,7 +848,7 @@ function renderSummary(H){
       return`<div class="lr"><span>${fdate(l.date).replace(/\/(\d\d)(\d\d)$/,'/$2')}<small>${lt?'Long':'Short'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span class="${cls(dg)}">${sc0(dg)}</span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}</span><span>${sh(l.rem)}</span><span>${px(l.price)}</span><span>${c0(l.rem*l.price)}</span><span class="${cls(gp)}">${pct(gp)}</span><span></span></div>`}).join('')}</div>`;
   }
   html+=`<div class="sr tot"><span>Total</span><span></span><span class="${cls(day)}">${sc0(day)}<small class="${cls(day)}">${pct(dayp)}</small></span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span>${c0(val)}</span><span></span><span></span><span>${c0(cost)}</span><span class="${cls(val-cost)}">${pct((val/cost-1)*100)}</span><span></span></div>`;
-  el.innerHTML=html;
+  setTable(el,html);
 }
 function renderRealized(){
   const R=realizedRows(),tot=R.reduce((a,r)=>a+r.gain,0),y=today().slice(0,4);
@@ -905,14 +919,14 @@ function toggleWatch(sym){
 function renderWatch(H){
   const el=$('wTable');if(!el)return;const held=new Set(H.map(h=>h.sym));
   const rows=watchSyms().map(sym=>{const q=M[sym]||{};const P=q.price;return{sym,q,P,ch:P!=null&&q.prev?P-q.prev:null,dayp:P!=null&&q.prev?(P/q.prev-1)*100:null}});
-  if(!rows.length){el.innerHTML='<div class="empty">Nothing on your watchlist yet. Add a ticker above to follow a stock you don’t own.</div>';$('wNote').textContent='';return}
+  if(!rows.length){setTable(el,'<div class="empty">Nothing on your watchlist yet. Add a ticker above to follow a stock you don’t own.</div>');$('wNote').textContent='';return}
   const K={sym:r=>r.sym,price:r=>r.P??-1e9,dayp:r=>r.dayp??-1e9,ch:r=>r.ch??-1e9};const f=K[wSort.k]||K.sym;
   rows.sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*wSort.d});
   const th=sortBtn('wsort',wSort);const rg=(a,b)=>a!=null&&b!=null&&isFinite(a)&&isFinite(b)?`${px(a)} – ${px(b)}`:'—';
   let html=`<div class="sr hd">${th('sym','Stock')}${th('price','Price')}${th('dayp','1D %')}${th('ch','1D $')}<span>Open</span><span>Prev close</span><span>Day range</span><span>52-wk range</span><span>Trend · ${S.prefs.spark}</span></div>`;
   for(const r of rows){const q=r.q;
     html+=`<button type="button" class="sr" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b><small>${held.has(r.sym)?'Owned':esc((q.name||NAMES[r.sym]||'').slice(0,14))}</small></span><span><b>${px(r.P)}</b></span><span><b class="${cls(r.dayp)}">${pct(r.dayp)}</b></span><span class="${cls(r.ch)}">${r.ch==null?'—':(r.ch>=0?'+':'')+f2.format(r.ch)}</span><span>${px(q.open)}</span><span>${px(q.prev)}</span><span>${rg(q.lo,q.hi)}</span><span>${rg(q.lo52,q.hi52)}</span><span class="sp">${sparkSVG(series(r.sym,S.prefs.spark),96,26)}</span></button>`}
-  el.innerHTML=html;
+  setTable(el,html);
   const miss=rows.filter(r=>r.P==null).length;
   $('wNote').textContent='Tap a stock for its chart and details; remove it from there. Swipe left for more columns.'+(miss?` ${miss} ticker${miss>1?'s are':' is'} waiting for a price: new tickers appear after the next price update (up to 15 minutes on market days, and only once sync is on).`:'');
 }
@@ -938,12 +952,12 @@ function renderTaxes(H){
   const K={sym:r=>r.sym,term:r=>r.long?1e6+daysBetween(r.l.date,today()):r.daysTo,date:r=>r.l.date,gain:r=>r.g??-1e9,value:r=>r.value??0,shares:r=>r.l.rem,cost:r=>r.l.price};const f=K[tSort.k]||K.term;
   rows.sort((a,b)=>{const x=f(a),y2=f(b);return(typeof x==='string'?x.localeCompare(y2):x-y2)*tSort.d||a.sym.localeCompare(b.sym)});
   const th=sortBtn('tsort',tSort),d2=s=>fdate(s).replace(/\/(\d\d)(\d\d)$/,'/$2');
-  if(!L.length)el.innerHTML='<div class="empty">No open lots yet.</div>';
+  if(!L.length)setTable(el,'<div class="empty">No open lots yet.</div>');
   else{let html=`<div class="sr hd">${th('sym','Stock')}${th('term','Term')}<span>Turns long</span>${th('gain','Gain')}${th('value','Value')}${th('shares','Shares')}${th('cost','Cost/sh')}${th('date','Bought')}</div>`;
     for(const r of rows)html+=`<button type="button" class="sr" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b></span><span><em class="tag ${r.long?'lt':'st'}">${r.long?'Long':'Short'}</em></span><span>${r.long?'<span class="mute">Already</span>':`${d2(r.ltDate)}<small>in ${r.daysTo} day${r.daysTo==1?'':'s'}</small>`}</span><span><b class="${cls(r.g)}">${sc0(r.g)}</b><small class="${cls(r.gp)}">${pct(r.gp)}</small></span><span>${c0(r.value)}</span><span>${sh(r.l.rem)}</span><span>${px(r.l.price)}</span><span>${d2(r.l.date)}</span></button>`;
     if(!rows.length)html+='<div class="empty">No lots match this filter.</div>';
     html+=`<div class="sr tot"><span>Total</span><span></span><span></span><span class="${cls(sum(rows,r=>r.g))}">${sc0(sum(rows,r=>r.g))}</span><span>${c0(sum(rows,r=>r.value))}</span><span></span><span></span><span></span></div>`;
-    el.innerHTML=html}
+    setTable(el,html)}
   const soon=st.slice().sort((a,b)=>a.daysTo-b.daysTo).slice(0,8);
   $('tSoon').innerHTML=soon.length?soon.map(r=>`<button type="button" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b> · ${sh(r.l.rem)} sh<small>Bought ${fdate(r.l.date)} · long-term on ${fdate(r.ltDate)}</small></span><span class="r"><b>${r.daysTo} day${r.daysTo==1?'':'s'}</b><small class="${cls(r.g)}">${sc0(r.g)}</small></span></button>`).join(''):'<div class="empty" style="padding:20px 0">Every open lot is already long-term.</div>';
   const by={};for(const r of realizedRows()){const k=r.date.slice(0,4);(by[k]??={st:0,lt:0});by[k].st+=r.st;by[k].lt+=r.lt}
@@ -1310,7 +1324,7 @@ document.body.addEventListener('click',e=>{
   const ws=e.target.closest('[data-wsort]');if(ws){const k=ws.dataset.wsort;wSort=wSort.k===k?{k,d:-wSort.d}:{k,d:k==='sym'?1:-1};renderWatch(holdings());return}
   const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;tSort=tSort.k===k?{k,d:-tSort.d}:{k,d:k==='sym'||k==='term'||k==='date'?1:-1};renderTaxes(holdings());return}
   const t=e.target.closest('[data-act],.tile');if(!t)return;
-  if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});const w=el.closest('.stw');w.scrollTop=el.offsetTop-40}return}
+  if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});el.scrollIntoView({block:'center'})}return}
   const a=t.dataset.act,sym=t.dataset.sym;
   if(a==='dclose')return closeDetail();
   if(a==='tabup'||a==='tabdn'){const o=tabOrder(),i=o.indexOf(t.dataset.t),j=i+(a==='tabup'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.prefs.tabs=o;save();buildNav();renderOrder();return}
