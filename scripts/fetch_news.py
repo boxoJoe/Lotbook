@@ -3,16 +3,18 @@
 Sources per ticker: Finnhub company news (if FINNHUB_KEY is set), Yahoo Finance RSS, and Google News RSS
 as a fallback when the first two give fewer than 3 items. Stdlib only. A failing source never fails the run.
 """
-import datetime, email.utils, html, json, os, re, sys, time
+import concurrent.futures, datetime, email.utils, html, json, os, re, sys, time
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from tickers import all_symbols
 
 DAYS = 7
 PER_TICKER = 25
-MARKET_CAP = 80
-TOTAL = 520
-TEST_MAX = 12
+MARKET_CAP = 160
+MARKET_PER_PUB = 12
+TOTAL = 700
+NASDAQ_FAILS_MAX = 3
+TEST_MAX = 16
 TEST_GAP = 3.5
 OK_TTL = 7 * 86400
 BAD_TTL = 2 * 86400
@@ -25,10 +27,45 @@ GENERAL_FEEDS = [
     ("mw-pulse", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"),
     ("axios", "https://api.axios.com/feed/"),
     ("techcrunch", "https://techcrunch.com/feed/"),
+    ("npr-business", "https://feeds.npr.org/1006/rss.xml"),
+    ("npr-economy", "https://feeds.npr.org/1017/rss.xml"),
+    ("bbc-business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+    ("guardian-business", "https://www.theguardian.com/business/rss"),
+    ("cnn-money", "http://rss.cnn.com/rss/money_latest.rss"),
+    ("fortune", "https://fortune.com/feed/"),
+    ("bi-main", "https://www.businessinsider.com/rss"),
+    ("bi-markets", "https://markets.businessinsider.com/rss/news"),
+    ("arstechnica", "https://feeds.arstechnica.com/arstechnica/index"),
+    ("verge", "https://www.theverge.com/rss/index.xml"),
+    ("investopedia", "https://www.investopedia.com/feedbuilder/feed/getfeed?feedName=rss_headline"),
+    ("benzinga", "https://www.benzinga.com/feed"),
+    ("investing-news", "https://www.investing.com/rss/news_25.rss"),
+    ("foxbusiness", "https://moxie.foxbusiness.com/google-publisher/markets.xml"),
+    ("fed-press", "https://www.federalreserve.gov/feeds/press_all.xml"),
+    ("sec-press", "https://www.sec.gov/news/pressreleases.rss"),
+]
+# Subscription publishers: opened in the publisher's own app/site, never readability-tested, flagged x:1.
+EXT_DOMAINS = ["wsj.com", "nytimes.com", "law360.com", "spglobal.com"]
+EXT_FEEDS = [
+    ("wsj-markets", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"),
+    ("wsj-business", "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness"),
+    ("wsj-tech", "https://feeds.content.dowjones.io/public/rss/RSSWSJD"),
+    ("nyt-business", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"),
+    ("nyt-economy", "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"),
+    ("nyt-tech", "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"),
+    ("nyt-dealbook", "https://rss.nytimes.com/services/xml/rss/nyt/Dealbook.xml"),
+    ("law360-all", "https://www.law360.com/rss/articles"),
+    ("law360-securities", "https://www.law360.com/securities/rss"),
+    ("law360-corporate", "https://www.law360.com/corporate/rss"),
+    ("law360-technology", "https://www.law360.com/technology/rss"),
+    ("spglobal-mi", "https://www.spglobal.com/marketintelligence/en/news-insights/rss"),
+    ("spglobal-ratings", "https://www.spglobal.com/ratings/en/rss"),
+    ("spglobal-commodity", "https://www.spglobal.com/commodityinsights/en/rss"),
+    ("spglobal-press", "https://press.spglobal.com/index.php?s=2429&pagetemplate=rss"),
 ]
 PUBLISHERS = {
     "reuters.com": "Reuters", "cnbc.com": "CNBC", "axios.com": "Axios", "apnews.com": "AP",
-    "marketwatch.com": "MarketWatch", "barrons.com": "Barron's", "wsj.com": "WSJ", "bloomberg.com": "Bloomberg",
+    "marketwatch.com": "MarketWatch", "barrons.com": "Barron's", "wsj.com": "WSJ", "law360.com": "Law360", "spglobal.com": "S&P Global", "federalreserve.gov": "Federal Reserve", "sec.gov": "SEC", "npr.org": "NPR", "bbci.co.uk": "BBC", "bloomberg.com": "Bloomberg",
     "fool.com": "Motley Fool", "investors.com": "Investor's Business Daily", "benzinga.com": "Benzinga",
     "seekingalpha.com": "Seeking Alpha", "247wallst.com": "24/7 Wall St.", "finance.yahoo.com": "Yahoo Finance",
     "yahoo.com": "Yahoo", "tikr.com": "TIKR", "zacks.com": "Zacks", "thestreet.com": "TheStreet",
@@ -80,9 +117,28 @@ def norm_title(t):
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
 
+TRACK_PARAMS = {"partner", "emc", "smid", "smtyp", "mod", "cid", "ncid", "ocid", "taid", "mc_cid", "mc_eid", "fbclid",
+                "gclid", "ref", "rss", "referringSource", "campaign_id", "cmpid", "ito", "xrs", "sref", "taxonomy"}
+
+
+def clean_link(u):
+    """Drop the fragment and tracking query params (utm_*, partner, emc, ...); keep the canonical article URL."""
+    try:
+        p = urllib.parse.urlsplit(u)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
+             if k.lower() not in {x.lower() for x in TRACK_PARAMS} and not k.lower().startswith("utm_")]
+        return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path, urllib.parse.urlencode(q), ""))
+    except Exception:
+        return u
+
+
+def is_ext(domain):
+    return any(domain == e or domain.endswith("." + e) for e in EXT_DOMAINS)
+
+
 def safe_url(u):
     u = (u or "").strip()
-    return u if re.match(r"^https?://", u, re.I) else ""
+    return clean_link(u) if re.match(r"^https?://", u, re.I) else ""
 
 
 def parse_date(s):
@@ -189,6 +245,10 @@ def src_finnhub(sym, key, now):
 def src_yahoo(sym):
     q = urllib.parse.urlencode({"s": sym, "region": "US", "lang": "en-US"})
     return parse_rss(http_get("https://feeds.finance.yahoo.com/rss/2.0/headline?" + q))
+
+
+def src_nasdaq(sym):
+    return parse_rss(http_get("https://www.nasdaq.com/feed/rssoutbound?symbol=" + urllib.parse.quote(sym), timeout=8, retries=0))
 
 
 def src_google(sym):
@@ -308,7 +368,7 @@ def run_tests(cands, doms, now, tester=test_domain, sleep=time.sleep, limit=TEST
     freq, sample = {}, {}
     for i in cands:
         d = domain_of(i["u"])
-        if not d or d == "news.google.com":
+        if not d or d == "news.google.com" or is_ext(d):
             continue
         freq[d] = freq.get(d, 0) + 1
         if d not in sample or i["ts"] > sample[d]["ts"]:
@@ -368,8 +428,14 @@ def merge(per_ticker, now, general=None, doms=None):
         return (1 if doms.get(domain_of(i["u"]), {}).get("ok") else 0, i["ts"])
 
     for i in items:
-        if rank(i)[0]:
+        if is_ext(domain_of(i["u"])):
+            i["x"] = 1
+        elif rank(i)[0]:
             i["r"] = 1
+
+    def rank(i):  # readable or external first, then newest
+        return (1 if (i.get("r") or i.get("x")) else 0, i["ts"])
+
     # per-ticker cap, preferring readable then newest
     by_sym = {}
     for i in items:
@@ -384,8 +450,14 @@ def merge(per_ticker, now, general=None, doms=None):
         i["s"] = sorted(keep[id(i)])
         if i["s"] or i.get("m"):
             out.append(i)
-    market = sorted((i for i in out if not i["s"]), key=rank, reverse=True)[MARKET_CAP:]
-    drop = {id(i) for i in market}
+    drop, per_pub = set(), {}
+    for i in sorted((i for i in out if not i["s"]), key=rank, reverse=True):
+        n = per_pub.get(i["src"], 0)
+        per_pub[i["src"]] = n + 1
+        if n >= MARKET_PER_PUB:
+            drop.add(id(i))
+    kept_market = [i for i in sorted((i for i in out if not i["s"]), key=rank, reverse=True) if id(i) not in drop]
+    drop |= {id(i) for i in kept_market[MARKET_CAP:]}
     out = [i for i in out if id(i) not in drop]
     if len(out) > TOTAL:
         out = sorted(out, key=rank, reverse=True)[:TOTAL]
@@ -399,7 +471,7 @@ def keep_old_or_write(items, now, path=OUT, dom=None):
         print("WARNING: no news from any source; keeping existing", path, file=sys.stderr)
         return False
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    doc = {"at": now, "dom": dom or {}, "items": items}
+    doc = {"at": now, "dom": dom or {}, "ext": EXT_DOMAINS, "items": items}
     json.dump(doc, open(path, "w"), separators=(",", ":"), ensure_ascii=False)
     return True
 
@@ -408,8 +480,9 @@ def main():
     now = int(time.time())
     syms = [s for s in all_symbols() if not s.startswith("^")]
     key = os.environ.get("FINNHUB_KEY", "").strip()
-    counts = {"finnhub": 0, "yahoo": 0, "google": 0}
-    errors = {"finnhub": 0, "yahoo": 0, "google": 0}
+    counts = {"finnhub": 0, "yahoo": 0, "google": 0, "nasdaq": 0}
+    errors = {"finnhub": 0, "yahoo": 0, "google": 0, "nasdaq": 0}
+    nasdaq_streak = 0
     per = {}
 
     def run(name, fn, *a):
@@ -419,7 +492,8 @@ def main():
             return r
         except Exception as e:  # noqa
             errors[name] += 1
-            print(f"{name} failed:", type(e).__name__, file=sys.stderr)
+            if name != "nasdaq":
+                print(f"{name} failed:", type(e).__name__, file=sys.stderr)
             return []
 
     for n, s in enumerate(syms):
@@ -427,6 +501,10 @@ def main():
         if key:
             got += run("finnhub", src_finnhub, s, key, now)
         got += run("yahoo", src_yahoo, s)
+        if nasdaq_streak < NASDAQ_FAILS_MAX:
+            before = errors["nasdaq"]
+            got += run("nasdaq", src_nasdaq, s)
+            nasdaq_streak = nasdaq_streak + 1 if errors["nasdaq"] > before else 0
         if len(got) < MIN_PRIMARY:
             got += run("google", src_google, s)
         per[s] = got
@@ -436,14 +514,26 @@ def main():
     general = []
     try:
         matchers = build_matchers(syms, load_names())
-        for name, url in GENERAL_FEEDS:
+
+        def pull(feed):
+            name, url = feed
             try:
-                lst = parse_rss(http_get(url, timeout=15))
-                print(f"general feed {name}: {len(lst)} items")
-                for i in lst:
-                    general.append((i, tag_tickers(i["t"] + " " + i.get("d", ""), matchers)))
+                return name, parse_rss(http_get(url, timeout=8, retries=0)), None
             except Exception as e:  # noqa
-                print(f"general feed {name} failed:", type(e).__name__, file=sys.stderr)
+                return name, [], type(e).__name__
+
+        t0 = time.time()
+        feeds = GENERAL_FEEDS + EXT_FEEDS
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            results = list(ex.map(pull, feeds))
+        for name, lst, err in results:
+            if err:
+                print(f"general feed {name}: FAILED ({err})")
+                continue
+            print(f"general feed {name}: {len(lst)} items")
+            for i in lst:
+                general.append((i, tag_tickers(i["t"] + " " + i.get("d", ""), matchers)))
+        print(f"general feeds: {len(feeds)} fetched in {time.time() - t0:.1f}s")
     except Exception as e:  # noqa
         print("general feeds failed:", type(e).__name__, file=sys.stderr)
 
@@ -459,12 +549,12 @@ def main():
         print("domain tests failed:", type(e).__name__, file=sys.stderr)
 
     items = merge(per, now, general, doms)
-    dom = {d: (1 if r.get("ok") else 0) for d, r in sorted(doms.items())}
+    dom = {d: (1 if r.get("ok") else 0) for d, r in sorted(doms.items()) if not is_ext(d)}
     wrote = keep_old_or_write(items, now, dom=dom)
     msg = sum(1 for i in items if i.get("m"))
-    print(f"tickers: {len(syms)}; raw items finnhub={counts['finnhub']} yahoo={counts['yahoo']} google={counts['google']}; "
+    print(f"tickers: {len(syms)}; raw items finnhub={counts['finnhub']} yahoo={counts['yahoo']} google={counts['google']} nasdaq={counts['nasdaq']}; "
           f"source errors finnhub={errors['finnhub']} yahoo={errors['yahoo']} google={errors['google']}; "
-          f"kept {len(items)} (r={sum(1 for i in items if i.get('r'))}, market={msg}); {'written' if wrote else 'not written'}")
+          f"kept {len(items)} (r={sum(1 for i in items if i.get('r'))}, x={sum(1 for i in items if i.get('x'))}, market={msg}); {'written' if wrote else 'not written'}")
 
 
 if __name__ == "__main__":
