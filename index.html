@@ -50,12 +50,7 @@ nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:f
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
 nav.tabs button[aria-selected=true] svg{color:var(--acc)}
-@media(min-width:900px){nav.tabs{position:sticky;top:61px;bottom:auto;max-width:1240px;margin:0 auto;border:0;background:transparent;backdrop-filter:none;display:flex;gap:6px;padding:12px 16px 0}
-nav.tabs button{flex-direction:row;min-height:40px;padding:0 16px;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--panel)}
-nav.tabs button svg{width:18px;height:18px}
-nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-nav.tabs button[aria-selected=true] svg{color:var(--acc)}
-.wrap{padding-bottom:48px}}
+@media(min-width:900px){nav.tabs{padding-left:calc(50% - 360px);padding-right:calc(50% - 360px)}}
 
 section.view{display:none;padding-top:16px}section.view.on{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -147,24 +142,27 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .lot button svg{width:15px;height:15px}
 .lot.hd{font-size:11px;color:var(--mute);padding:8px 0 4px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
-.st{--cols:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);font-size:13px}
-.sr{display:grid;grid-template-columns:var(--cols);gap:6px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
-.sr>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr>:first-child{text-align:left}
+.stw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.st{--cols:88px 92px 84px 104px 88px 78px 78px 88px 80px;font-size:13px;min-width:max-content}
+.sr{display:grid;grid-template-columns:var(--cols);gap:8px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.sr>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr>:first-child,.sl .lr>:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--panel);margin-left:-14px;padding-left:14px;box-shadow:8px 0 0 0 var(--panel)}
 .sr b{font-weight:600;font-size:14px}.sr small{display:block;font-size:11.5px;color:var(--mute)}
-.sr.hd{font-size:11px;color:var(--mute);padding:6px 14px 8px;position:sticky;top:61px;background:var(--panel);z-index:2}
-.sr.hd button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;width:100%;text-align:inherit;min-height:28px}
+.sr.hd{font-size:11px;color:var(--mute);padding:6px 14px 8px}
+.sr.hd button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;width:100%;text-align:inherit;min-height:32px}
 .sr.hd button[aria-sort]{color:var(--ink);font-weight:600}
+.sr.hd>button:first-child{background:var(--panel)}
 button.sr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:inherit;min-height:52px}
-button.sr[aria-expanded=true]{background:var(--panel2)}
-.sr .x,.sl .x{display:none}
+button.sr[aria-expanded=true],button.sr[aria-expanded=true]>:first-child{background:var(--panel2)}
+button.sr[aria-expanded=true]>:first-child,.sl .lr>:first-child{box-shadow:8px 0 0 0 var(--panel2)}
 .sr.tot{font-weight:600;border-bottom:0}
 .sl{background:var(--panel2);padding:2px 14px 8px;border-bottom:1px solid var(--line)}
-.sl .lr{display:grid;grid-template-columns:var(--cols);gap:6px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.sl .lr{display:grid;grid-template-columns:var(--cols);gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
 .sl .lr:first-child{border-top:0}
-.sl .lr>*{text-align:right;white-space:nowrap}.sl .lr>:first-child{text-align:left}
+.sl .lr>*{text-align:right;white-space:nowrap}
+.sl .lr>:first-child{background:var(--panel2)}
 .sl .lr small{display:block;font-size:11px;color:var(--mute)}
-@media(min-width:720px){.st{--cols:minmax(0,1.3fr) repeat(8,minmax(0,1fr))}.sr .x,.sl .x{display:block}}
-@media(min-width:900px){.sr.hd{top:118px}}
+@media(min-width:900px){.st{--cols:minmax(90px,1.2fr) repeat(8,minmax(80px,1fr));min-width:0}}
 
 /* realized */
 .rz{display:grid;gap:16px}
@@ -249,9 +247,9 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 
   <section class="view" id="v-summary">
     <div class="card" style="padding:6px 0 0">
-      <div class="st" id="sumTable"></div>
+      <div class="stw"><div class="st" id="sumTable"></div></div>
     </div>
-    <p class="note" style="margin:10px 2px">Tap a row to see its lots. Tap a column name to sort.</p>
+    <p class="note" style="margin:10px 2px">Tap a row to see its lots. Tap a column name to sort. Swipe left on the table for more columns.</p>
   </section>
 
   <section class="view" id="v-holdings">
@@ -678,20 +676,21 @@ function renderSummary(H){
   if(!H.length){el.innerHTML='<div class="empty">No open lots yet.</div>';return}
   const K={sym:h=>h.sym,price:h=>h.q.price??0,day:h=>h.dayp??-1e9,value:h=>h.value??0,gain:h=>h.gain??-1e9,gainp:h=>h.gainp??-1e9,shares:h=>h.shares,avg:h=>h.avg,cost:h=>h.cost,dayabs:h=>h.dayAbs??-1e9};
   const f=K[sumSort.k];H=[...H].sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sumSort.d});
-  const th=(k,l,x)=>`<button type="button" data-sort="${k}" class="${x?'x':''}" ${sumSort.k===k?`aria-sort="${sumSort.d>0?'ascending':'descending'}"`:''}>${l}${sumSort.k===k?(sumSort.d>0?' ↑':' ↓'):''}</button>`;
-  const val=H.reduce((a,h)=>a+(h.value||0),0),cost=H.reduce((a,h)=>a+h.cost,0),day=H.reduce((a,h)=>a+(h.dayAbs||0),0);
-  let html=`<div class="sr hd">${th('sym','Stock')}${th('value','Price')}${th('dayabs','1D gain')}${th('gain','Total gain')}${th('shares','Shares',1)}${th('avg','Avg cost',1)}${th('cost','Total cost',1)}${th('day','1D %',1)}${th('gainp','Gain %',1)}</div>`;
+  const th=(k,l)=>`<button type="button" data-sort="${k}" ${sumSort.k===k?`aria-sort="${sumSort.d>0?'ascending':'descending'}"`:''}>${l}${sumSort.k===k?(sumSort.d>0?' ↑':' ↓'):''}</button>`;
+  const val=H.reduce((a,h)=>a+(h.value||0),0),cost=H.reduce((a,h)=>a+h.cost,0),day=H.reduce((a,h)=>a+(h.dayAbs||0),0),dayp=val-day?day/(val-day)*100:0;
+  let html=`<div class="sr hd">${th('sym','Stock')}${th('dayabs','1D gain')}${th('price','Price')}${th('gain','Total gain')}${th('value','Value')}${th('shares','Shares')}${th('avg','Avg cost')}${th('cost','Total cost')}${th('gainp','Gain %')}</div>`;
   for(const h of H){const q=h.q,o=sumOpen.has(h.sym);
     html+=`<button type="button" class="sr" data-srow="${esc(h.sym)}" aria-expanded="${o}">
 <span><b>${esc(h.sym)}</b><small>${h.lots.length} lot${h.lots.length>1?'s':''}</small></span>
-<span><b>${px(q.price)}</b><small>${c0(h.value)}</small></span>
 <span><b class="${cls(h.dayAbs)}">${sc0(h.dayAbs)}</b><small class="${cls(h.dayp)}">${pct(h.dayp)}</small></span>
+<span><b>${px(q.price)}</b><small>${h.value&&val?f2.format(h.value/val*100)+'% of port.':''}</small></span>
 <span><b class="${cls(h.gain)}">${sc0(h.gain)}</b><small class="${cls(h.gainp)}">${pct(h.gainp)}</small></span>
-<span class="x">${sh(h.shares)}</span><span class="x">${px(h.avg)}</span><span class="x">${moneyK(h.cost)}</span><span class="x ${cls(h.dayp)}">${pct(h.dayp)}</span><span class="x ${cls(h.gainp)}">${pct(h.gainp)}</span></button>`;
+<span>${c0(h.value)}</span><span>${sh(h.shares)}</span><span>${px(h.avg)}</span><span>${c0(h.cost)}</span><span class="${cls(h.gainp)}">${pct(h.gainp)}</span></button>`;
     if(o)html+=`<div class="sl">${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
-      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span>${(()=>{const dg=q.price!=null&&q.prev?l.rem*(q.price-(l.date>=(q.day||today())?l.price:q.prev)):null;return`<span class="${cls(dg)}">${sc0(dg)}<small>value ${q.price!=null?c0(l.rem*q.price):'—'}</small></span>`})()}<span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span class="x">${sh(l.rem)}</span><span class="x">${px(l.price)}</span><span class="x">${moneyK(l.rem*l.price)}</span><span class="x"></span><span class="x ${cls(gp)}">${pct(gp)}</span></div>`}).join('')}</div>`;
+      const dg=q.price!=null&&q.prev?l.rem*(q.price-(l.date>=(q.day||today())?l.price:q.prev)):null;
+      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span class="${cls(dg)}">${sc0(dg)}</span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}</span><span>${sh(l.rem)}</span><span>${px(l.price)}</span><span>${c0(l.rem*l.price)}</span><span class="${cls(gp)}">${pct(gp)}</span></div>`}).join('')}</div>`;
   }
-  html+=`<div class="sr tot"><span>Total</span><span>${c0(val)}<small>value</small></span><span class="${cls(day)}">${sc0(day)}<small class="${cls(day)}">${pct(val-day?day/(val-day)*100:0)}</small></span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span class="x"></span><span class="x"></span><span class="x">${moneyK(cost)}</span><span class="x ${cls(day)}">${pct(val-day?day/(val-day)*100:0)}</span><span class="x ${cls(val-cost)}">${pct((val/cost-1)*100)}</span></div>`;
+  html+=`<div class="sr tot"><span>Total</span><span class="${cls(day)}">${sc0(day)}<small class="${cls(day)}">${pct(dayp)}</small></span><span></span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span>${c0(val)}</span><span></span><span></span><span>${c0(cost)}</span><span class="${cls(val-cost)}">${pct((val/cost-1)*100)}</span></div>`;
   el.innerHTML=html;
 }
 function renderRealized(){
