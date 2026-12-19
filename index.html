@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;function fit(){m.content=base;if(localStorage.getItem('lotbook.vpfix')!=='1')return;var iw=document.documentElement.clientWidth,sw=Math.min(screen.width,screen.height);if(iw<700&&sw-iw>16)m.content='width='+sw+',viewport-fit=cover';}fit();addEventListener('orientationchange',function(){setTimeout(fit,300)});window.__vpfit=fit;})();</script>
 <meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -288,6 +289,12 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 
   <section class="view" id="v-data">
     <div class="data">
+      <div class="card" id="scrCard">
+        <h2>Screen fit</h2>
+        <p class="note">If the app leaves an empty strip beside the clock and battery on the folded screen, try this.</p>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="vpBtn"></button></div>
+        <p class="note" id="scrInfo" style="font-family:ui-monospace,monospace;font-size:12px"></p>
+      </div>
       <div class="card" id="syncCard">
         <h2>Sync across devices</h2>
         <p class="note">Keeps your lots and sales in a private Gist on your GitHub account, so your phone, iPad and computer all show the same thing. Make an access key once (<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Lotbook" target="_blank" rel="noopener">create one here</a>: keep only the "gist" box ticked, pick "No expiration", tap Generate, then copy it), and paste it on each device.</p>
@@ -862,5 +869,6 @@ const h0=location.hash.slice(1);if(['summary','holdings','realized','data'].incl
 setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
 }
 </script>
+<script>(function(){var b=document.getElementById('vpBtn'),i=document.getElementById('scrInfo');function upd(){var on=localStorage.getItem('lotbook.vpfix')==='1';b.textContent=on?'Turn off full-width fix':'Try full-width fix';var cs=getComputedStyle(document.documentElement),t=document.createElement('div');t.style.cssText='position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(t);var st=getComputedStyle(t);i.textContent='view '+innerWidth+'×'+innerHeight+' · page '+document.documentElement.clientWidth+' · screen '+screen.width+'×'+screen.height+' · dpr '+devicePixelRatio+' · vv '+(window.visualViewport?Math.round(visualViewport.width)+'@'+visualViewport.scale.toFixed(2):'-')+' · safe t'+parseInt(st.paddingTop)+' r'+parseInt(st.paddingRight)+' b'+parseInt(st.paddingBottom)+' l'+parseInt(st.paddingLeft)+' · '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'home screen':'browser')+' · fix '+(on?'on':'off');t.remove();}b.onclick=function(){localStorage.setItem('lotbook.vpfix',localStorage.getItem('lotbook.vpfix')==='1'?'0':'1');window.__vpfit();setTimeout(upd,400)};upd();addEventListener('resize',function(){setTimeout(upd,200)});})();</script>
 </body>
 </html>
