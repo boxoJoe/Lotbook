@@ -1,0 +1,22 @@
+# Tickers the price job fetches (one per line). Indices are added automatically.
+AMD
+NVDA
+KO
+ASX
+NOW
+TSM
+MSFT
+RGTI
+MU
+NKE
+MNSO
+NNE
+VSAT
+QUBT
+CCJ
+CRS
+LEU
+AMZN
+HWM
+ADBE
+PPTA

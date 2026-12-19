@@ -271,7 +271,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
       </div>
       <div class="card">
         <h2>Price source</h2>
-        <p class="note">Prices and history come from Yahoo Finance's public chart data, tried directly and then through public relays. For the most reliable live quotes, add a free Finnhub key (finnhub.io, free tier); history still comes from Yahoo.</p>
+        <p class="note">Prices and history are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. New tickers need adding to symbols.txt in the GitHub project for trend charts.</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">Finnhub API key (optional)<input id="fhk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
           <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
@@ -463,29 +463,46 @@ async function finnhub(sym){
 function symbols(){return[...new Set(S.lots.map(l=>l.sym))]}
 function persistCache(){try{const slim={};for(const[s,x]of Object.entries(M)){if(x.src==='snap')continue;slim[s]={...x,w:undefined}}localStorage.setItem(CKEY,JSON.stringify({ts:Date.now(),M:slim}))}catch(e){}}
 
-let busy=false,lastLive=null,lastErr=0;
+let busy=false,lastLive=null,lastErr=0,snapAt=0,yahooDead=false;
+/* prices.json is written next to the page every 15 min by the site's GitHub job */
+async function loadSnapshot(){
+  if(location.protocol==='file:')return false;
+  try{
+    const r=await fetch('data/prices.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();
+    for(const[s,q]of Object.entries(j.q||{})){const x=M[s]??={};if(x.src==='finnhub'&&x.at>j.at*1000)continue;Object.assign(x,q,{src:'job',at:j.at*1000})}
+    for(const[s,d]of Object.entries(j.d||{}))(M[s]??={}).d=d;
+    for(const[s,c]of Object.entries(j.i||{}))(M[s]??={}).i={c};
+    for(const[s,w]of Object.entries(j.w||{}))(M[s]??={}).w=w;
+    snapAt=j.at*1000;return true;
+  }catch(e){return false}
+}
 async function refresh(full){
   if(busy)return;busy=true;$('refresh').classList.add('spin');setStatus('load');
+  const gotSnap=await loadSnapshot();if(gotSnap)renderAll();
   const syms=symbols(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
-  await pool(all,4,async s=>{
-    try{
-      if(S.prefs.fhk&&!s.startsWith('^')){try{await finnhub(s)}catch(e){await loadIntraday(s)}}
-      else await loadIntraday(s);
-      ok++;
-    }catch(e){bad++}
-    if(full||!M[s]?.d){try{await loadDaily(s)}catch(e){}}
-    if(ok%4===0)renderAll();
-  });
-  if(S.prefs.spark==='5Y'||S.prefs.perf==='5Y')await loadAllWeekly();
+  const missing=s=>!M[s]||M[s].src==='snap'||M[s].price==null;
+  // live quotes: Finnhub if a key is set; Yahoo relays only when the job's file is missing or stale
+  const now=new Date(),mkt=now.getUTCDay()%6&&now.getUTCHours()>=13&&now.getUTCHours()<22;const stale=!gotSnap||(mkt&&Date.now()-snapAt>25*60e3);
+  if(S.prefs.fhk)await pool(syms,4,async s=>{try{await finnhub(s);ok++}catch(e){}});
+  if(!yahooDead&&(stale||all.some(missing))){
+    try{await loadIntraday('^GSPC');ok++;
+      await pool(all.filter(s=>s!=='^GSPC'&&(stale||missing(s))&&!(S.prefs.fhk&&M[s]?.src==='finnhub')),4,async s=>{
+        try{await loadIntraday(s);ok++}catch(e){bad++}
+        if(!M[s]?.d){try{await loadDaily(s)}catch(e){}}
+      });
+    }catch(e){yahooDead=true}
+  }
+  if(S.prefs.spark==='5Y'||S.prefs.perf==='5Y')await loadAllWeekly().catch(()=>{});
   busy=false;$('refresh').classList.remove('spin');
-  if(ok){lastLive=Date.now();persistCache()}
-  lastErr=bad;setStatus(ok?'live':'err');renderAll();
+  const newest=Math.max(gotSnap?snapAt:0,...Object.values(M).filter(x=>x.src==='finnhub'||x.src==='yahoo').map(x=>x.at||0));
+  if(newest){lastLive=newest;persistCache()}
+  lastErr=all.filter(missing).length;setStatus(newest?'live':'err');renderAll();
 }
-async function loadAllWeekly(){const need=[...symbols(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
+async function loadAllWeekly(){if(yahooDead)return;const need=[...symbols(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
 function setStatus(k){
   const d=$('sdot'),t=$('stxt');d.className='dot';
   if(k==='load'){t.textContent='Updating…';return}
-  if(k==='live'){d.classList.add('live');const tm=new Date(lastLive).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});t.textContent=`Live · ${tm}`+(lastErr?` · ${lastErr} missed`:'');return}
+  if(k==='live'){const age=Date.now()-lastLive;d.classList.add(age<30*60e3?'live':'stale');const dt=new Date(lastLive);const tm=dt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});t.textContent=`Prices ${age<20*3600e3&&dt.getDate()===new Date().getDate()?tm:dt.toLocaleDateString([], {weekday:'short'})+' '+tm}`+(lastErr?` · ${lastErr} missing`:'');return}
   d.classList.add(cacheTs?'stale':'err');
   t.textContent=cacheTs?`Offline · saved ${new Date(cacheTs).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'Offline · screenshot prices';
 }
@@ -650,7 +667,7 @@ const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.sl
 for(const id of['io','fhk','relay','ghk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
 function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);
-  const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=lastLive?`Last update used: ${S.prefs.fhk?'Finnhub quotes + ':''}${S.prefs.relay&&routeOk===0?'your relay':r[S.prefs.relay?routeOk-1:routeOk]||'Yahoo'}.`:''}
+  const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
   const H=holdings();
@@ -767,7 +784,7 @@ let uArm=false;$('unlink').onclick=()=>{if(!uArm){uArm=true;$('unlink').textCont
 if(!SEED_LOTS.length)$('resetCard').hidden=true;
 const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized()});ro.observe($('heat'));ro.observe($('perf'));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
-setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||'')))refresh(false)},60e3);
+setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
 const h0=location.hash.slice(1);if(['overview','holdings','realized','data'].includes(h0))show(h0);
 setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
