@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lotbook">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Lotbook</title>
+<meta name="claude:search" content="A personal stock and tax-lot tracker that refreshes prices each time it opens. It shows holdings with per-lot gains, a one-day heatmap, a performance chart against the S&P 500, Nasdaq, Dow and Russell 2000, and a realized gains ledger for sales. Dark, phone-first, like a brokerage app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark light;
+--bg:light-dark(#f4f5f7,#0b0d10);--panel:light-dark(#ffffff,#15181d);--panel2:light-dark(#eef0f3,#1c2027);
+--ink:light-dark(#0e1116,#f2f4f7);--mute:light-dark(#5d6573,#8b93a1);--line:light-dark(#e1e4ea,#262b33);
+--up:light-dark(#108a3c,#3ecf6e);--dn:light-dark(#d23a2e,#ff5a4e);--acc:#ff8a1f;
+--r:16px;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;overflow-x:clip;padding:var(--safe-t) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px calc(96px + var(--safe-b))}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:700;letter-spacing:-.01em;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--acc);display:inline-block}
+.status{margin-left:auto;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;text-align:right}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}
+.dot.live{background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.dot.stale{background:var(--acc)}.dot.err{background:var(--dn)}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:18px;height:18px}
+.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
+nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);border-radius:12px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected=true]{color:var(--ink)}
+nav.tabs button[aria-selected=true] svg{color:var(--acc)}
+@media(min-width:900px){nav.tabs{position:sticky;top:61px;bottom:auto;max-width:1240px;margin:0 auto;border:0;background:transparent;backdrop-filter:none;display:flex;gap:6px;padding:12px 16px 0}
+nav.tabs button{flex-direction:row;min-height:40px;padding:0 16px;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--panel)}
+nav.tabs button svg{width:18px;height:18px}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs button[aria-selected=true] svg{color:var(--acc)}
+.wrap{padding-bottom:48px}}
+
+section.view{display:none;padding-top:16px}section.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
+.hrow{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.hrow .seg{margin-left:auto}
+
+/* hero */
+.hero{display:grid;gap:4px;padding:6px 2px 18px}
+.hero .lbl{font-size:13px;color:var(--mute)}
+.hero .big{font-size:clamp(34px,9vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.hero .chg{font-size:16px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.kpi>span{font-size:12px;color:var(--mute)}
+.sbadge{}
+.status a{color:inherit}
+.kpi small{font-size:12px;font-weight:500}
+.ov{display:grid;gap:16px}
+@media(min-width:900px){.ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* segmented */
+.seg{display:inline-flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
+.seg button{border:0;background:none;padding:0 10px;min-height:34px;min-width:40px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #0003}
+
+/* heatmap */
+.heat{position:relative;width:100%;aspect-ratio:1/1.05;border-radius:12px;overflow:hidden;background:var(--panel2)}
+@media(min-width:600px){.heat{aspect-ratio:4/3}}
+.tile{position:absolute;border:1px solid var(--panel);padding:6px 7px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-start;background:#333;border-radius:4px;text-align:left}
+.tile b{font-size:clamp(10px,var(--fs,14px),22px);font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.tile span{font-size:clamp(9px,calc(var(--fs,14px)*.85),19px);opacity:.92;line-height:1.2}
+.tile.tiny b,.tile.tiny span{display:none}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:8px;gap:8px}
+.scale{flex:1;height:6px;border-radius:3px;align-self:center;background:linear-gradient(90deg,hsl(4 70% 40%),hsl(4 40% 24%),#3a3f46,hsl(135 35% 22%),hsl(135 55% 34%))}
+
+/* perf chart */
+.perf{width:100%;height:260px;display:block;touch-action:pan-y}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+.lg span{display:flex;align-items:center;gap:6px}
+.lg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.lg em{font-style:normal;font-weight:600}
+.tip{font-size:12px;color:var(--mute);min-height:18px;margin-top:4px}
+
+/* holdings */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .seg{flex:none}
+.sel{min-height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.warn{color:var(--dn)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.grid{display:grid;gap:12px}
+@media(min-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.h{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;scroll-margin-top:80px}
+.h.flash{animation:fl 1.2s}@keyframes fl{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.hh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tk{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.nm{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px{text-align:right;flex:none}
+.px b{font-size:18px;font-weight:600;display:block}
+.px span{font-size:13px;font-weight:600}
+.spark{display:block;width:100%;height:38px;margin:8px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column}
+.stats span{font-size:11px;color:var(--mute)}
+.stats b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 8px;align-items:center;font-size:11px;color:var(--mute);padding-top:6px}
+.bar{position:relative;height:18px}
+.bar .tr{position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--panel2)}
+.bar .fill{position:absolute;top:8px;height:3px;border-radius:2px}
+.bar .mk{position:absolute;top:3px;width:3px;height:13px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.bar .ck{position:absolute;top:5px;width:2px;height:9px;background:var(--acc);transform:translateX(-50%);opacity:.9}
+.bar .lo,.bar .hi{position:absolute;top:-4px;font-size:10px}
+.bar .lo{left:0}.bar .hi{right:0}
+.bar .lo,.bar .hi{display:none}
+.ends{display:flex;justify-content:space-between;font-size:10.5px;grid-column:2;margin-top:-4px}
+.hact{display:flex;gap:8px;margin-top:10px}
+.hact .btn{flex:1;min-height:40px;font-size:14px}
+.lots{margin-top:10px;border-top:1px solid var(--line)}
+.lot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr) 36px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.lot .r{text-align:right}
+.lot b{font-weight:600}
+.lot small{display:block;color:var(--mute);font-size:11px}
+.lot button{width:36px;height:36px;border-radius:10px;border:0;background:var(--panel2);display:grid;place-items:center}
+.lot button svg{width:15px;height:15px}
+.lot.hd{font-size:11px;color:var(--mute);padding:8px 0 4px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+
+/* realized */
+.rz{display:grid;gap:16px}
+@media(min-width:900px){.rz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sale{padding:12px 0;border-bottom:1px solid var(--line)}
+.sale:last-child{border-bottom:0}
+.sale .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sale .d{font-size:12px;color:var(--mute);margin-top:2px}
+.sale .alloc{font-size:12px;color:var(--mute);margin-top:6px;display:grid;gap:2px}
+.pill{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--panel2);color:var(--mute);margin-left:6px}
+.yr{display:grid;grid-template-columns:4em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:13px;padding:6px 0}
+.yr .b{height:10px;border-radius:5px}
+.yr .v{text-align:right;font-weight:600}
+
+/* data */
+.data{display:grid;gap:16px;max-width:760px}
+textarea{width:100%;min-height:160px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f input,label.f select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px 18px calc(18px + var(--safe-b));border:1px solid var(--line)}
+@media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:20px}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 14px;font-size:19px;letter-spacing:-.01em}
+.sheet form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sum{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:4px}
+.sum div{display:flex;justify-content:space-between;gap:8px}
+.err{color:var(--dn);font-size:13px;min-height:18px}
+.spec{display:grid;gap:6px}
+.spec label{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center;font-size:13px}
+.spec input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-size:16px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.snap{font-size:12px;color:var(--mute);margin:-8px 2px 12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="brand"><i></i>Lotbook</div>
+  <div class="status" id="status"><span class="dot" id="sdot"></span><span id="stxt">Loading prices…</span><span id="sbadge"></span></div>
+  <button class="iconbtn" id="refresh" aria-label="Refresh prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+</div></header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Overview</button>
+  <button role="tab" data-v="holdings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Holdings</button>
+  <button role="tab" data-v="realized" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Realized</button>
+  <button role="tab" data-v="data" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
+</nav>
+
+<main class="wrap">
+  <section class="view on" id="v-overview">
+    <div class="hero">
+      <div class="lbl">Portfolio value</div>
+      <div class="big" id="pv">—</div>
+      <div class="chg"><span id="pday">—</span><span class="mute">today</span></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="ov">
+      <div class="card">
+        <div class="hrow"><h2>1D heatmap</h2><span class="mute" style="font-size:12px;margin-left:auto">Size = position value</span></div>
+        <div class="heat" id="heat"></div>
+        <div class="legend"><span>−4%</span><div class="scale"></div><span>+4%</span></div>
+      </div>
+      <div class="card">
+        <div class="hrow"><h2>Performance vs indices</h2>
+          <div class="seg" id="perfSeg"></div></div>
+        <svg class="perf" id="perf"></svg>
+        <div class="tip" id="ptip">Time-weighted return of your actual lots, so new buys don't count as gains.</div>
+        <div class="lg" id="plg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-holdings">
+    <div class="tools">
+      <div class="seg" id="sparkSeg" aria-label="Trend period"></div>
+      <select class="sel" id="sort" aria-label="Sort holdings">
+        <option value="value">Sort: value</option><option value="day">Sort: today %</option><option value="gain">Sort: total gain $</option><option value="gainp">Sort: total gain %</option><option value="sym">Sort: A–Z</option>
+      </select>
+      <button class="btn sm pri" id="addLotTop" style="margin-left:auto">+ Add lot</button>
+    </div>
+    <div class="grid" id="hold"></div>
+  </section>
+
+  <section class="view" id="v-realized">
+    <div class="kpis" id="rkpis"></div>
+    <div class="rz">
+      <div class="card"><div class="hrow"><h2>Realized gain over time</h2></div><svg class="perf" id="rchart" style="height:200px"></svg><div id="ryears" style="margin-top:10px"></div></div>
+      <div class="card"><div class="hrow"><h2>Sales</h2><button class="btn sm" id="sellTop" style="margin-left:auto">Record a sale</button></div><div id="sales"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-data">
+    <div class="data">
+      <div class="card" id="syncCard">
+        <h2>Sync across devices</h2>
+        <p class="note">Keeps your lots and sales in a private Gist on your GitHub account, so your phone, iPad and computer all show the same thing. Make an access key once (<a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Lotbook" target="_blank" rel="noopener">create one here</a>: keep only the "gist" box ticked, pick "No expiration", tap Generate, then copy it), and paste it on each device.</p>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <label class="f">GitHub access key<input id="ghk" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
+          <div class="row"><button class="btn sm pri" id="link">Connect and sync</button><button class="btn sm" id="syncBtn">Sync now</button><button class="btn sm warn" id="unlink" hidden>Disconnect this device</button></div>
+          <p class="note" id="syncInfo"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Back up or move your lots</h2>
+        <p class="note">Your lots and sales are saved in this browser only. Copy the backup and paste it into Lotbook on another device, or keep it somewhere safe.</p>
+        <textarea id="io" spellcheck="false" aria-label="Backup JSON"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="copy">Copy backup</button>
+          <button class="btn sm" id="dl">Download file</button>
+          <button class="btn sm pri" id="imp">Replace with pasted backup</button>
+          <label class="btn sm" style="position:relative;overflow:hidden">Open file…<input type="file" id="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Price source</h2>
+        <p class="note">Prices and history come from Yahoo Finance's public chart data, tried directly and then through public relays. For the most reliable live quotes, add a free Finnhub key (finnhub.io, free tier); history still comes from Yahoo.</p>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <label class="f">Finnhub API key (optional)<input id="fhk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
+          <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
+          <div class="row"><button class="btn sm pri" id="saveSrc">Save and refresh</button></div>
+          <p class="note" id="srcInfo"></p>
+        </div>
+      </div>
+      <div class="card" id="resetCard">
+        <h2>Start over</h2>
+        <p class="note">Puts back the 21 holdings from your screenshots and removes any sales you recorded.</p>
+        <div class="row" style="margin-top:8px"><button class="btn sm warn" id="reset">Reset to starting lots</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== Starting data: your lots (from screenshots, Dec 2026) ===== */
+const SEED_LOTS = []; /* site copy: lots load from sync or a backup */
+/* Last prices seen in your screenshots: shown until live prices load */
+const SNAP = {};
+const NAMES = {AMD:'Advanced Micro Devices',NVDA:'NVIDIA',KO:'Coca-Cola',ASX:'ASE Technology',NOW:'ServiceNow',TSM:'Taiwan Semiconductor',MSFT:'Microsoft',RGTI:'Rigetti Computing',MU:'Micron Technology',NKE:'Nike',MNSO:'MINISO Group',NNE:'NANO Nuclear Energy',VSAT:'Viasat',QUBT:'Quantum Computing',CCJ:'Cameco',CRS:'Carpenter Technology',LEU:'Centrus Energy',AMZN:'Amazon.com',HWM:'Howmet Aerospace',ADBE:'Adobe',PPTA:'Perpetua Resources'};
+const IDX = [{s:'^GSPC',n:'S&P 500',c:'#ff7a2f'},{s:'^IXIC',n:'Nasdaq',c:'#a06bff'},{s:'^DJI',n:'Dow',c:'#3d7bff'},{s:'^RUT',n:'Russell 2000',c:'#38c6f4'}];
+const KEY='lotbook.v1', CKEY='lotbook.cache.v1';
+
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const nf=(d)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f2=nf(2),f0=nf(0);
+const money=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+'$'+f2.format(Math.abs(v));
+const moneyK=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);return (v<0?'-':'')+'$'+(a>=1e6?f2.format(a/1e6)+'M':a>=1e4?f0.format(a):f2.format(a))};
+const smoney=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'-')+'$'+f2.format(Math.abs(v));
+const pct=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+f2.format(v)+'%';
+const px=v=>v==null||!isFinite(v)?'—':f2.format(v);
+const sh=v=>{const s=(+v).toFixed(4).replace(/\.?0+$/,'');return Number(s).toLocaleString('en-US',{maximumFractionDigits:4})};
+const cls=v=>v>0?'up':v<0?'dn':'mute';
+const fdate=s=>{const [y,m,d]=s.split('-');return `${m}/${d}/${y}`};
+const daysBetween=(a,b)=>(Date.UTC(...b.split('-').map((x,i)=>i==1?x-1:+x))-Date.UTC(...a.split('-').map((x,i)=>i==1?x-1:+x)))/864e5;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ===== state ===== */
+function seed(){return{deleted:[],lots:SEED_LOTS.map(([s,d,n,p])=>({id:uid(),sym:s,date:d,shares:n,price:p})),sales:[],prefs:{spark:'1M',perf:'1Y',sort:'value',fhk:'',relay:''}}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.lots))S=seed();
+if(!Array.isArray(S.deleted))S.deleted=[];
+S.prefs=Object.assign({spark:'1M',perf:'1Y',sort:'value',fhk:'',relay:''},S.prefs||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const touch=()=>{save();SY.dirty=true;saveSY();schedulePush()};
+save();
+
+/* market data: sym -> {name,price,prev,open,hi,lo,hi52,lo52,d:{t:[],c:[],h:[],l:[]},i:{t:[],c:[]},w:{t:[],c:[]},src} */
+let M={};
+try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&c.M){M=c.M;M.__ts=c.ts}}catch(e){}
+const cacheTs=M.__ts;delete M.__ts;
+for(const [s,[p,ch]] of Object.entries(SNAP)){if(!M[s]){M[s]={name:NAMES[s],price:p,prev:p/(1+ch/100),src:'snap'}}}
+
+/* ===== portfolio math ===== */
+function allocMap(){const m={};for(const s of S.sales)for(const a of s.alloc)m[a.lot]=(m[a.lot]||0)+a.shares;return m}
+function holdings(){
+  const used=allocMap(),by={};
+  for(const l of S.lots){const rem=+(l.shares-(used[l.id]||0)).toFixed(8);(by[l.sym]??=[]).push({...l,rem})}
+  const out=[];
+  for(const [sym,lots] of Object.entries(by)){
+    const open=lots.filter(l=>l.rem>1e-9);if(!open.length)continue;
+    const q=M[sym]||{};const P=q.price;
+    const shares=open.reduce((a,l)=>a+l.rem,0),cost=open.reduce((a,l)=>a+l.rem*l.price,0);
+    const value=P!=null?shares*P:null;
+    const dayAbs=P!=null&&q.prev?shares*(P-q.prev):null;
+    out.push({sym,q,lots:open.sort((a,b)=>a.date.localeCompare(b.date)),allLots:lots,shares,cost,avg:cost/shares,value,gain:value!=null?value-cost:null,gainp:value!=null?(value/cost-1)*100:null,dayAbs,dayp:P!=null&&q.prev?(P/q.prev-1)*100:null});
+  }
+  return out;
+}
+function realizedRows(){
+  const lots=Object.fromEntries(S.lots.map(l=>[l.id,l]));
+  return S.sales.map(s=>{
+    const tot=s.alloc.reduce((a,x)=>a+x.shares,0)||1;
+    const parts=s.alloc.map(a=>{const l=lots[a.lot]||{price:0,date:s.date};const fee=(s.fee||0)*a.shares/tot;const g=a.shares*(s.price-l.price)-fee;return{...a,lotDate:l.date,cost:l.price,basis:a.shares*l.price,gain:g,long:daysBetween(l.date,s.date)>365}});
+    const basis=parts.reduce((a,p)=>a+p.basis,0),proceeds=s.shares*s.price-(s.fee||0),gain=parts.reduce((a,p)=>a+p.gain,0);
+    return{...s,parts,basis,proceeds,gain,st:parts.filter(p=>!p.long).reduce((a,p)=>a+p.gain,0),lt:parts.filter(p=>p.long).reduce((a,p)=>a+p.gain,0)};
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+
+/* ===== sync via a private GitHub Gist ===== */
+const SKEY='lotbook.sync',GIST_DESC='Lotbook data',GFILE='lotbook.json';
+let SY={token:'',gist:'',base:0,dirty:false,at:0,state:'off',msg:''};
+try{Object.assign(SY,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){}
+SY.state=SY.token?'idle':'off';
+function saveSY(){try{const {state,msg,...k}=SY;localStorage.setItem(SKEY,JSON.stringify(k))}catch(e){}}
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+SY.token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401)throw new Error('GitHub rejected the access key. Check it or make a new one.');
+  if(!r.ok)throw new Error('GitHub error '+r.status);
+  return r.status===204?null:r.json();
+}
+const docOf=()=>({app:'lotbook',v:1,rev:SY.base,updated:new Date().toISOString(),lots:S.lots,sales:S.sales,deleted:S.deleted.slice(-2000)});
+async function readGist(){
+  const g=await gh('/gists/'+SY.gist);const f=g.files&&g.files[GFILE];if(!f)throw new Error('Sync file missing in Gist');
+  const txt=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+  const j=JSON.parse(txt||'{}');if(!Array.isArray(j.lots))j.lots=[];if(!Array.isArray(j.sales))j.sales=[];if(!Array.isArray(j.deleted))j.deleted=[];j.rev=+j.rev||0;return j;
+}
+async function writeGist(doc){await gh('/gists/'+SY.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:JSON.stringify(doc)}}})})}
+function mergeDocs(remote){
+  const del=new Set([...remote.deleted,...S.deleted]);
+  const m=(a,b)=>{const map=new Map();for(const x of a)map.set(x.id,x);for(const x of b){const y=map.get(x.id);if(!y||(x.u||0)>=(y.u||0))map.set(x.id,x)}return[...map.values()].filter(x=>!del.has(x.id))};
+  return{lots:m(remote.lots,S.lots),sales:m(remote.sales,S.sales),deleted:[...del]};
+}
+let syncing=null,pushT=0;
+function schedulePush(){if(!SY.token)return;clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),900)}
+function syncNow(){if(!SY.token)return Promise.resolve();if(syncing)return syncing.then(()=>SY.dirty&&syncNow());syncing=(async()=>{
+  SY.state='busy';renderSync();
+  try{
+    if(!SY.gist){
+      const list=await gh('/gists?per_page=100');const hit=list.find(g=>g.description===GIST_DESC&&g.files&&g.files[GFILE]);
+      if(hit)SY.gist=hit.id;
+      else{SY.base=1;const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GFILE]:{content:JSON.stringify(docOf())}}})});SY.gist=g.id;SY.dirty=false;SY.state='ok';SY.at=Date.now();saveSY();return}
+    }
+    const r=await readGist();
+    if(r.rev>SY.base||(r.rev===0&&!SY.base)){
+      const firstLink=!SY.base;
+      if(SY.dirty&&!firstLink){const m=mergeDocs(r);Object.assign(S,m);SY.base=r.rev+1;await writeGist(docOf())}
+      else{S.lots=r.lots;S.sales=r.sales;S.deleted=r.deleted;SY.base=r.rev}
+      save();renderAll();
+    }else if(SY.dirty){SY.base=Math.max(SY.base,r.rev)+1;await writeGist(docOf())}
+    SY.dirty=false;SY.state='ok';SY.at=Date.now();SY.msg='';
+  }catch(e){SY.state='err';SY.msg=e.message||'Sync failed'}
+  finally{saveSY();syncing=null;renderSync()}
+})();return syncing}
+function renderSync(){
+  const el=$('syncInfo');if(!el)return;
+  $('unlink').hidden=!SY.token;
+  const t=SY.at?new Date(SY.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  el.innerHTML=!SY.token?'Not connected. Lots are saved on this device only.':SY.state==='busy'?'Syncing…':SY.state==='err'?`<span class="dn">${esc(SY.msg)}</span>`:`<span class="up">Synced</span>${t?' · '+esc(t):''}${SY.dirty?' · changes waiting':''}`;
+  const b=$('sbadge');if(b)b.textContent=SY.token?(SY.state==='err'?' · sync error':SY.dirty||SY.state==='busy'?' · syncing':' · synced'):'';
+}
+
+/* ===== networking ===== */
+const ROUTES=[u=>u,u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)];
+let routeOk=+(sessionStorage.getItem('lb.route')||0);
+async function tryFetch(url,ms=9000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getJSON(url){
+  const routes=S.prefs.relay?[u=>S.prefs.relay+encodeURIComponent(u),...ROUTES]:ROUTES;
+  const order=[routeOk,...routes.keys()].filter((v,i,a)=>v<routes.length&&a.indexOf(v)===i);
+  let last;
+  for(const i of order){try{const j=await tryFetch(routes[i](url));routeOk=i;try{sessionStorage.setItem('lb.route',i)}catch(e){}return j}catch(e){last=e}}
+  throw last||new Error('fetch failed');
+}
+async function pool(items,n,fn){const q=[...items];await Promise.all(Array.from({length:n},async()=>{while(q.length){const x=q.shift();try{await fn(x)}catch(e){}}}))}
+const yUrl=(s,range,iv)=>`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=${range}&interval=${iv}&includePrePost=false`;
+function parseChart(j){
+  const r=j&&j.chart&&j.chart.result&&j.chart.result[0];if(!r)throw new Error('no data');
+  const off=r.meta.gmtoffset||0,q=(r.indicators.quote||[{}])[0];
+  const t=[],c=[],h=[],l=[],o=[];
+  (r.timestamp||[]).forEach((ts,i)=>{if(q.close[i]==null)return;t.push(new Date((ts+off)*1000).toISOString().slice(0,10));c.push(q.close[i]);h.push(q.high[i]??q.close[i]);l.push(q.low[i]??q.close[i]);o.push(q.open[i]??q.close[i])});
+  return{meta:r.meta,t,c,h,l,o,ts:r.timestamp||[]};
+}
+async function loadIntraday(sym){
+  const r=parseChart(await getJSON(yUrl(sym,'1d','5m')));const m=r.meta,x=M[sym]??={};
+  x.name=m.longName||m.shortName||x.name||NAMES[sym]||sym;
+  x.price=m.regularMarketPrice??r.c.at(-1);x.prev=m.chartPreviousClose??m.previousClose??x.prev;
+  x.hi=m.regularMarketDayHigh??Math.max(...r.h);x.lo=m.regularMarketDayLow??Math.min(...r.l);
+  x.open=r.o[0]??x.open;
+  if(m.fiftyTwoWeekHigh)x.hi52=m.fiftyTwoWeekHigh;if(m.fiftyTwoWeekLow)x.lo52=m.fiftyTwoWeekLow;
+  x.i={c:r.c};x.src='yahoo';x.at=Date.now();x.mstate=m.marketState||'';x.mtime=m.regularMarketTime;
+}
+async function loadDaily(sym){
+  const r=parseChart(await getJSON(yUrl(sym,'1y','1d')));const x=M[sym]??={};
+  x.d={t:r.t,c:r.c};
+  x.hi52=Math.max(x.hi52||0,...r.h);x.lo52=Math.min(x.lo52||Infinity,...r.l);
+  if(x.price==null){x.price=r.c.at(-1);x.prev=r.c.at(-2)}
+  if(!x.name)x.name=r.meta.longName||r.meta.shortName||NAMES[sym]||sym;
+}
+async function loadWeekly(sym){const r=parseChart(await getJSON(yUrl(sym,'5y','1wk')));(M[sym]??={}).w={t:r.t,c:r.c}}
+async function finnhub(sym){
+  const k=S.prefs.fhk;const q=await tryFetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(k)}`);
+  if(!q||!q.c)throw new Error('no quote');const x=M[sym]??={};
+  Object.assign(x,{price:q.c,prev:q.pc,open:q.o,hi:q.h,lo:q.l,src:'finnhub',at:Date.now()});
+  if(!x.hi52){try{const m=await tryFetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(sym)}&metric=all&token=${encodeURIComponent(k)}`);x.hi52=m.metric['52WeekHigh'];x.lo52=m.metric['52WeekLow']}catch(e){}}
+}
+function symbols(){return[...new Set(S.lots.map(l=>l.sym))]}
+function persistCache(){try{const slim={};for(const[s,x]of Object.entries(M)){if(x.src==='snap')continue;slim[s]={...x,w:undefined}}localStorage.setItem(CKEY,JSON.stringify({ts:Date.now(),M:slim}))}catch(e){}}
+
+let busy=false,lastLive=null,lastErr=0;
+async function refresh(full){
+  if(busy)return;busy=true;$('refresh').classList.add('spin');setStatus('load');
+  const syms=symbols(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
+  await pool(all,4,async s=>{
+    try{
+      if(S.prefs.fhk&&!s.startsWith('^')){try{await finnhub(s)}catch(e){await loadIntraday(s)}}
+      else await loadIntraday(s);
+      ok++;
+    }catch(e){bad++}
+    if(full||!M[s]?.d){try{await loadDaily(s)}catch(e){}}
+    if(ok%4===0)renderAll();
+  });
+  if(S.prefs.spark==='5Y'||S.prefs.perf==='5Y')await loadAllWeekly();
+  busy=false;$('refresh').classList.remove('spin');
+  if(ok){lastLive=Date.now();persistCache()}
+  lastErr=bad;setStatus(ok?'live':'err');renderAll();
+}
+async function loadAllWeekly(){const need=[...symbols(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
+function setStatus(k){
+  const d=$('sdot'),t=$('stxt');d.className='dot';
+  if(k==='load'){t.textContent='Updating…';return}
+  if(k==='live'){d.classList.add('live');const tm=new Date(lastLive).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});t.textContent=`Live · ${tm}`+(lastErr?` · ${lastErr} missed`:'');return}
+  d.classList.add(cacheTs?'stale':'err');
+  t.textContent=cacheTs?`Offline · saved ${new Date(cacheTs).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'Offline · screenshot prices';
+}
+
+/* ===== rendering ===== */
+const sparkP=['1D','1M','3M','6M','YTD','1Y','5Y'],perfP=['1M','6M','YTD','1Y','5Y'];
+function segs(el,opts,cur,on){el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}" data-o="${o}">${o}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.o)}}
+
+function series(sym,p){
+  const x=M[sym];if(!x)return null;
+  if(p==='1D')return x.i?.c?.length>1?{c:x.i.c,base:x.prev}:null;
+  if(p==='5Y')return x.w?{c:x.w.c}:null;
+  const d=x.d;if(!d||d.c.length<2)return null;
+  let n={'1M':22,'3M':64,'6M':127,'1Y':d.c.length}[p];
+  if(p==='YTD'){const y=today().slice(0,4)+'-01-01';n=d.t.length-d.t.findIndex(t=>t>=y)+1}
+  const c=d.c.slice(-Math.min(n,d.c.length));
+  if(x.price!=null&&x.src!=='snap'&&d.t.at(-1)<today())c.push(x.price);
+  return{c};
+}
+function sparkSVG(s,w,h){
+  if(!s||s.c.length<2)return`<svg class="spark" viewBox="0 0 ${w} ${h}"><text x="0" y="${h/2+4}" fill="currentColor" opacity=".4" font-size="11">Trend loads with live prices</text></svg>`;
+  const c=s.c,base=s.base??c[0];const mn=Math.min(...c,base),mx=Math.max(...c,base),r=mx-mn||1;
+  const X=i=>i/(c.length-1)*w,Y=v=>h-2-(v-mn)/r*(h-4);
+  const up=c.at(-1)>=base,col=up?'var(--up)':'var(--dn)';
+  const d=c.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+  const gid='g'+Math.random().toString(36).slice(2,7);
+  return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${up?'#3ecf6e':'#ff5a4e'}" stop-opacity=".22"/><stop offset="1" stop-color="${up?'#3ecf6e':'#ff5a4e'}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${w}" y1="${Y(base).toFixed(1)}" y2="${Y(base).toFixed(1)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/><path d="${d}L${w},${h}L0,${h}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function rangeBar(lo,hi,p,label,cost){
+  if(lo==null||hi==null||p==null||!isFinite(lo)||!isFinite(hi)||hi<=lo)return`<span>${label}</span><div class="mute" style="font-size:11px">—</div>`;
+  const pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));const pp=pos(p);
+  return`<span>${label}</span><div><div class="bar"><div class="tr"></div><div class="fill" style="left:0;width:${pp}%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 45%,transparent))"></div>${cost!=null&&cost>=lo&&cost<=hi?`<div class="ck" style="left:${pos(cost)}%" title="Your average cost"></div>`:''}<div class="mk" style="left:${pp}%"></div></div><div class="ends"><span>${px(lo)}</span><span>${px(hi)}</span></div></div>`;
+}
+
+function renderOverview(H){
+  const val=H.reduce((a,h)=>a+(h.value||0),0),cost=H.reduce((a,h)=>a+h.cost,0),day=H.reduce((a,h)=>a+(h.dayAbs||0),0);
+  const dp=val-day?day/(val-day)*100:0,gain=val-cost;
+  const R=realizedRows(),rz=R.reduce((a,r)=>a+r.gain,0);
+  $('pv').textContent=money(val);
+  $('pday').innerHTML=`<span class="${cls(day)}">${smoney(day)} (${pct(dp)})</span>`;
+  const best=[...H].filter(h=>h.dayp!=null).sort((a,b)=>b.dayp-a.dayp);
+  $('kpis').innerHTML=[
+    ['Total gain',`<span class="${cls(gain)}">${smoney(gain)}</span>`,`<small class="${cls(gain)}">${pct(gain/cost*100)}</small>`],
+    ['Cost basis',money(cost),`<small class="mute">${H.length} holdings · ${H.reduce((a,h)=>a+h.lots.length,0)} lots</small>`],
+    ['Top mover today',best[0]?`<span class="${cls(best[0].dayp)}">${esc(best[0].sym)} ${pct(best[0].dayp)}</span>`:'—',best.at(-1)?`<small class="${cls(best.at(-1).dayp)}">Worst: ${esc(best.at(-1).sym)} ${pct(best.at(-1).dayp)}</small>`:''],
+    ['Realized (all time)',`<span class="${cls(rz)}">${smoney(rz)}</span>`,`<small class="mute">${S.sales.length} sale${S.sales.length==1?'':'s'}</small>`]
+  ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+  drawHeat(H);drawPerf();
+}
+
+function heatColor(p){if(p==null)return'#3a3f46';const t=Math.min(1,Math.abs(p)/4);if(Math.abs(p)<.15)return'#3a3f46';return p>0?`hsl(135 ${30+t*28}% ${20+t*14}%)`:`hsl(4 ${45+t*30}% ${24+t*16}%)`}
+function squarify(items,x,y,w,h){
+  const tot=items.reduce((a,b)=>a+b.v,0);if(!tot)return[];const k=w*h/tot;let rest=items.map(i=>({...i,a:i.v*k}));const out=[];
+  while(rest.length){
+    const s=Math.min(w,h);const worst=r=>{const S2=r.reduce((a,b)=>a+b.a,0)**2;const mx=Math.max(...r.map(b=>b.a)),mn=Math.min(...r.map(b=>b.a));return Math.max(s*s*mx/S2,S2/(s*s*mn))};
+    let row=[rest[0]],i=1;while(i<rest.length&&worst([...row,rest[i]])<=worst(row)){row.push(rest[i]);i++}
+    const sum=row.reduce((a,b)=>a+b.a,0);
+    if(w>=h){const cw=sum/h;let cy=y;for(const r of row){const rh=r.a/cw;out.push({...r,x,y:cy,w:cw,h:rh});cy+=rh}x+=cw;w-=cw}
+    else{const rh=sum/w;let cx=x;for(const r of row){const rw=r.a/rh;out.push({...r,x:cx,y,w:rw,h:rh});cx+=rw}y+=rh;h-=rh}
+    rest=rest.slice(i);
+  }
+  return out;
+}
+function drawHeat(H){
+  const el=$('heat'),W=el.clientWidth,Hh=el.clientHeight;if(!W)return;
+  const items=H.filter(h=>h.value>0).sort((a,b)=>b.value-a.value).map(h=>({sym:h.sym,v:h.value,p:h.dayp}));
+  el.innerHTML=squarify(items,0,0,W,Hh).map(t=>{const fs=Math.max(9,Math.min(22,Math.sqrt(t.w*t.h)/5.2));const tiny=t.w<34||t.h<26;
+    return`<button class="tile${tiny?' tiny':''}" data-sym="${esc(t.sym)}" style="left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;background:${heatColor(t.p)};--fs:${fs}px" aria-label="${esc(t.sym)} ${pct(t.p)}"><b>${esc(t.sym)}</b><span>${pct(t.p)}</span></button>`}).join('');
+}
+
+function perfData(p){
+  const weekly=p==='5Y',key=weekly?'w':'d';
+  const ref=M['^GSPC']?.[key];if(!ref||ref.t.length<3)return null;
+  let cal=ref.t;let start=0;
+  if(p==='1M')start=Math.max(0,cal.length-22);else if(p==='6M')start=Math.max(0,cal.length-127);else if(p==='YTD'){const y=today().slice(0,4)+'-01-01';start=Math.max(0,cal.findIndex(t=>t>=y)-1)}
+  cal=cal.slice(start);
+  const priceAt={};
+  for(const s of[...symbols(),...IDX.map(i=>i.s)]){const d=M[s]?.[key];if(!d)continue;const map=new Map(d.t.map((t,i)=>[t,d.c[i]]));let last=null,j=0;const arr=[];
+    // forward fill: last known close on or before each calendar date
+    const ts=d.t;for(const c of cal){while(j<ts.length&&ts[j]<=c){last=d.c[j];j++}arr.push(last)}priceAt[s]=arr}
+  const lines=[];
+  for(const ix of IDX){const a=priceAt[ix.s];if(!a||a[0]==null)continue;lines.push({...ix,v:a.map(v=>v==null?null:(v/a[0]-1)*100)})}
+  // time-weighted portfolio return using lots held at each prior close
+  const used={};for(const s of S.sales)for(const a of s.alloc)(used[a.lot]??=[]).push({date:s.date,shares:a.shares});
+  const shAt=(sym,d)=>{let n=0;for(const l of S.lots){if(l.sym!==sym||l.date>d)continue;n+=l.shares;for(const u of used[l.id]||[])if(u.date<=d)n-=u.shares}return n};
+  const syms=symbols().filter(s=>priceAt[s]);
+  const shTab=Object.fromEntries(syms.map(s=>[s,cal.map(d=>shAt(s,d))]));
+  let cum=1;const pv=[0];
+  for(let k=1;k<cal.length;k++){let num=0,den=0;for(const s of syms){const n=shTab[s][k-1];const a=priceAt[s][k-1],b=priceAt[s][k];if(n>0&&a&&b){num+=n*b;den+=n*a}}cum*=den?num/den:1;pv.push((cum-1)*100)}
+  lines.unshift({s:'PORT',n:'My portfolio',c:'var(--ink)',v:pv,w:2.4});
+  return{cal,lines};
+}
+function drawPerf(){
+  const svg=$('perf'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const data=perfData(S.prefs.perf);
+  if(!data){svg.innerHTML=`<text x="0" y="${H/2}" fill="currentColor" opacity=".5" font-size="13">${S.prefs.perf==='5Y'?'Loading 5-year history…':'Index history loads with live prices.'}</text>`;$('plg').innerHTML='';return}
+  const {cal,lines}=data,padL=4,padR=44,padT=10,padB=24;
+  const vals=lines.flatMap(l=>l.v.filter(v=>v!=null));let mn=Math.min(0,...vals),mx=Math.max(0,...vals);const span=mx-mn||1;mn-=span*.06;mx+=span*.06;
+  const X=i=>padL+i/(cal.length-1)*(W-padL-padR),Y=v=>padT+(mx-v)/(mx-mn)*(H-padT-padB);
+  const step=[1,2,5,10,20,25,50,100,200,500].find(s=>(mx-mn)/s<=5)||1000;
+  let g='';for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){g+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v===0?.35:.12}" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${W-padR+6}" y="${Y(v)+4}" font-size="11" fill="currentColor" opacity=".6">${v>0?'+':''}${v}%</text>`}
+  const nT=W<420?3:5;for(let k=0;k<nT;k++){const i=Math.round(k/(nT-1)*(cal.length-1));const d=new Date(cal[i]+'T12:00');const lab=d.toLocaleDateString('en-US',S.prefs.perf==='5Y'?{month:'short',year:'2-digit'}:{month:'short',day:'numeric'});g+=`<text x="${X(i)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" text-anchor="${k==0?'start':k==nT-1?'end':'middle'}">${lab}</text>`}
+  const paths=[...lines].reverse().map(l=>{let d='',pen=false;l.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});return`<path d="${d}" fill="none" stroke="${l.c}" stroke-width="${l.w||1.5}" stroke-linejoin="round" opacity="${l.s==='PORT'?1:.9}"/>`}).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g+paths+`<line id="cx" y1="${padT}" y2="${H-padB}" stroke="currentColor" stroke-opacity=".4" visibility="hidden"/>`;
+  const legend=i=>lines.map(l=>{const v=l.v[i];return`<span><i style="background:${l.c}"></i>${esc(l.n)} <em class="${cls(v)}">${pct(v)}</em></span>`}).join('');
+  $('plg').innerHTML=legend(cal.length-1);
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(cal.length-1,Math.round((e.clientX-r.left-padL)/(W-padL-padR)*(cal.length-1))));const c=svg.querySelector('#cx');c.setAttribute('x1',X(i));c.setAttribute('x2',X(i));c.setAttribute('visibility','visible');$('plg').innerHTML=legend(i);$('ptip').textContent=new Date(cal[i]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  svg.onpointerleave=()=>{svg.querySelector('#cx')?.setAttribute('visibility','hidden');$('plg').innerHTML=legend(cal.length-1);$('ptip').textContent="Time-weighted return of your actual lots, so new buys don't count as gains."};
+}
+
+let openSym=new Set();
+function renderHoldings(H){
+  const k=S.prefs.sort;const f={value:h=>-(h.value||0),day:h=>-(h.dayp??-1e9),gain:h=>-(h.gain??-1e9),gainp:h=>-(h.gainp??-1e9),sym:h=>h.sym};
+  H.sort((a,b)=>{const x=f[k](a),y=f[k](b);return typeof x==='string'?x.localeCompare(y):x-y});
+  if(!H.length){$('hold').innerHTML='<div class="empty">No open lots yet. Add a lot, or turn on sync on the Data tab to load your lots.</div>';return}
+  $('hold').innerHTML=H.map(h=>{const q=h.q,o=openSym.has(h.sym);
+    return`<article class="h" id="h-${esc(h.sym)}">
+<div class="hh"><div style="min-width:0"><div class="tk">${esc(h.sym)}</div><div class="nm">${esc(q.name||NAMES[h.sym]||'')}</div></div>
+<div class="px"><b>${px(q.price)}</b><span class="${cls(h.dayp)}">${q.price!=null&&q.prev?smoney(q.price-q.prev).replace('$',''):'—'} (${pct(h.dayp)})</span></div></div>
+${sparkSVG(series(h.sym,S.prefs.spark),300,38)}
+<div class="stats">
+<div><span>Shares · lots</span><b>${sh(h.shares)} · ${h.lots.length}</b></div>
+<div><span>Avg cost</span><b>${px(h.avg)}</b></div>
+<div><span>Total cost</span><b>${moneyK(h.cost)}</b></div>
+<div><span>Market value</span><b>${moneyK(h.value)}</b></div>
+<div><span>Total gain</span><b class="${cls(h.gain)}">${h.gain==null?'—':(h.gain>=0?'+':'-')+moneyK(Math.abs(h.gain))}</b></div>
+<div><span>Gain %</span><b class="${cls(h.gainp)}">${pct(h.gainp)}</b></div>
+<div><span>Open</span><b>${px(q.open)}</b></div>
+<div><span>Prev close</span><b>${px(q.prev)}</b></div>
+<div><span>Today $</span><b class="${cls(h.dayAbs)}">${h.dayAbs==null?'—':smoney(h.dayAbs)}</b></div>
+</div>
+<div class="rng">${rangeBar(q.lo,q.hi,q.price,'Day')}${rangeBar(q.lo52,q.hi52,q.price,'52 wk',h.avg)}</div>
+<div class="hact"><button class="btn" data-act="lots" data-sym="${esc(h.sym)}" aria-expanded="${o}">${o?'Hide lots':`Lots (${h.lots.length})`}</button><button class="btn" data-act="add" data-sym="${esc(h.sym)}">Add lot</button><button class="btn" data-act="sell" data-sym="${esc(h.sym)}">Sell</button></div>
+${o?`<div class="lots"><div class="lot hd"><span>Bought</span><span class="r">Shares @ cost</span><span class="r">Gain</span><span></span></div>${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null;
+return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${daysBetween(l.date,today())>365?'Long term':'Short term'}</small></span><span class="r"><b>${sh(l.rem)}</b>${l.rem<l.shares?`<small>of ${sh(l.shares)}</small>`:''}<small>@ ${px(l.price)}</small></span><span class="r"><b class="${cls(g)}">${g==null?'—':smoney(g)}</b><small class="${cls(gp)}">${pct(gp)}</small></span><button data-act="edit" data-id="${l.id}" aria-label="Edit lot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}</div>`:''}
+</article>`}).join('');
+}
+
+function renderRealized(){
+  const R=realizedRows(),tot=R.reduce((a,r)=>a+r.gain,0),y=today().slice(0,4);
+  const ytd=R.filter(r=>r.date.startsWith(y)).reduce((a,r)=>a+r.gain,0),st=R.reduce((a,r)=>a+r.st,0),lt=R.reduce((a,r)=>a+r.lt,0);
+  $('rkpis').innerHTML=[['Realized, all time',tot],[`Realized, ${y}`,ytd],['Short term',st],['Long term',lt]].map(([a,v])=>`<div class="kpi"><span>${a}</span><b class="${cls(v)}">${smoney(v)}</b></div>`).join('');
+  $('sales').innerHTML=R.length?R.map(r=>`<div class="sale"><div class="t"><div><b>${esc(r.sym)}</b> <span class="mute">sold ${sh(r.shares)} @ ${px(r.price)}</span></div><b class="${cls(r.gain)}">${smoney(r.gain)}</b></div>
+<div class="d">${fdate(r.date)} · proceeds ${money(r.proceeds)} · basis ${money(r.basis)}${r.fee?` · fees ${money(r.fee)}`:''}</div>
+<div class="alloc">${r.parts.map(p=>`<span>${sh(p.shares)} from ${fdate(p.lotDate)} lot @ ${px(p.cost)} → <span class="${cls(p.gain)}">${smoney(p.gain)}</span><span class="pill">${p.long?'LT':'ST'}</span></span>`).join('')}</div>
+<div style="margin-top:8px"><button class="btn sm warn" data-act="undo" data-id="${r.id}">Delete sale</button></div></div>`).join(''):'<div class="empty">No sales yet. When you sell, Lotbook matches the shares to your lots and records the gain here.</div>';
+  // yearly bars
+  const by={};for(const r of R){const k=r.date.slice(0,4);by[k]=(by[k]||0)+r.gain}
+  const yrs=Object.keys(by).sort(),mx=Math.max(1,...Object.values(by).map(Math.abs));
+  $('ryears').innerHTML=yrs.map(k=>`<div class="yr"><span>${k}</span><div class="b" style="width:${Math.abs(by[k])/mx*100}%;background:${by[k]>=0?'var(--up)':'var(--dn)'}"></div><span class="v ${cls(by[k])}">${smoney(by[k])}</span></div>`).join('');
+  // cumulative step chart
+  const svg=$('rchart'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const asc=[...R].reverse();if(!asc.length){svg.innerHTML=`<text x="0" y="${H/2}" fill="currentColor" opacity=".5" font-size="13">Your cumulative realized gain will chart here.</text>`;return}
+  const pts=[];let c=0;const t0=asc[0].date;for(const r of asc){c+=r.gain;pts.push([r.date,c])}pts.unshift([t0,0]);pts.push([today(),c]);
+  const d0=daysBetween(t0,today())||1,vals=pts.map(p=>p[1]);let mn=Math.min(0,...vals),mxv=Math.max(0,...vals);const sp=mxv-mn||1;mn-=sp*.1;mxv+=sp*.1;
+  const X=d=>6+daysBetween(t0,d)/d0*(W-60),Y=v=>8+(mxv-v)/(mxv-mn)*(H-30);
+  let dpath='';pts.forEach((p,i)=>{dpath+=i?`H${X(p[0]).toFixed(1)}V${Y(p[1]).toFixed(1)}`:`M${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`});
+  svg.innerHTML=`<line x1="6" x2="${W-54}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".3"/><path d="${dpath}" fill="none" stroke="${c>=0?'var(--up)':'var(--dn)'}" stroke-width="2"/><text x="${W-48}" y="${Y(c)+4}" font-size="12" font-weight="600" fill="currentColor">${moneyK(c)}</text><text x="6" y="${H-4}" font-size="11" fill="currentColor" opacity=".6">${fdate(t0)}</text><text x="${W-54}" y="${H-4}" font-size="11" fill="currentColor" opacity=".6" text-anchor="end">Today</text>`;
+}
+const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
+for(const id of['io','fhk','relay','ghk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
+const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);
+  const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=lastLive?`Last update used: ${S.prefs.fhk?'Finnhub quotes + ':''}${S.prefs.relay&&routeOk===0?'your relay':r[S.prefs.relay?routeOk-1:routeOk]||'Yahoo'}.`:''}
+
+function renderAll(){
+  const H=holdings();
+  segs($('perfSeg'),perfP,S.prefs.perf,v=>{S.prefs.perf=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
+  segs($('sparkSeg'),sparkP,S.prefs.spark,v=>{S.prefs.spark=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
+  $('sort').value=S.prefs.sort;
+  renderOverview(H);renderHoldings(H);renderRealized();renderData();renderSync();
+}
+
+/* ===== sheets (add / edit lot, sell) ===== */
+function openSheet(html,bind){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('on');bind&&bind($('sheet'));setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),select')?.focus(),50)}
+function closeSheet(){$('scrim').classList.remove('on')}
+$('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+function lotSheet(sym,lot){
+  const ed=!!lot;const used=lot?(allocMap()[lot.id]||0):0;
+  openSheet(`<h3>${ed?'Edit lot':'Add a lot'}</h3><form id="lf">
+<label class="f">Symbol<input id="l-sym" required autocapitalize="characters" autocomplete="off" value="${esc(lot?.sym||sym||'')}" ${ed?'readonly':''} placeholder="e.g. AAPL"></label>
+<div class="two"><label class="f">Shares<input id="l-sh" inputmode="decimal" required value="${lot?lot.shares:''}" placeholder="10"></label>
+<label class="f">Price per share<input id="l-px" inputmode="decimal" required value="${lot?lot.price:(sym&&M[sym]?.price?M[sym].price.toFixed(2):'')}" placeholder="0.00"></label></div>
+<label class="f">Purchase date<input id="l-dt" type="date" required value="${lot?.date||today()}" max="${today()}"></label>
+<div class="sum" id="l-sum"></div><div class="err" id="l-err"></div>
+<div class="row"><button class="btn pri" style="flex:1">${ed?'Save lot':'Add lot'}</button><button type="button" class="btn" id="l-x">Cancel</button></div>
+${ed?`<button type="button" class="btn warn" id="l-del">${used?'Can’t delete: shares from this lot were sold':'Delete this lot'}</button>`:''}
+</form>`,s=>{
+    const upd=()=>{const n=+s.querySelector('#l-sh').value,p=+s.querySelector('#l-px').value;s.querySelector('#l-sum').innerHTML=`<div><span>Total cost</span><b>${n&&p?money(n*p):'—'}</b></div>`};
+    s.addEventListener('input',upd);upd();
+    s.querySelector('#l-x').onclick=closeSheet;
+    const del=s.querySelector('#l-del');if(del){if(used)del.disabled=true;let armed=false;del.onclick=()=>{if(!armed){armed=true;del.textContent='Tap again to delete';return}S.lots=S.lots.filter(l=>l.id!==lot.id);S.deleted.push(lot.id);touch();closeSheet();renderAll();toast('Lot deleted')}}
+    s.querySelector('#lf').onsubmit=e=>{e.preventDefault();
+      const sy=s.querySelector('#l-sym').value.trim().toUpperCase(),n=+s.querySelector('#l-sh').value,p=+s.querySelector('#l-px').value,d=s.querySelector('#l-dt').value;
+      const er=s.querySelector('#l-err');
+      if(!/^[A-Z0-9.\-^=]{1,12}$/.test(sy))return er.textContent='Enter a valid ticker symbol.';
+      if(!(n>0))return er.textContent='Shares must be more than 0.';
+      if(ed&&n<used-1e-9)return er.textContent=`At least ${sh(used)} shares of this lot were already sold.`;
+      if(!(p>0))return er.textContent='Price must be more than 0.';
+      if(!d)return er.textContent='Pick a date.';
+      if(ed)Object.assign(lot,{shares:n,price:p,date:d,u:Date.now()});else S.lots.push({id:uid(),sym:sy,date:d,shares:n,price:p,u:Date.now()});
+      touch();closeSheet();openSym.add(sy);renderAll();toast(ed?'Lot updated':`Added ${sh(n)} ${sy}`);
+      if(!ed&&!M[sy]?.d){Promise.allSettled([loadIntraday(sy),loadDaily(sy)]).then(()=>{persistCache();renderAll()})}
+    };
+  });
+}
+function pickLots(open,n,method){
+  const o=[...open].sort(method==='LIFO'?(a,b)=>b.date.localeCompare(a.date):method==='HIFO'?(a,b)=>b.price-a.price:(a,b)=>a.date.localeCompare(b.date));
+  const out=[];let left=n;for(const l of o){if(left<=1e-9)break;const t=Math.min(l.rem,left);out.push({lot:l.id,shares:+t.toFixed(8)});left-=t}return out;
+}
+function sellSheet(sym){
+  const H=holdings();if(!H.length)return toast('No open lots to sell');
+  if(!sym||!H.find(h=>h.sym===sym))sym=H[0].sym;
+  openSheet(`<h3>Record a sale</h3><form id="sf">
+<label class="f">Holding<select id="s-sym">${H.map(h=>`<option ${h.sym===sym?'selected':''}>${esc(h.sym)}</option>`).join('')}</select></label>
+<div class="two"><label class="f">Shares sold<input id="s-sh" inputmode="decimal" required placeholder="0"></label>
+<label class="f">Sale price<input id="s-px" inputmode="decimal" required></label></div>
+<div class="two"><label class="f">Sale date<input id="s-dt" type="date" required value="${today()}" max="${today()}"></label>
+<label class="f">Fees (optional)<input id="s-fee" inputmode="decimal" placeholder="0.00"></label></div>
+<label class="f">Which lots<select id="s-m"><option value="FIFO">First in, first out</option><option value="HIFO">Highest cost first (least tax)</option><option value="LIFO">Last in, first out</option><option value="SPEC">I'll choose the lots</option></select></label>
+<div class="spec" id="s-spec"></div>
+<div class="sum" id="s-sum"></div><div class="err" id="s-err"></div>
+<div class="row"><button class="btn pri" style="flex:1">Record sale</button><button type="button" class="btn" id="s-x">Cancel</button></div></form>`,s=>{
+    const g=id=>s.querySelector(id);
+    const cur=()=>holdings().find(h=>h.sym===g('#s-sym').value);
+    const setSym=()=>{const h=cur();g('#s-px').value=h.q.price?h.q.price.toFixed(2):'';g('#s-sh').placeholder=`max ${sh(h.shares)}`;spec();upd()};
+    const spec=()=>{const h=cur();g('#s-spec').innerHTML=g('#s-m').value==='SPEC'?h.lots.map(l=>`<label><span>${fdate(l.date)} · ${sh(l.rem)} @ ${px(l.price)}</span><input inputmode="decimal" data-lot="${l.id}" data-max="${l.rem}" placeholder="0"></label>`).join(''):''};
+    const alloc=()=>{const h=cur();if(g('#s-m').value==='SPEC'){return[...s.querySelectorAll('[data-lot]')].map(i=>({lot:i.dataset.lot,shares:+i.value||0,max:+i.dataset.max})).filter(a=>a.shares>0)}return pickLots(h.lots,+g('#s-sh').value||0,g('#s-m').value)};
+    const upd=()=>{const h=cur(),a=alloc(),p=+g('#s-px').value||0,fee=+g('#s-fee').value||0;
+      if(g('#s-m').value==='SPEC')g('#s-sh').value=a.reduce((x,y)=>x+y.shares,0)||'';
+      const n=a.reduce((x,y)=>x+y.shares,0),lots=Object.fromEntries(h.lots.map(l=>[l.id,l]));const basis=a.reduce((x,y)=>x+y.shares*(lots[y.lot]?.price||0),0);const gain=n*p-fee-basis;
+      g('#s-sum').innerHTML=`<div><span>Proceeds</span><b>${money(n*p-fee)}</b></div><div><span>Cost basis</span><b>${money(basis)}</b></div><div><span>Realized gain</span><b class="${cls(gain)}">${smoney(gain)}</b></div>`};
+    g('#s-sym').onchange=setSym;g('#s-m').onchange=()=>{spec();upd()};s.addEventListener('input',upd);setSym();
+    g('#s-x').onclick=closeSheet;
+    g('#sf').onsubmit=e=>{e.preventDefault();const h=cur(),er=g('#s-err'),a=alloc(),p=+g('#s-px').value,d=g('#s-dt').value,fee=+g('#s-fee').value||0;
+      const n=a.reduce((x,y)=>x+y.shares,0);
+      if(!(n>0))return er.textContent='Enter how many shares you sold.';
+      if(n>h.shares+1e-9)return er.textContent=`You hold ${sh(h.shares)} shares.`;
+      if(a.some(x=>x.max!=null&&x.shares>x.max+1e-9))return er.textContent='A lot can’t sell more shares than it has.';
+      const lots=Object.fromEntries(h.lots.map(l=>[l.id,l]));if(a.some(x=>lots[x.lot].date>d))return er.textContent='Sale date is before a matched lot was bought.';
+      if(!(p>0))return er.textContent='Enter the sale price.';
+      S.sales.push({id:uid(),sym:h.sym,date:d,shares:+n.toFixed(8),price:p,fee,u:Date.now(),alloc:a.map(({lot,shares})=>({lot,shares}))});
+      touch();closeSheet();renderAll();toast(`Sale recorded: ${sh(n)} ${h.sym}`);
+    };
+  });
+}
+
+/* ===== events ===== */
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v)});
+function show(v){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0})}
+document.body.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],.tile');if(!t)return;
+  if(t.classList.contains('tile')){openSym.add(t.dataset.sym);show('holdings');const el=$('h-'+t.dataset.sym);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)}return}
+  const a=t.dataset.act,sym=t.dataset.sym;
+  if(a==='lots'){openSym.has(sym)?openSym.delete(sym):openSym.add(sym);renderHoldings(holdings())}
+  else if(a==='add')lotSheet(sym);
+  else if(a==='sell')sellSheet(sym);
+  else if(a==='edit')lotSheet(null,S.lots.find(l=>l.id===t.dataset.id));
+  else if(a==='undo'){if(t.dataset.armed){S.sales=S.sales.filter(s=>s.id!==t.dataset.id);S.deleted.push(t.dataset.id);touch();renderAll();toast('Sale deleted; shares returned to their lots')}else{t.dataset.armed=1;t.textContent='Tap again to delete'}}
+});
+$('addLotTop').onclick=()=>lotSheet('');
+$('sellTop').onclick=()=>sellSheet();
+$('sort').onchange=e=>{S.prefs.sort=e.target.value;save();renderHoldings(holdings())};
+$('refresh').onclick=()=>refresh(true);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);toast('Backup copied')}catch(e){$('io').select();toast('Select all and copy')}};
+$('dl').onclick=()=>{const b=new Blob([$('io').value],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`lotbook-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))throw 0;for(const l of j.lots)if(!l.id||!l.sym||!l.date||!(l.shares>0)||!(l.price>0))throw 0;S.deleted.push(...S.lots.map(l=>l.id),...S.sales.map(x=>x.id));S.lots=j.lots.map(l=>({...l,u:Date.now()}));S.sales=(Array.isArray(j.sales)?j.sales:[]).map(x=>({...x,u:Date.now()}));const keep=new Set([...S.lots,...S.sales].map(x=>x.id));S.deleted=S.deleted.filter(i=>!keep.has(i));touch();renderAll();refresh(true);toast(`Loaded ${S.lots.length} lots`)}catch(e){toast('That backup could not be read')}}
+$('imp').onclick=()=>{delete $('io').dataset.ed;importText($('io').value)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
+$('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
+let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
+
+$('link').onclick=()=>{const v=$('ghk').value.trim();if(!v||v.startsWith('••')){if(!SY.token)return toast('Paste your access key first');return syncNow()}SY.token=v;SY.gist='';SY.base=0;saveSY();delete $('ghk').dataset.ed;setGhk();syncNow().then(()=>toast(SY.state==='ok'?'Sync is on':'Sync could not connect'))};
+$('syncBtn').onclick=()=>syncNow();
+let uArm=false;$('unlink').onclick=()=>{if(!uArm){uArm=true;$('unlink').textContent='Tap again to disconnect';return}uArm=false;$('unlink').textContent='Disconnect this device';SY={token:'',gist:'',base:0,dirty:false,at:0,state:'off',msg:''};saveSY();delete $('ghk').dataset.ed;setGhk();renderSync();toast('This device no longer syncs')};
+if(!SEED_LOTS.length)$('resetCard').hidden=true;
+const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized()});ro.observe($('heat'));ro.observe($('perf'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
+setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||'')))refresh(false)},60e3);
+
+const h0=location.hash.slice(1);if(['overview','holdings','realized','data'].includes(h0))show(h0);
+setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
+}
+</script>
+</body>
+</html>
