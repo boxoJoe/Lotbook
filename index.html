@@ -71,7 +71,13 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .sbadge{}
 .status a{color:inherit}
 .kpi small{font-size:12px;font-weight:500}
-.ov{display:grid;gap:16px}
+.ov{display:grid;gap:10px;align-items:start}
+.fold{padding:0 16px}.fold[open]{padding-bottom:16px}
+.fold summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary .mute{font-size:13px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .2s}
+.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 @media(min-width:900px){.ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 /* segmented */
@@ -231,18 +237,18 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="ov">
-      <div class="card">
-        <div class="hrow"><h2>1D heatmap</h2><span class="mute" style="font-size:12px;margin-left:auto">Size = position value</span></div>
+      <details class="card fold">
+        <summary><h2>1D heatmap</h2><span class="mute" id="heatSum"></span></summary>
         <div class="heat" id="heat"></div>
         <div class="legend"><span>−4%</span><div class="scale"></div><span>+4%</span></div>
-      </div>
-      <div class="card">
-        <div class="hrow"><h2>Performance vs indices</h2>
-          <div class="seg" id="perfSeg"></div></div>
+      </details>
+      <details class="card fold">
+        <summary><h2>Performance vs indices</h2><span class="mute" id="perfSum"></span></summary>
+        <div class="hrow" style="margin-top:6px"><div class="seg" id="perfSeg"></div></div>
         <svg class="perf" id="perf"></svg>
         <div class="tip" id="ptip">Time-weighted return of your actual lots, so new buys don't count as gains.</div>
         <div class="lg" id="plg"></div>
-      </div>
+      </details>
     </div>
     <div class="hrow" style="margin:20px 0 10px"><h2>Holdings</h2></div>
     <div class="tools" style="margin-top:-4px"><div class="seg" id="sumSpark" aria-label="Trend period"></div></div>
@@ -577,6 +583,7 @@ function renderOverview(H){
     ['Top mover today',best[0]?`<span class="${cls(best[0].dayp)}">${esc(best[0].sym)} ${pct(best[0].dayp)}</span>`:'—',best.at(-1)?`<small class="${cls(best.at(-1).dayp)}">Worst: ${esc(best.at(-1).sym)} ${pct(best.at(-1).dayp)}</small>`:''],
     ['Realized (all time)',`<span class="${cls(rz)}">${smoney(rz)}</span>`,`<small class="mute">${S.sales.length} sale${S.sales.length==1?'':'s'}</small>`]
   ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+  const mv=[...H].filter(h=>h.dayp!=null).sort((a,b)=>b.dayp-a.dayp);$('heatSum').textContent=mv.length?`${mv.filter(h=>h.dayp>0).length} up · ${mv.filter(h=>h.dayp<0).length} down`:'';
   drawHeat(H);drawPerf();
 }
 
@@ -623,8 +630,10 @@ function perfData(p){
   return{cal,lines};
 }
 function drawPerf(){
-  const svg=$('perf'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const svg=$('perf'),W=svg.clientWidth,H=svg.clientHeight;
   const data=perfData(S.prefs.perf);
+  if(data){const pv=data.lines[0].v.at(-1),sp=data.lines.find(l=>l.s==='^GSPC')?.v.at(-1);$('perfSum').textContent=`${S.prefs.perf}: you ${pct(pv)}`+(sp!=null?` · S&P ${pct(sp)}`:'')}
+  if(!W)return;
   if(!data){svg.innerHTML=`<text x="0" y="${H/2}" fill="currentColor" opacity=".5" font-size="13">${S.prefs.perf==='5Y'?'Loading 5-year history…':'Index history loads with live prices.'}</text>`;$('plg').innerHTML='';return}
   const {cal,lines}=data,padL=4,padR=44,padT=10,padB=24;
   const vals=lines.flatMap(l=>l.v.filter(v=>v!=null));let mn=Math.min(0,...vals),mx=Math.max(0,...vals);const span=mx-mn||1;mn-=span*.06;mx+=span*.06;
