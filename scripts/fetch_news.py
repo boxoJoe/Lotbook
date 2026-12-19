@@ -36,6 +36,16 @@ def clean(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def summary(text, title="", limit=420):
+    """Short feed summary for the in-app reader: cleaned, capped, and dropped when it only repeats the title."""
+    d = clean(text)
+    if len(d) < 40 or norm_title(d) == norm_title(title):
+        return ""
+    if len(d) > limit:
+        d = d[:limit].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
+    return d
+
+
 def norm_title(t):
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
@@ -71,7 +81,11 @@ def parse_rss(xml_bytes, google=False):
         if not src:
             src = "Yahoo Finance" if not google else ""
         if title and url and ts:
-            out.append({"t": title.strip(), "u": url, "src": src.strip(), "ts": ts})
+            item = {"t": title.strip(), "u": url, "src": src.strip(), "ts": ts}
+            desc = summary(it.findtext("description"), item["t"])
+            if desc:
+                item["d"] = desc
+            out.append(item)
     return out
 
 
@@ -86,7 +100,11 @@ def parse_finnhub(data):
         except (TypeError, ValueError):
             ts = 0
         if title and url and ts:
-            out.append({"t": title, "u": url, "src": clean(a.get("source")), "ts": ts})
+            item = {"t": title, "u": url, "src": clean(a.get("source")), "ts": ts}
+            desc = summary(a.get("summary"), title)
+            if desc:
+                item["d"] = desc
+            out.append(item)
     return out
 
 
@@ -126,6 +144,8 @@ def merge(per_ticker, now):
                     kept += 1
                 continue
             item = {"s": [sym], "t": i["t"], "u": i["u"], "src": i["src"], "ts": i["ts"]}
+            if i.get("d"):
+                item["d"] = i["d"]
             by_url[i["u"]] = item
             by_title[nt] = item
             items.append(item)
