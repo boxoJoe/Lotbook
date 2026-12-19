@@ -254,6 +254,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .dh .px{margin-left:auto}
 .dsec{margin-top:16px}
 .dsec>h2{margin-bottom:8px}
+.rd{font-size:15.5px;line-height:1.55;margin:0;color:var(--ink)}
 .dnews a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.35}
 .dnews a small{display:block;color:var(--mute);font-size:11.5px;font-weight:400;margin-top:2px}
 .dnews a:last-child{border-bottom:0}
@@ -960,6 +961,10 @@ async function loadNews(){
 }
 const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.round(m)||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
 const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
+const NBY={};const nkey=i=>{NBY[i.u]=i;return i.u};
+function openReader(i){if(!i)return;
+  openSheet(`<div class="mute" style="font-size:12.5px;margin-bottom:6px">${esc(newsSrc(i))} · ${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3>${i.d?`<p class="rd">${esc(i.d)}</p>`:'<p class="note" style="margin:0 0 4px">This feed gave no summary for this story.</p>'}<div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><a class="btn pri" style="flex:1;text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Read the full article</a><button type="button" class="btn" id="rd-x">Close</button></div><p class="note">Summary from the publisher’s feed. The full article opens on the publisher’s site.</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet});
+}
 const newsFor=(sym,n)=>NEWS.items.filter(i=>i.s.includes(sym)).slice(0,n);
 function renderNews(){
   const el=$('nList');if(!el)return;
@@ -971,7 +976,7 @@ function renderNews(){
   const sel=$('nSym');if(newsSym&&!counts[newsSym])newsSym='';
   sel.innerHTML=`<option value="">All stocks (${base.length})</option>`+Object.keys(counts).sort().map(s=>`<option value="${esc(s)}" ${s===newsSym?'selected':''}>${esc(s)} (${counts[s]})</option>`).join('');
   const list=newsSym?base.filter(i=>i.s.includes(newsSym)):base;
-  el.innerHTML=list.length?list.slice(0,newsN).map(i=>`<div class="ni"><a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
+  el.innerHTML=list.length?list.slice(0,newsN).map(i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
   $('nMore').hidden=list.length<=newsN;
   $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Tapping a headline opens the article in your browser.`:'';
 }
@@ -1025,7 +1030,7 @@ ${analystHTML(sym,P)}
 <div class="hact"><button class="btn" data-act="add" data-sym="${esc(sym)}">Add lot</button>${h?`<button class="btn" data-act="sell" data-sym="${esc(sym)}">Sell</button>`:''}<button class="btn" data-act="watch" data-sym="${esc(sym)}">${watched?'Unwatch':'Watch'}</button></div>
 ${h?`<div class="dsec"><h2>Lots</h2><div class="lots" style="margin-top:0"><div class="lot hd"><span>Bought</span><span class="r">Shares @ cost</span><span class="r">Gain</span><span></span></div>${h.lots.map(l=>{const g=P!=null?l.rem*(P-l.price):null,gp=P!=null?(P/l.price-1)*100:null,held=daysBetween(l.date,today()),lt=held>365;
 return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${lt?'Long term':`Short term · long in ${366-held}d`}</small></span><span class="r"><b>${sh(l.rem)}</b>${l.rem<l.shares?`<small>of ${sh(l.shares)}</small>`:''}<small>@ ${px(l.price)}</small></span><span class="r"><b class="${cls(g)}">${g==null?'—':smoney(g)}</b><small class="${cls(gp)}">${pct(gp)}</small></span><button data-act="edit" data-id="${l.id}" aria-label="Edit lot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}</div></div>`:''}
-<div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>`;
+<div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>`;
   segs($('detSeg'),detPeriods,detP,v=>{detP=v;renderDetail(holdings());if(v==='5Y'&&!M[det]?.w)loadAllWeekly().then(()=>renderDetail(holdings()))});
   $('detSeg').querySelectorAll('button').forEach(b=>b.style.flex='1');
   detData={sym,h};drawDetChart();
@@ -1250,7 +1255,8 @@ function show(v){if(v==='data')v='settings';if(v==='overview')v='summary';if(!TA
 document.body.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
   const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
-  const dt=e.target.closest('[data-det]');if(dt){openDetail(dt.dataset.det);return}
+  const nw=e.target.closest('[data-news]');if(nw&&NBY[nw.dataset.news]&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openReader(NBY[nw.dataset.news]);return}
+  const dt=e.target.closest('[data-det]');if(dt){closeSheet();openDetail(dt.dataset.det);return}
   const ws=e.target.closest('[data-wsort]');if(ws){const k=ws.dataset.wsort;wSort=wSort.k===k?{k,d:-wSort.d}:{k,d:k==='sym'?1:-1};renderWatch(holdings());return}
   const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;tSort=tSort.k===k?{k,d:-tSort.d}:{k,d:k==='sym'||k==='term'||k==='date'?1:-1};renderTaxes(holdings());return}
   const t=e.target.closest('[data-act],.tile');if(!t)return;
