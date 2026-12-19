@@ -254,6 +254,8 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .dh .px{margin-left:auto}
 .dsec{margin-top:16px}
 .dsec>h2{margin-bottom:8px}
+.rdbar{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--panel);margin:-10px -18px 10px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.nh{grid-column:1/-1;margin:6px 2px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.nh .mute{font-size:12px;font-weight:400}
 .rd{font-size:15.5px;line-height:1.55;margin:0 0 12px;color:var(--ink)}.rdh{font-size:15.5px;font-weight:600;margin:16px 0 6px}
 .dnews a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:500;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.35}
 .dnews a small{display:block;color:var(--mute);font-size:11.5px;font-weight:400;margin-top:2px}
@@ -955,21 +957,39 @@ try{const n=JSON.parse(localStorage.getItem('lotbook.news'));if(n&&Array.isArray
 async function loadNews(){
   if(location.protocol==='file:')return false;
   try{const r=await fetch('data/news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(!Array.isArray(j.items))return false;
-    NEWS={at:+j.at||0,items:j.items.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')&&Array.isArray(i.s)).slice(0,500)};
-    try{localStorage.setItem('lotbook.news',JSON.stringify({at:NEWS.at,items:NEWS.items.slice(0,200)}))}catch(e){}
+    NEWS={at:+j.at||0,dom:j.dom||{},items:j.items.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')&&Array.isArray(i.s)).slice(0,500)};
+    try{localStorage.setItem('lotbook.news',JSON.stringify({at:NEWS.at,dom:NEWS.dom,items:NEWS.items.slice(0,200)}))}catch(e){}
     return true}catch(e){return false}
 }
 const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.round(m)||1}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
 const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
 const NBY={};const nkey=i=>{NBY[i.u]=i;return i.u};
 function openReader(i){if(!i)return;
-  openSheet(`<div class="mute" style="font-size:12.5px;margin-bottom:6px">${esc(newsSrc(i))} · ${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note">Text from ${esc(newsSrc(i))}, loaded for reading here through a reader service (r.jina.ai).</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet;
+  openSheet(`<div class="rdbar"><button type="button" class="btn sm" id="rd-b"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="mute" style="font-size:12.5px;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(newsSrc(i))}</span></div><div class="mute" style="font-size:12.5px;margin-bottom:6px">${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note">Text from ${esc(newsSrc(i))}, loaded for reading here through a reader service (r.jina.ai).</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet;s.querySelector('#rd-b').onclick=closeSheet;s.scrollTop=0;
     const body=s.querySelector('#rd-body'),show=paras=>{if(!body.isConnected||body.dataset.u!==i.u)return;
-      if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
+      if(curTab==='news')renderNews();if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
       body.textContent='';for(const t of paras){const el=document.createElement(t.h?'h4':'p');el.className=t.h?'rdh':'rd';el.textContent=t.x;body.appendChild(el)}};
     body.dataset.u=i.u;articleText(i).then(show)});
 }
 const ART={};
+let RD={};try{RD=JSON.parse(localStorage.getItem('lotbook.read'))||{}}catch(e){}
+if(!RD['axios.com'])RD['axios.com']={ok:1,f:0};
+const saveRD=()=>{try{localStorage.setItem('lotbook.read',JSON.stringify(RD))}catch(e){}};
+const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
+/* 2 = read fine on this device, 1 = the job's test says readable, 0 = unknown, -1 = known not to load */
+const readScore=i=>{const d=dom(i.u),r=RD[d];if(r){if(r.ok)return 2;if(r.f>=2)return -1}const j=NEWS.dom?NEWS.dom[d]:undefined;return i.r||j===1?1:j===0&&!r?-1:0};
+const noteRead=(i,ok)=>{const d=dom(i.u);if(!d)return;const r=RD[d]??={ok:0,f:0};if(ok){r.ok=1;r.f=0}else if(!r.ok)r.f++;saveRD()};
+const byRead=list=>{const a=[],b=[];for(const i of list)(readScore(i)>0?a:b).push(i);return[a,b]};
+let probing=false,probeLeft=5;
+async function probeDomains(){
+  if(probing||probeLeft<=0||location.protocol==='file:')return;probing=true;probeLeft--;
+  try{const seen={};for(const i of NEWS.items){const d=dom(i.u);if(!d||RD[d]||seen[d])continue;seen[d]={i,n:0}}
+    for(const i of NEWS.items){const d=dom(i.u);if(seen[d])seen[d].n++}
+    const todo=Object.values(seen).sort((x,y)=>y.n-x.n).slice(0,4);if(!todo.length)probeLeft=0;let changed=false;
+    for(const {i} of todo){await articleText(i,true);changed=true;await new Promise(r=>setTimeout(r,1500))}
+    if(changed&&curTab==='news'&&!$('scrim').classList.contains('on'))renderNews()}
+  finally{probing=false}
+}
 function cleanArticle(raw,title){
   let t=String(raw||'');const k=t.indexOf('Markdown Content:');if(k>=0)t=t.slice(k+17);
   t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,'').replace(/[*_`]{1,3}/g,'').replace(/\r/g,'');
@@ -987,22 +1007,28 @@ function cleanArticle(raw,title){
 function articleText(i){
   if(ART[i.u]!==undefined)return Promise.resolve(ART[i.u]);
   const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
-  return fetch('https://r.jina.ai/'+i.u,{signal:c.signal,headers:{Accept:'text/plain'}}).then(r=>r.ok?r.text():Promise.reject()).then(t=>(ART[i.u]=cleanArticle(t,i.t))).catch(()=>null).finally(()=>clearTimeout(tm));
+  return fetch('https://r.jina.ai/'+i.u.split('#')[0],{signal:c.signal,headers:{Accept:'text/plain'}})
+    .then(async r=>{if(r.status===429){probeLeft=0;return null}const p=r.ok?cleanArticle(await r.text(),i.t):null;ART[i.u]=p;noteRead(i,!!p);return p})
+    .catch(()=>null).finally(()=>clearTimeout(tm));
 }
-const newsFor=(sym,n)=>NEWS.items.filter(i=>i.s.includes(sym)).slice(0,n);
+const newsFor=(sym,n)=>{const[a,b]=byRead(NEWS.items.filter(i=>i.s.includes(sym)));return[...a,...b].slice(0,n)};
 function renderNews(){
   const el=$('nList');if(!el)return;
   const own=new Set(symbols()),wat=new Set(watchSyms());
-  segs($('nSeg'),['All','Holdings','Watchlist'],newsF,v=>{newsF=v;newsSym='';newsN=40;renderNews()});
+  segs($('nSeg'),['All','Holdings','Watchlist','Market'],newsF,v=>{newsF=v;newsSym='';newsN=40;renderNews()});
   const inF=s=>newsF==='Holdings'?own.has(s):newsF==='Watchlist'?wat.has(s):true;
-  const base=NEWS.items.filter(i=>i.s.some(inF));
+  const base=NEWS.items.filter(i=>newsF==='Market'?i.m||!i.s.length:newsF==='All'?true:i.s.some(inF));
   const counts={};for(const i of base)for(const s of i.s)if(inF(s))counts[s]=(counts[s]||0)+1;
   const sel=$('nSym');if(newsSym&&!counts[newsSym])newsSym='';
+  sel.hidden=!Object.keys(counts).length;
   sel.innerHTML=`<option value="">All stocks (${base.length})</option>`+Object.keys(counts).sort().map(s=>`<option value="${esc(s)}" ${s===newsSym?'selected':''}>${esc(s)} (${counts[s]})</option>`).join('');
-  const list=newsSym?base.filter(i=>i.s.includes(newsSym)):base;
-  el.innerHTML=list.length?list.slice(0,newsN).map(i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
+  const list=newsSym?base.filter(i=>i.s.includes(newsSym)):base,[good,rest]=byRead(list);
+  const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+  const shown=[...good,...rest].slice(0,newsN),ng=Math.min(good.length,newsN);
+  el.innerHTML=list.length?(ng?`<h2 class="nh">Reads in the app <span class="mute">${good.length}</span></h2>`:'')+shown.slice(0,ng).map(card).join('')+(shown.length>ng?`<h2 class="nh">${ng?'Other headlines':'Headlines'} <span class="mute">summary here, full story on the publisher’s site</span></h2>`:'')+shown.slice(ng).map(card).join(''):`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
   $('nMore').hidden=list.length<=newsN;
-  $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Tapping a headline opens the article in your browser.`:'';
+  $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Publishers whose stories load inside Lotbook are listed first; the app keeps learning which ones work on this phone.`:'';
+  if(curTab==='news')probeDomains();
 }
 $('nSym').onchange=e=>{newsSym=e.target.value;newsN=40;renderNews()};
 $('nMore').onclick=()=>{newsN+=40;renderNews()};
