@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>(function(){var m=document.querySelector('meta[name=viewport]'),base=m.content;function fit(){m.content=base;if(localStorage.getItem('lotbook.vpfix')!=='1')return;var iw=document.documentElement.clientWidth,sw=Math.min(screen.width,screen.height);if(iw<700&&sw-iw>16)m.content='width='+sw+',viewport-fit=cover';}fit();addEventListener('orientationchange',function(){setTimeout(fit,300)});window.__vpfit=fit;})();</script>
+<script>(function(){if(localStorage.getItem('lotbook.nav')==='bottom')document.documentElement.classList.add('botnav');var m=document.querySelector('meta[name=viewport]'),base=m.content;function fit(){m.content=base;if(localStorage.getItem('lotbook.vpfix')!=='1')return;var iw=document.documentElement.clientWidth,sw=Math.min(screen.width,screen.height);if(iw<700&&sw-iw>16)m.content='width='+sw+',viewport-fit=cover';}fit();addEventListener('orientationchange',function(){setTimeout(fit,300)});window.__vpfit=fit;})();</script>
 <meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -51,6 +51,7 @@ nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:f
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
 nav.tabs button[aria-selected=true] svg{color:var(--acc)}
+@media(max-width:600px){html:not(.botnav) nav.tabs{top:0;left:auto;width:60px;grid-template-columns:1fr;align-content:center;gap:8px;border-top:0;border-left:1px solid var(--line);padding:var(--safe-t) 3px var(--safe-b)}html:not(.botnav) nav.tabs button{font-size:9.5px;min-height:58px;padding:8px 0}html:not(.botnav) body{padding-right:60px}html:not(.botnav) .wrap{padding-bottom:calc(24px + var(--safe-b))}html:not(.botnav) .stw{max-height:calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}html:not(.botnav) .toast{bottom:calc(24px + var(--safe-b))}}
 @media(min-width:900px){nav.tabs{padding-left:calc(50% - 360px);padding-right:calc(50% - 360px)}}
 
 section.view{display:none;padding-top:16px}section.view.on{display:block}
@@ -291,8 +292,8 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
     <div class="data">
       <div class="card" id="scrCard">
         <h2>Screen fit</h2>
-        <p class="note">If the app leaves an empty strip beside the clock and battery on the folded screen, try this.</p>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="vpBtn"></button></div>
+        <p class="note">If the app leaves an empty strip beside the clock and battery on the folded screen, try the fix. The menu button switches between a side menu and a bottom menu on the folded screen.</p>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="vpBtn"></button><button class="btn sm" id="navBtn"></button></div>
         <p class="note" id="scrInfo" style="font-family:ui-monospace,monospace;font-size:12px"></p>
       </div>
       <div class="card" id="syncCard">
@@ -869,6 +870,6 @@ const h0=location.hash.slice(1);if(['summary','holdings','realized','data'].incl
 setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
 }
 </script>
-<script>(function(){var b=document.getElementById('vpBtn'),i=document.getElementById('scrInfo');function upd(){var on=localStorage.getItem('lotbook.vpfix')==='1';b.textContent=on?'Turn off full-width fix':'Try full-width fix';var cs=getComputedStyle(document.documentElement),t=document.createElement('div');t.style.cssText='position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(t);var st=getComputedStyle(t);i.textContent='view '+innerWidth+'×'+innerHeight+' · page '+document.documentElement.clientWidth+' · screen '+screen.width+'×'+screen.height+' · dpr '+devicePixelRatio+' · vv '+(window.visualViewport?Math.round(visualViewport.width)+'@'+visualViewport.scale.toFixed(2):'-')+' · safe t'+parseInt(st.paddingTop)+' r'+parseInt(st.paddingRight)+' b'+parseInt(st.paddingBottom)+' l'+parseInt(st.paddingLeft)+' · '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'home screen':'browser')+' · fix '+(on?'on':'off');t.remove();}b.onclick=function(){localStorage.setItem('lotbook.vpfix',localStorage.getItem('lotbook.vpfix')==='1'?'0':'1');window.__vpfit();setTimeout(upd,400)};upd();addEventListener('resize',function(){setTimeout(upd,200)});})();</script>
+<script>(function(){var b=document.getElementById('vpBtn'),i=document.getElementById('scrInfo');function upd(){var on=localStorage.getItem('lotbook.vpfix')==='1';b.textContent=on?'Turn off full-width fix':'Try full-width fix';var cs=getComputedStyle(document.documentElement),t=document.createElement('div');t.style.cssText='position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(t);var st=getComputedStyle(t);i.textContent='view '+innerWidth+'×'+innerHeight+' · page '+document.documentElement.clientWidth+' · screen '+screen.width+'×'+screen.height+' · dpr '+devicePixelRatio+' · vv '+(window.visualViewport?Math.round(visualViewport.width)+'@'+visualViewport.scale.toFixed(2):'-')+' · safe t'+parseInt(st.paddingTop)+' r'+parseInt(st.paddingRight)+' b'+parseInt(st.paddingBottom)+' l'+parseInt(st.paddingLeft)+' · '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'home screen':'browser')+' · fix '+(on?'on':'off');t.remove();}var nb=document.getElementById('navBtn');function nl(){nb.textContent=document.documentElement.classList.contains('botnav')?'Menu on the side':'Menu on the bottom'}nl();nb.onclick=function(){var bot=!document.documentElement.classList.contains('botnav');document.documentElement.classList.toggle('botnav',bot);localStorage.setItem('lotbook.nav',bot?'bottom':'side');nl()};b.onclick=function(){localStorage.setItem('lotbook.vpfix',localStorage.getItem('lotbook.vpfix')==='1'?'0':'1');window.__vpfit();setTimeout(upd,400)};upd();addEventListener('resize',function(){setTimeout(upd,200)});})();</script>
 </body>
 </html>
