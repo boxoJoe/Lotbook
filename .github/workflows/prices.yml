@@ -23,6 +23,7 @@ jobs:
       - run: python scripts/fetch_prices.py
         env:
           FULL: ${{ github.event_name != 'schedule' && '1' || '0' }}
+          LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
       - name: Commit prices
         run: |
           git config user.name "lotbook-prices"

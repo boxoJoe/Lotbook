@@ -45,7 +45,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + var(--safe-b))}
 nav.tabs button{background:none;border:0;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);border-radius:12px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-selected=true]{color:var(--ink)}
@@ -147,6 +147,24 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 .lot button svg{width:15px;height:15px}
 .lot.hd{font-size:11px;color:var(--mute);padding:8px 0 4px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.st{--cols:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);font-size:13px}
+.sr{display:grid;grid-template-columns:var(--cols);gap:6px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.sr>*{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr>:first-child{text-align:left}
+.sr b{font-weight:600;font-size:14px}.sr small{display:block;font-size:11.5px;color:var(--mute)}
+.sr.hd{font-size:11px;color:var(--mute);padding:6px 14px 8px;position:sticky;top:61px;background:var(--panel);z-index:2}
+.sr.hd button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;width:100%;text-align:inherit;min-height:28px}
+.sr.hd button[aria-sort]{color:var(--ink);font-weight:600}
+button.sr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:inherit;min-height:52px}
+button.sr[aria-expanded=true]{background:var(--panel2)}
+.sr .x,.sl .x{display:none}
+.sr.tot{font-weight:600;border-bottom:0}
+.sl{background:var(--panel2);padding:2px 14px 8px;border-bottom:1px solid var(--line)}
+.sl .lr{display:grid;grid-template-columns:var(--cols);gap:6px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.sl .lr:first-child{border-top:0}
+.sl .lr>*{text-align:right;white-space:nowrap}.sl .lr>:first-child{text-align:left}
+.sl .lr small{display:block;font-size:11px;color:var(--mute)}
+@media(min-width:720px){.st{--cols:minmax(0,1.3fr) repeat(8,minmax(0,1fr))}.sr .x,.sl .x{display:block}}
+@media(min-width:900px){.sr.hd{top:118px}}
 
 /* realized */
 .rz{display:grid;gap:16px}
@@ -199,6 +217,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-v="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Overview</button>
+  <button role="tab" data-v="summary" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Summary</button>
   <button role="tab" data-v="holdings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Holdings</button>
   <button role="tab" data-v="realized" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Realized</button>
   <button role="tab" data-v="data" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
@@ -226,6 +245,13 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
         <div class="lg" id="plg"></div>
       </div>
     </div>
+  </section>
+
+  <section class="view" id="v-summary">
+    <div class="card" style="padding:6px 0 0">
+      <div class="st" id="sumTable"></div>
+    </div>
+    <p class="note" style="margin:10px 2px">Tap a row to see its lots. Tap a column name to sort.</p>
   </section>
 
   <section class="view" id="v-holdings">
@@ -256,6 +282,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
           <label class="f">GitHub access key<input id="ghk" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
           <div class="row"><button class="btn sm pri" id="link">Connect and sync</button><button class="btn sm" id="syncBtn">Sync now</button><button class="btn sm warn" id="unlink" hidden>Disconnect this device</button></div>
           <p class="note" id="syncInfo"></p>
+          <div class="row" id="gidRow" hidden><span class="note" style="margin:0;align-self:center">Sync file ID: <code id="gid"></code></span><button class="btn sm" id="gidCopy">Copy ID</button></div>
         </div>
       </div>
       <div class="card">
@@ -271,7 +298,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
       </div>
       <div class="card">
         <h2>Price source</h2>
-        <p class="note">Prices and history are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. New tickers need adding to symbols.txt in the GitHub project for trend charts.</p>
+        <p class="note">Prices and history are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. Tickers you add are picked up by the job automatically once your sync file ID is saved in the project (see setup).</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">Finnhub API key (optional)<input id="fhk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
           <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
@@ -414,6 +441,7 @@ function renderSync(){
   $('unlink').hidden=!SY.token;
   const t=SY.at?new Date(SY.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   el.innerHTML=!SY.token?'Not connected. Lots are saved on this device only.':SY.state==='busy'?'Syncing…':SY.state==='err'?`<span class="dn">${esc(SY.msg)}</span>`:`<span class="up">Synced</span>${t?' · '+esc(t):''}${SY.dirty?' · changes waiting':''}`;
+  $('gidRow').hidden=!SY.gist;$('gid').textContent=SY.gist||'';
   const b=$('sbadge');if(b)b.textContent=SY.token?(SY.state==='err'?' · sync error':SY.dirty||SY.state==='busy'?' · syncing':' · synced'):'';
 }
 
@@ -642,6 +670,29 @@ return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${daysBetween(l.date
 </article>`}).join('');
 }
 
+let sumSort={k:'value',d:-1},sumOpen=new Set();
+function renderSummary(H){
+  const c0=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+'$'+(Math.abs(v)>=1000?f0:f2).format(Math.abs(v)),sc0=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+c0(v);
+  const el=$('sumTable');if(!el)return;
+  if(!H.length){el.innerHTML='<div class="empty">No open lots yet.</div>';return}
+  const K={sym:h=>h.sym,price:h=>h.q.price??0,day:h=>h.dayp??-1e9,value:h=>h.value??0,gain:h=>h.gain??-1e9,gainp:h=>h.gainp??-1e9,shares:h=>h.shares,avg:h=>h.avg,cost:h=>h.cost,dayabs:h=>h.dayAbs??-1e9};
+  const f=K[sumSort.k];H=[...H].sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sumSort.d});
+  const th=(k,l,x)=>`<button type="button" data-sort="${k}" class="${x?'x':''}" ${sumSort.k===k?`aria-sort="${sumSort.d>0?'ascending':'descending'}"`:''}>${l}${sumSort.k===k?(sumSort.d>0?' ↑':' ↓'):''}</button>`;
+  const val=H.reduce((a,h)=>a+(h.value||0),0),cost=H.reduce((a,h)=>a+h.cost,0),day=H.reduce((a,h)=>a+(h.dayAbs||0),0);
+  let html=`<div class="sr hd">${th('sym','Stock')}${th('day','Price · 1D')}${th('value','Value · %')}${th('gain','Total gain')}${th('shares','Shares',1)}${th('avg','Avg cost',1)}${th('cost','Total cost',1)}${th('dayabs','Today $',1)}${th('gainp','Gain %',1)}</div>`;
+  for(const h of H){const q=h.q,o=sumOpen.has(h.sym);
+    html+=`<button type="button" class="sr" data-srow="${esc(h.sym)}" aria-expanded="${o}">
+<span><b>${esc(h.sym)}</b><small>${h.lots.length} lot${h.lots.length>1?'s':''}</small></span>
+<span><b>${px(q.price)}</b><small class="${cls(h.dayp)}">${pct(h.dayp)}</small></span>
+<span><b>${c0(h.value)}</b><small>${h.value&&val?f2.format(h.value/val*100)+'%':''}</small></span>
+<span><b class="${cls(h.gain)}">${sc0(h.gain)}</b><small class="${cls(h.gainp)}">${pct(h.gainp)}</small></span>
+<span class="x">${sh(h.shares)}</span><span class="x">${px(h.avg)}</span><span class="x">${moneyK(h.cost)}</span><span class="x ${cls(h.dayAbs)}">${h.dayAbs==null?'—':smoney(h.dayAbs)}</span><span class="x ${cls(h.gainp)}">${pct(h.gainp)}</span></button>`;
+    if(o)html+=`<div class="sl">${h.lots.map(l=>{const g=q.price!=null?l.rem*(q.price-l.price):null,gp=q.price!=null?(q.price/l.price-1)*100:null,lt=daysBetween(l.date,today())>365;
+      return`<div class="lr"><span>${fdate(l.date)}<small>${lt?'Long term':'Short term'}</small></span><span>${sh(l.rem)}<small>@ ${px(l.price)}</small></span><span>${q.price!=null?c0(l.rem*q.price):'—'}<small>cost ${c0(l.rem*l.price)}</small></span><span class="${cls(g)}">${sc0(g)}<small class="${cls(gp)}">${pct(gp)}</small></span><span class="x">${sh(l.rem)}</span><span class="x">${px(l.price)}</span><span class="x">${moneyK(l.rem*l.price)}</span><span class="x"></span><span class="x ${cls(gp)}">${pct(gp)}</span></div>`}).join('')}</div>`;
+  }
+  html+=`<div class="sr tot"><span>Total</span><span class="${cls(day)}">${sc0(day)}</span><span>${c0(val)}</span><span class="${cls(val-cost)}">${sc0(val-cost)}<small class="${cls(val-cost)}">${pct((val/cost-1)*100)}</small></span><span class="x"></span><span class="x"></span><span class="x">${moneyK(cost)}</span><span class="x ${cls(day)}">${smoney(day)}</span><span class="x ${cls(val-cost)}">${pct((val/cost-1)*100)}</span></div>`;
+  el.innerHTML=html;
+}
 function renderRealized(){
   const R=realizedRows(),tot=R.reduce((a,r)=>a+r.gain,0),y=today().slice(0,4);
   const ytd=R.filter(r=>r.date.startsWith(y)).reduce((a,r)=>a+r.gain,0),st=R.reduce((a,r)=>a+r.st,0),lt=R.reduce((a,r)=>a+r.lt,0);
@@ -674,7 +725,7 @@ function renderAll(){
   segs($('perfSeg'),perfP,S.prefs.perf,v=>{S.prefs.perf=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
   segs($('sparkSeg'),sparkP,S.prefs.spark,v=>{S.prefs.spark=v;save();renderAll();if(v==='5Y')loadAllWeekly().then(renderAll)});
   $('sort').value=S.prefs.sort;
-  renderOverview(H);renderHoldings(H);renderRealized();renderData();renderSync();
+  renderOverview(H);renderSummary(H);renderHoldings(H);renderRealized();renderData();renderSync();
 }
 
 /* ===== sheets (add / edit lot, sell) ===== */
@@ -757,6 +808,8 @@ function sellSheet(sym){
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v)});
 function show(v){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0})}
 document.body.addEventListener('click',e=>{
+  const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
+  const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
   const t=e.target.closest('[data-act],.tile');if(!t)return;
   if(t.classList.contains('tile')){openSym.add(t.dataset.sym);show('holdings');const el=$('h-'+t.dataset.sym);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1300)}return}
   const a=t.dataset.act,sym=t.dataset.sym;
@@ -780,13 +833,14 @@ let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textConten
 
 $('link').onclick=()=>{const v=$('ghk').value.trim();if(!v||v.startsWith('••')){if(!SY.token)return toast('Paste your access key first');return syncNow()}SY.token=v;SY.gist='';SY.base=0;saveSY();delete $('ghk').dataset.ed;setGhk();syncNow().then(()=>toast(SY.state==='ok'?'Sync is on':'Sync could not connect'))};
 $('syncBtn').onclick=()=>syncNow();
+$('gidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SY.gist);toast('ID copied')}catch(e){toast('Select the ID and copy it')}};
 let uArm=false;$('unlink').onclick=()=>{if(!uArm){uArm=true;$('unlink').textContent='Tap again to disconnect';return}uArm=false;$('unlink').textContent='Disconnect this device';SY={token:'',gist:'',base:0,dirty:false,at:0,state:'off',msg:''};saveSY();delete $('ghk').dataset.ed;setGhk();renderSync();toast('This device no longer syncs')};
 if(!SEED_LOTS.length)$('resetCard').hidden=true;
 const ro=new ResizeObserver(()=>{drawHeat(holdings());drawPerf();renderRealized()});ro.observe($('heat'));ro.observe($('perf'));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(Date.now()-(lastLive||0)>60e3)refresh(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
-const h0=location.hash.slice(1);if(['overview','holdings','realized','data'].includes(h0))show(h0);
+const h0=location.hash.slice(1);if(['overview','summary','holdings','realized','data'].includes(h0))show(h0);
 setStatus('off');setGhk();renderAll();renderSync();syncNow();refresh(true);
 }
 </script>

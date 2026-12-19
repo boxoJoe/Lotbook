@@ -29,8 +29,27 @@ def col(df, sym, field):
     return s.dropna()
 
 
+def gist_symbols():
+    """Tickers from the app's synced Gist (ID kept in the LOTBOOK_GIST repository secret)."""
+    gid = os.environ.get("LOTBOOK_GIST", "").strip()
+    if not gid:
+        return []
+    import urllib.request
+    try:
+        url = f"https://gist.githubusercontent.com/{os.environ.get('GITHUB_REPOSITORY_OWNER','')}/{gid}/raw/lotbook.json"
+        with urllib.request.urlopen(url, timeout=20) as r:
+            doc = json.load(r)
+        found = sorted({str(l.get("sym", "")).upper() for l in doc.get("lots", []) if l.get("sym")})
+        print(f"tickers from synced lots: {len(found)}")
+        return found
+    except Exception as e:
+        print("could not read synced lots:", type(e).__name__, file=sys.stderr)
+        return []
+
+
 def main():
     syms = [s.strip().upper() for s in open("symbols.txt") if s.strip() and not s.startswith("#")]
+    syms += gist_symbols()
     syms = list(dict.fromkeys(syms + INDICES))
     path = "data/prices.json"
     old = {}
