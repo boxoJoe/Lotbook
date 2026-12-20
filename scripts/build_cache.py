@@ -2,11 +2,13 @@
 
 usage: build_cache.py <outdir>   (writes <outdir>/lookup/<SYM>.json and <outdir>/index.json)
 """
-import json, os, re, sys, time
+import json, os, re, subprocess, sys, tempfile, time
 from fetch_prices import frame, col
 
 PAT = re.compile(r"^[A-Z0-9.\-]{1,12}$")
 CHUNK = 120
+CO_MAX_AGE = 7 * 86400
+AN_MAX_AGE = 3 * 86400
 
 
 def r4(x):
@@ -61,6 +63,30 @@ def build_one(sym, name, daily, weekly):
     return out
 
 
+def fetch_previous():
+    """sym -> previous cached lookup JSON (from the published `cache` branch), {} if unavailable."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return {}
+    tmp = tempfile.mkdtemp(prefix="prevcache")
+    try:
+        run = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True, timeout=300)
+        run("init", "-q")
+        run("fetch", "-q", "--depth", "1", f"https://github.com/{repo}.git", "cache")
+        run("checkout", "-q", "FETCH_HEAD")
+    except Exception as e:  # noqa
+        print("previous cache unavailable:", type(e).__name__, file=sys.stderr)
+        return {}
+    out, ld = {}, os.path.join(tmp, "lookup")
+    for f in os.listdir(ld) if os.path.isdir(ld) else []:
+        try:
+            out[f[:-5]] = json.load(open(os.path.join(ld, f)))
+        except Exception:
+            pass
+    print(f"previous cache: {len(out)} tickers, co={sum('co' in o for o in out.values())}, an={sum('an' in o for o in out.values())}")
+    return out
+
+
 def save(path, obj):
     with open(path, "w") as f:
         json.dump(obj, f, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
@@ -73,7 +99,15 @@ def main():
     d = json.load(open("data/discover.json"))
     items = collect(d)
     names = dict(items)
-    syms = [s for s, _ in items]
+    try:
+        from tickers import all_symbols
+        tracked = [x for x in all_symbols() if PAT.match(x)]
+    except Exception as e:  # noqa
+        print("tracked tickers unavailable:", type(e).__name__, file=sys.stderr)
+        tracked = []
+    print(f"tracked tickers: {len(tracked)}")
+    items = list(dict.fromkeys(tracked + [x for x, _ in items]))
+    syms = items
     written = []
     for i in range(0, len(syms), CHUNK):
         chunk = syms[i:i + CHUNK]
@@ -96,34 +130,74 @@ def main():
             written.append(s)
         time.sleep(2)
 
-    # analyst data under a time budget, priority order
-    budget = float(os.environ.get("CACHE_AN_SECONDS", "420"))
-    an_n, fails = 0, 0
-    if written:
-        from analyst_lib import analyst_for
-        ta = time.time()
-        for s in written:
-            if time.time() - ta > budget or fails >= 8:
-                break
-            try:
-                an = analyst_for(s)
-            except Exception as e:  # noqa
-                an = None
-                fails += 1
-                print("analyst failed", s, type(e).__name__, file=sys.stderr)
-                continue
-            if not an:
-                continue
+    # enrichment (analyst "an" + company "co"): tracked tickers first, reusing the previous cache
+    from analyst_lib import analyst_for
+    from company_lib import company_for, load_peers, rate_limit_hits
+    import yfinance as yf
+    peers = load_peers()
+    prev = fetch_previous()
+    now = int(time.time())
+    for s_ in written:  # carry over previous enrichment (kept as a fallback even when stale)
+        po = prev.get(s_)
+        if not po:
+            continue
+        p = os.path.join(outdir, "lookup", s_ + ".json")
+        o = json.load(open(p))
+        for k in ("an", "anAt", "co", "coAt"):
+            if k in po:
+                o[k] = po[k]
+        save(p, o)
+    budget = float(os.environ.get("CACHE_ENRICH_SECONDS", "600"))
+    ta, fails, paused, stopped, tried = time.time(), 0, False, False, 0
+    for s_ in written:
+        if time.time() - ta > budget:
+            print("enrichment: time budget reached", file=sys.stderr)
+            break
+        p = os.path.join(outdir, "lookup", s_ + ".json")
+        o = json.load(open(p))
+        need_co = now - o.get("coAt", 0) >= CO_MAX_AGE or "co" not in o
+        need_an = now - o.get("anAt", 0) >= AN_MAX_AGE or "an" not in o
+        if not (need_co or need_an):
+            continue
+        tried += 1
+        hits0 = rate_limit_hits()
+        got = False
+        try:
+            tk = yf.Ticker(s_)
+            info = tk.get_info() or {}
+            if need_an:
+                an = analyst_for(s_, ticker=tk, info=info)
+                if an:
+                    o["an"], o["anAt"], got = an, now, True
+            if need_co:
+                co = company_for(s_, peers, ticker=tk, info=info)
+                if co:
+                    o["co"], o["coAt"], got = co, now, True
+        except Exception as e:  # noqa
+            print("enrich failed", s_, type(e).__name__, file=sys.stderr)
+        if got:
             fails = 0
-            p = os.path.join(outdir, "lookup", s + ".json")
-            o = json.load(open(p))
-            o["an"] = an
             save(p, o)
-            an_n += 1
-        if fails >= 8:
-            print("stopped analyst: 8 consecutive failures (rate limit?)", file=sys.stderr)
-    save(os.path.join(outdir, "index.json"), {"at": int(time.time()), "n": len(written), "an": an_n})
-    print(f"requested={len(syms)} written={len(written)} analyst={an_n} seconds={time.time() - t0:.0f}")
+        else:
+            fails += 1
+            print(f"no data for {s_} (rate-limit log hits +{rate_limit_hits() - hits0})", file=sys.stderr)
+            if fails >= 6:
+                if paused:
+                    print("enrichment stopped: rate limited again after pause", file=sys.stderr)
+                    stopped = True
+                    break
+                print("6 consecutive failures; pausing 60s", file=sys.stderr)
+                time.sleep(60)
+                paused, fails = True, 0
+        time.sleep(0.2)
+    an_n = co_n = 0
+    for s_ in written:
+        o = json.load(open(os.path.join(outdir, "lookup", s_ + ".json")))
+        an_n += "an" in o
+        co_n += "co" in o
+    print(f"enrichment: tried={tried} stopped={stopped} paused={paused} seconds={time.time() - ta:.0f}")
+    save(os.path.join(outdir, "index.json"), {"at": int(time.time()), "n": len(written), "an": an_n, "co": co_n})
+    print(f"requested={len(syms)} written={len(written)} analyst={an_n} company={co_n} seconds={time.time() - t0:.0f}")
 
 
 if __name__ == "__main__":

@@ -78,12 +78,13 @@ def _firms(t, now=None):
     return sorted(rows.values(), key=lambda f: f["d"], reverse=True)[:MAX_FIRMS]
 
 
-def analyst_for(sym):
-    """Return the AN dict for one ticker (possibly empty)."""
-    t = yf.Ticker(sym)
+def analyst_for(sym, ticker=None, info=None):
+    """Return the AN dict for one ticker (possibly empty). Pass ticker=/info= to share one Yahoo info call."""
+    t = ticker or yf.Ticker(sym)
     an = {}
     try:
-        info = t.get_info() or {}
+        if info is None:
+            info = t.get_info() or {}
         if info.get("recommendationKey") and info["recommendationKey"] != "none":
             an["key"] = str(info["recommendationKey"])
         m = _num(info.get("recommendationMean"))

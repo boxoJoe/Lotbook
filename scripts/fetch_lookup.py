@@ -4,6 +4,7 @@ import yfinance as yf
 from fetch_prices import frame, col
 from fetch_news import src_yahoo
 from analyst_lib import analyst_for
+from company_lib import company_for, load_peers
 
 PAT = re.compile(r"^[A-Z0-9.\-^=]{1,12}$")
 
@@ -31,8 +32,10 @@ def build(sym):
         if ic.index[-1].strftime("%Y-%m-%d") == t[-1]:
             price = float(ic.iloc[-1])
     name = None
+    tk = yf.Ticker(sym)
+    info = None
     try:
-        info = yf.Ticker(sym).get_info()
+        info = tk.get_info() or {}
         name = info.get("longName") or info.get("shortName")
     except Exception:
         pass
@@ -53,11 +56,17 @@ def build(sym):
         out["w"] = {"t": [d.strftime("%Y-%m-%d") for d in wc.index], "c": [r4(x) for x in wc.values]}
     out["i"] = idata
     try:
-        an = analyst_for(sym)
+        an = analyst_for(sym, ticker=tk, info=info)
         if an:
             out["an"] = an
     except Exception as e:  # noqa
         print("analyst failed", type(e).__name__, file=sys.stderr)
+    try:
+        co = company_for(sym, load_peers(), ticker=tk, info=info)
+        if co:
+            out["co"] = co
+    except Exception as e:  # noqa
+        print("company failed", type(e).__name__, file=sys.stderr)
     try:
         news = sorted(src_yahoo(sym), key=lambda i: -i["ts"])[:10]
         if news:
@@ -72,7 +81,9 @@ def main():
     if not PAT.match(sym):
         print("invalid symbol", file=sys.stderr)
         sys.exit(1)
+    t0 = time.time()
     out = build(sym)
+    print(f"lookup took {time.time() - t0:.1f}s")
     os.makedirs("data/lookup", exist_ok=True)
     json.dump(out, open(f"data/lookup/{sym}.json", "w"), separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     print("lookup", sym, "error" if "error" in out else "ok", sorted(out))

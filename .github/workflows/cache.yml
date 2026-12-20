@@ -15,7 +15,7 @@ concurrency:
 jobs:
   cache:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +26,8 @@ jobs:
       - run: pip install --quiet -r scripts/requirements-lookup.txt
       - name: Build cache
         working-directory: scripts
+        env:
+          LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
         run: |
           cd "$GITHUB_WORKSPACE"
           PYTHONPATH=scripts python scripts/build_cache.py "$RUNNER_TEMP/cache"

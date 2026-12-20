@@ -5,7 +5,7 @@ on:
     - cron: "30 22 * * 1-5"        # after close, also refreshes 5-year history
   workflow_dispatch:
   push:
-    paths: ["symbols.txt", "scripts/fetch_prices.py", "scripts/fetch_news.py", "scripts/fetch_analyst.py", "scripts/fetch_discover.py", "scripts/fetch_symbols.py", "scripts/analyst_lib.py", "scripts/tickers.py", ".github/workflows/prices.yml"]
+    paths: ["symbols.txt", "scripts/fetch_prices.py", "scripts/fetch_news.py", "scripts/fetch_analyst.py", "scripts/fetch_discover.py", "scripts/fetch_symbols.py", "scripts/analyst_lib.py", "scripts/company_lib.py", "scripts/fetch_peers.py", "scripts/tickers.py", ".github/workflows/prices.yml"]
 permissions:
   contents: write
 concurrency:
@@ -44,6 +44,10 @@ jobs:
         env:
           FULL: ${{ github.event_name != 'schedule' && '1' || '0' }}
           LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
+      - name: Fetch peers
+        if: github.event_name != 'schedule' || github.event.schedule == '30 22 * * 1-5'
+        continue-on-error: true
+        run: python scripts/fetch_peers.py
       - name: Fetch symbols
         if: github.event_name != 'schedule' || github.event.schedule == '30 22 * * 1-5'
         continue-on-error: true
@@ -59,5 +63,5 @@ jobs:
           git add data/prices.json
           if [ -f data/news.json ]; then git add data/news.json; fi
           if [ -f data/news_domains.json ]; then git add data/news_domains.json; fi
-          for f in analyst discover symbols; do if [ -f data/$f.json ]; then git add data/$f.json; fi; done
+          for f in analyst discover peers symbols; do if [ -f data/$f.json ]; then git add data/$f.json; fi; done
           git diff --cached --quiet || (git commit -m "Update prices" && git pull --rebase -q && git push)
