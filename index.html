@@ -365,7 +365,7 @@ body.dt #detail .perf{height:200px}
     <div class="tools">
       <div class="seg" id="sparkSeg" aria-label="Trend period"></div>
       <select class="sel" id="sort" aria-label="Sort holdings">
-        <option value="value">Sort: value</option><option value="day">Sort: today %</option><option value="gain">Sort: total gain $</option><option value="gainp">Sort: total gain %</option><option value="sym">Sort: A–Z</option>
+        <option value="value">Sort: % of portfolio, high first</option><option value="valuelo">Sort: % of portfolio, low first</option><option value="day">Sort: today %</option><option value="gain">Sort: total gain $</option><option value="gainp">Sort: total gain %</option><option value="sym">Sort: A–Z</option>
       </select>
       <button class="btn sm pri" id="addLotTop" style="margin-left:auto">+ Add lot</button>
     </div>
@@ -803,8 +803,8 @@ function drawPerf(){
 
 let openSym=new Set();
 function renderHoldings(H){
-  const k=S.prefs.sort;const f={value:h=>-(h.value||0),day:h=>-(h.dayp??-1e9),gain:h=>-(h.gain??-1e9),gainp:h=>-(h.gainp??-1e9),sym:h=>h.sym};
-  H.sort((a,b)=>{const x=f[k](a),y=f[k](b);return typeof x==='string'?x.localeCompare(y):x-y});
+  const k=S.prefs.sort;const tot=H.reduce((a,h)=>a+(h.value||0),0);const f={value:h=>-(h.value||0),valuelo:h=>h.value||0,day:h=>-(h.dayp??-1e9),gain:h=>-(h.gain??-1e9),gainp:h=>-(h.gainp??-1e9),sym:h=>h.sym};
+  H.sort((a,b)=>{const x=(f[k]||f.value)(a),y=(f[k]||f.value)(b);return typeof x==='string'?x.localeCompare(y):x-y});
   if(!H.length){$('hold').innerHTML='<div class="empty">No open lots yet. Add a lot, or turn on sync on the Data tab to load your lots.</div>';return}
   $('hold').innerHTML=H.map(h=>{const q=h.q,o=openSym.has(h.sym);
     return`<article class="h" id="h-${esc(h.sym)}">
@@ -815,7 +815,7 @@ ${sparkSVG(series(h.sym,S.prefs.spark),300,38)}
 <div><span>Shares · lots</span><b>${sh(h.shares)} · ${h.lots.length}</b></div>
 <div><span>Avg cost</span><b>${px(h.avg)}</b></div>
 <div><span>Total cost</span><b>${moneyK(h.cost)}</b></div>
-<div><span>Market value</span><b>${moneyK(h.value)}</b></div>
+<div><span style="white-space:nowrap">${tot>0&&h.value!=null?`Value · ${nf(1).format(h.value/tot*100)}% of all`:'Market value'}</span><b>${moneyK(h.value)}</b></div>
 <div><span>Total gain</span><b class="${cls(h.gain)}">${h.gain==null?'—':(h.gain>=0?'+':'-')+moneyK(Math.abs(h.gain))}</b></div>
 <div><span>Gain %</span><b class="${cls(h.gainp)}">${pct(h.gainp)}</b></div>
 <div><span>Open</span><b>${px(q.open)}</b></div>
