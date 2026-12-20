@@ -108,6 +108,7 @@ h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
 /* holdings */
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .tools .seg{flex:none}
+#nSym,#nSrc{flex:1 1 0;min-width:0;max-width:260px}
 .sel{min-height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -396,7 +397,7 @@ body.dt #detail .perf{height:200px}
   </section>
 
   <section class="view" id="v-news">
-    <div class="tools"><div class="seg" id="nSeg" aria-label="Which stocks"></div><select class="sel" id="nSym" aria-label="Filter by stock"></select><select class="sel" id="nSort" aria-label="Sort news"><option value="read">Sort: reads in app first</option><option value="new">Sort: newest</option><option value="src">Sort: by source</option></select></div>
+    <div class="tools"><div class="seg" id="nSeg" aria-label="Which stocks"></div><select class="sel" id="nSym" aria-label="Filter by stock"></select><select class="sel" id="nSrc" aria-label="Filter by source"></select><select class="sel" id="nSort" aria-label="Sort news"><option value="read">Sort: reads in app first</option><option value="new">Sort: newest</option><option value="src">Sort: by source</option></select></div>
     <div class="nl" id="nList"></div>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" id="nMore" hidden>Show more</button></div>
     <p class="note" style="margin:10px 2px" id="nNote"></p>
@@ -1093,7 +1094,10 @@ function renderNews(){
   const sel=$('nSym');if(newsSym&&!counts[newsSym])newsSym='';
   sel.hidden=!Object.keys(counts).length;
   sel.innerHTML=`<option value="">All stocks (${base.length})</option>`+Object.keys(counts).sort().map(s=>`<option value="${esc(s)}" ${s===newsSym?'selected':''}>${esc(s)} (${counts[s]})</option>`).join('');
-  const list=newsSym?base.filter(i=>i.s.includes(newsSym)):base,mode=S.prefs.nsort||'read';$('nSort').value=mode;
+  const bySym=newsSym?base.filter(i=>i.s.includes(newsSym)):base,sc={};for(const i of bySym){const k=newsSrc(i);sc[k]=(sc[k]||0)+1}
+  if(newsPub&&!sc[newsPub])newsPub='';
+  $('nSrc').innerHTML=`<option value="">All sources (${Object.keys(sc).length})</option>`+Object.keys(sc).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(k=>`<option value="${esc(k)}" ${k===newsPub?'selected':''}>${esc(k)} (${sc[k]})</option>`).join('');
+  const list=newsPub?bySym.filter(i=>newsSrc(i)===newsPub):bySym,mode=newsPub?'new':S.prefs.nsort||'read';$('nSort').value=S.prefs.nsort||'read';$('nSort').hidden=!!newsPub;
   const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${isExt(i)?'<em class="tag">Opens in its app ↗</em>':VT[i.u]?'<em class="tag lt">Full text</em>':mode!=='read'&&readScore(i)>0?'<em class="tag lt">Reads here</em>':''}${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
   const head=(t,sub)=>`<h2 class="nh">${esc(t)} <span class="mute">${esc(sub)}</span></h2>`;
   let groups;
@@ -1106,12 +1110,13 @@ function renderNews(){
   const quota=mode==='new'?[newsN]:mode==='src'?groups.map(()=>Math.round(newsN/10)):[.55,.25,.2].map(f=>Math.round(newsN*f));
   let html='',more=false;
   groups.forEach(([t,sub,items],k)=>{if(!items.length)return;const part=items.slice(0,quota[k]);if(items.length>part.length)more=true;html+=(t?head(t,sub):'')+part.map(card).join('')});
-  el.innerHTML=list.length?html:`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 15 minutes on market days.'}</div>`;
+  el.innerHTML=list.length?html:`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 30 minutes.'}</div>`;
   $('nMore').hidden=!list.length||!more;
   $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Stories from WSJ, NYT, Law360 and S&P Global open in their own app or site. The app keeps learning which other publishers load here on this phone.`:'';
   if(curTab==='news')probeDomains();
 }
 $('nSym').onchange=e=>{newsSym=e.target.value;newsN=40;renderNews()};
+let newsPub='';$('nSrc').onchange=e=>{newsPub=e.target.value;newsN=40;renderNews();scrollTo(0,0)};
 $('nMore').onclick=()=>{newsN+=40;renderNews()};
 $('nSort').onchange=e=>{S.prefs.nsort=e.target.value;save();newsN=40;renderNews()};
 
