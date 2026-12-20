@@ -38,14 +38,42 @@ GENERAL_FEEDS = [
     ("arstechnica", "https://feeds.arstechnica.com/arstechnica/index"),
     ("verge", "https://www.theverge.com/rss/index.xml"),
     ("investopedia", "https://www.investopedia.com/feedbuilder/feed/getfeed?feedName=rss_headline"),
-    ("benzinga", "https://www.benzinga.com/feed"),
-    ("investing-news", "https://www.investing.com/rss/news_25.rss"),
     ("foxbusiness", "https://moxie.foxbusiness.com/google-publisher/markets.xml"),
     ("fed-press", "https://www.federalreserve.gov/feeds/press_all.xml"),
     ("investopedia-alt", "https://www.investopedia.com/feedbuilder/feed/getfeed/?feedName=rss_headline"),
-    ("investing-alt", "https://www.investing.com/rss/news.rss"),
-    ("investing-stocks", "https://www.investing.com/rss/news_25.rss"),
     ("sec-press", "https://www.sec.gov/news/pressreleases.rss"),
+    ("cnbc-earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html"),
+    ("cnbc-finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html"),
+    ("cnbc-economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
+    ("cnbc-investing", "https://www.cnbc.com/id/15839069/device/rss/rss.html"),
+    ("yahoo-top", "https://finance.yahoo.com/news/rssindex"),
+    ("bloomberg-markets", "https://feeds.bloomberg.com/markets/news.rss"),
+    ("bloomberg-tech", "https://feeds.bloomberg.com/technology/news.rss"),
+    ("bloomberg-economics", "https://feeds.bloomberg.com/economics/news.rss"),
+    ("ft-markets", "https://www.ft.com/markets?format=rss"),
+    ("ft-companies", "https://www.ft.com/companies?format=rss"),
+    ("economist-finance", "https://www.economist.com/finance-and-economics/rss.xml"),
+    ("economist-business", "https://www.economist.com/business/rss.xml"),
+    ("pbs-economy", "https://www.pbs.org/newshour/feeds/rss/economy"),
+    ("cbs-moneywatch", "https://www.cbsnews.com/latest/rss/moneywatch"),
+    ("abc-business", "https://abcnews.go.com/abcnews/businessheadlines"),
+    ("nbc-business", "https://feeds.nbcnews.com/nbcnews/public/business"),
+    ("wapo-business", "https://feeds.washingtonpost.com/rss/business"),
+    ("latimes-business", "https://www.latimes.com/business/rss2.0.xml"),
+    ("politico-economy", "https://rss.politico.com/economy.xml"),
+    ("thehill-business", "https://thehill.com/business/feed/"),
+    ("wired-business", "https://www.wired.com/feed/category/business/latest/rss"),
+    ("semafor", "https://www.semafor.com/rss.xml"),
+    ("qz", "https://qz.com/rss"),
+    ("forbes-business", "https://www.forbes.com/business/feed/"),
+    ("forbes-money", "https://www.forbes.com/money/feed/"),
+    ("kiplinger", "https://www.kiplinger.com/feeds/all"),
+    ("cnn-business", "http://rss.cnn.com/rss/money_news_companies.rss"),
+    ("guardian-tech", "https://www.theguardian.com/technology/rss"),
+    ("bbc-tech", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("npr-tech", "https://feeds.npr.org/1019/rss.xml"),
+    ("mw-bulletins", "https://feeds.content.dowjones.io/public/rss/mw_bulletins"),
+    ("mw-realtime", "https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines"),
 ]
 # Subscription publishers: opened in the publisher's own app/site, never readability-tested, flagged x:1.
 EXT_DOMAINS = ["wsj.com", "nytimes.com", "law360.com", "spglobal.com"]
@@ -78,7 +106,7 @@ PUBLISHERS = {
     "yahoo.com": "Yahoo", "tikr.com": "TIKR", "zacks.com": "Zacks", "thestreet.com": "TheStreet",
     "businessinsider.com": "Business Insider", "fortune.com": "Fortune", "forbes.com": "Forbes",
     "ft.com": "Financial Times", "nytimes.com": "NYT", "techcrunch.com": "TechCrunch", "theverge.com": "The Verge",
-    "investopedia.com": "Investopedia", "morningstar.com": "Morningstar", "washingtonpost.com": "Washington Post",
+    "investopedia.com": "Investopedia", "economist.com": "The Economist", "pbs.org": "PBS NewsHour", "cbsnews.com": "CBS News", "go.com": "ABC News", "nbcnews.com": "NBC News", "latimes.com": "LA Times", "politico.com": "Politico", "thehill.com": "The Hill", "semafor.com": "Semafor", "qz.com": "Quartz", "morningstar.com": "Morningstar", "washingtonpost.com": "Washington Post",
     "theguardian.com": "The Guardian", "bbc.com": "BBC", "cnn.com": "CNN", "wired.com": "Wired",
     "arstechnica.com": "Ars Technica", "engadget.com": "Engadget", "gurufocus.com": "GuruFocus",
     "insidermonkey.com": "Insider Monkey", "simplywall.st": "Simply Wall St", "prnewswire.com": "PR Newswire",
@@ -86,6 +114,17 @@ PUBLISHERS = {
     "investing.com": "Investing.com", "nasdaq.com": "Nasdaq", "kiplinger.com": "Kiplinger",
 }
 MIN_PRIMARY = 3
+# Stock-tip mills, auto-generated pieces and message boards: never listed.
+BLOCK = ["tikr.com", "247wallst.com", "trefis.com", "stocktwits.com", "marketbeat.com", "barchart.com", "advfn.com",
+         "insidermonkey.com", "gurufocus.com", "simplywall.st", "zacks.com", "benzinga.com", "investing.com", "tipranks.com",
+         "seekingalpha.com", "videonest.co", "investorplace.com", "stockstory.org", "fxstreet.com", "moneycheck.com",
+         "prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "newsfilecorp.com"]
+# Promotional but sometimes useful: a small number at most.
+DOMAIN_CAP = {"fool.com": 8, "thestreet.com": 6, "nypost.com": 4, "foxbusiness.com": 8}
+
+
+def blocked(domain):
+    return any(domain == b or domain.endswith("." + b) for b in BLOCK)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 OUT = "data/news.json"
 
@@ -406,7 +445,7 @@ def merge(per_ticker, now, general=None, doms=None):
     by_url, by_title, items = {}, {}, []
 
     def add(i, syms, market):
-        if not (cutoff <= i["ts"] <= now + 3600):
+        if not (cutoff <= i["ts"] <= now + 3600) or blocked(domain_of(i["u"])):
             return
         nt = norm_title(i["t"])
         ex = by_url.get(i["u"]) or by_title.get(nt)
@@ -466,6 +505,14 @@ def merge(per_ticker, now, general=None, doms=None):
     kept_market = [i for i in sorted((i for i in out if not i["s"]), key=rank, reverse=True) if id(i) not in drop]
     drop |= {id(i) for i in kept_market[MARKET_CAP:]}
     out = [i for i in out if id(i) not in drop]
+    seen_dom, capped = {}, []
+    for i in sorted(out, key=lambda i: -i["ts"]):
+        d = domain_of(i["u"])
+        cap = next((v for k, v in DOMAIN_CAP.items() if d == k or d.endswith("." + k)), None)
+        seen_dom[d] = seen_dom.get(d, 0) + 1
+        if cap is None or seen_dom[d] <= cap:
+            capped.append(i)
+    out = capped
     if len(out) > TOTAL:
         out = sorted(out, key=rank, reverse=True)[:TOTAL]
     out.sort(key=lambda i: -i["ts"])

@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 NEWS = "data/news.json"
 NAME = "news_full.enc.json"
 ITER = 250_000
-MAX_NEW = int(os.environ.get("FULLTEXT_MAX", "60"))
+MAX_NEW = int(os.environ.get("FULLTEXT_MAX", "90"))
 BUDGET = 150          # seconds for fetching
 RETRY_MISS = 12 * 3600
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
@@ -132,8 +132,8 @@ def main():
     old = previous(key) if key else {}
     text = {u: p for u, p in (old.get("t") or {}).items() if u in urls}
     miss = {u: t for u, t in (old.get("miss") or {}).items() if u in urls and now - t < RETRY_MISS}
-    # readable publishers first, then newest
-    rank = {i["u"]: (0 if i.get("r") else 1, -i.get("ts", 0)) for i in reversed(items)}
+    # stories about tracked stocks first, then newest
+    rank = {i["u"]: (0 if i.get("s") else 1, -i.get("ts", 0)) for i in reversed(items)}
     todo = sorted((u for u in urls if u not in text and u not in miss), key=lambda u: rank[u])[: MAX_NEW if key else 12]
     t0, got, per = time.time(), 0, {}
     def work(u):

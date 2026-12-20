@@ -5,7 +5,7 @@ on:
     - cron: "30 22 * * 1-5"        # after close, also refreshes 5-year history
   workflow_dispatch:
   push:
-    paths: ["symbols.txt", "scripts/fetch_prices.py", "scripts/fetch_news.py", "scripts/fetch_fulltext.py", "scripts/fetch_analyst.py", "scripts/fetch_discover.py", "scripts/fetch_symbols.py", "scripts/analyst_lib.py", "scripts/company_lib.py", "scripts/fetch_peers.py", "scripts/tickers.py", ".github/workflows/prices.yml"]
+    paths: ["symbols.txt", "scripts/fetch_prices.py", "scripts/fetch_analyst.py", "scripts/fetch_discover.py", "scripts/fetch_symbols.py", "scripts/analyst_lib.py", "scripts/company_lib.py", "scripts/fetch_peers.py", "scripts/tickers.py", ".github/workflows/prices.yml"]
 permissions:
   contents: write
 concurrency:
@@ -24,29 +24,6 @@ jobs:
         env:
           FULL: ${{ github.event_name != 'schedule' && '1' || '0' }}
           LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
-      - name: Fetch news
-        continue-on-error: true
-        run: python scripts/fetch_news.py
-        env:
-          LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
-          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
-      - name: Reader vault (article text, encrypted with READER_KEY)
-        continue-on-error: true
-        env:
-          READER_KEY: ${{ secrets.READER_KEY }}
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          pip install --quiet trafilatura cryptography
-          python -B scripts/fetch_fulltext.py "$RUNNER_TEMP/reader"
-          if [ -f "$RUNNER_TEMP/reader/news_full.enc.json" ]; then
-            cd "$RUNNER_TEMP/reader"
-            git init -q -b reader
-            git config user.name "lotbook-reader"
-            git config user.email "actions@users.noreply.github.com"
-            git add -A
-            git commit -q -m "Reader vault $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/reader
-          fi
       - name: Fetch analyst
         if: github.event_name != 'schedule' || github.event.schedule == '30 22 * * 1-5'
         continue-on-error: true
@@ -78,7 +55,5 @@ jobs:
           git config user.name "lotbook-prices"
           git config user.email "actions@users.noreply.github.com"
           git add data/prices.json
-          if [ -f data/news.json ]; then git add data/news.json; fi
-          if [ -f data/news_domains.json ]; then git add data/news_domains.json; fi
           for f in analyst discover peers symbols; do if [ -f data/$f.json ]; then git add data/$f.json; fi; done
           git diff --cached --quiet || (git commit -m "Update prices" && git pull --rebase -q && git push)
