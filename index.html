@@ -293,6 +293,19 @@ body.dt #detail .perf{height:200px}
 .tlg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .tlg small{color:var(--mute);font-size:11.5px;display:block;text-decoration:none}
 .tlg b{text-align:right;font-weight:600}
+.cofacts{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.cosum{font-size:13.5px;line-height:1.5;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.cosum.open{display:block}
+.covs{font-size:13.5px;line-height:1.45;margin:6px 0 0}
+.cofacts a{color:var(--acc)}
+.cot{margin-top:10px;font-size:13px}
+.cot>*{display:grid;gap:8px;align-items:center;width:100%;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+.cot>*:last-child{border-bottom:0}
+.cot.peers>*{grid-template-columns:minmax(0,1fr) 3.3em 3.6em 4.4em}.cot.earn>*{grid-template-columns:minmax(0,1fr) 4.2em 4.2em 4.6em}
+.cot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.cot span+span{text-align:right;font-variant-numeric:tabular-nums}
+.cot .hd{font-size:11px;color:var(--mute);padding:4px 0}.cot small{display:block;color:var(--mute);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.cot button{min-height:44px;cursor:pointer}.cot button b{color:var(--acc)}.cot .me{background:color-mix(in srgb,var(--acc) 9%,transparent);margin:0 -6px;padding:7px 6px;width:auto;border-radius:6px;border-bottom:0}
+.dbar{height:10px;border-radius:5px;background:#8b93a1;overflow:hidden;margin-top:8px}.dbar i{display:block;height:100%;background:var(--acc);border-right:2px solid var(--bg)}
+.colinks{display:grid;gap:0;margin-top:6px}.colinks a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);color:var(--acc);font-size:14px;text-decoration:none}.colinks a::after{content:"↗";margin-left:auto;color:var(--mute)}
 .rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .rkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .rkey span{display:flex;align-items:center;gap:5px}.rkey i{width:8px;height:8px;border-radius:2px}
@@ -1094,7 +1107,7 @@ ${lk&&lk.state==='loading'&&lk.t0?`<div class="lkmsg" style="display:block"><div
 :lk&&lk.msg?`<div class="lkmsg"><span style="flex:1">${esc(lk.msg)}</span>${lk.state==='err'?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Try again</button>`:''}</div>`
 :lk&&lk.state==='ok'&&!allSyms().includes(sym)&&q.at&&q.src==='job'&&Date.now()-q.at>30*60e3?`<div class="lkmsg"><span style="flex:1">Price as of ${new Date(q.at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.</span>${SY.token?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Refresh</button>`:''}</div>`:''}
 <div class="seg" id="detSeg" aria-label="Chart period" style="display:flex"></div>
-<svg class="perf" id="detChart" style="margin-top:8px"></svg><div class="tip" id="detTip"></div><div class="tlg" id="detLg"></div>
+<svg class="perf" id="detChart" style="margin-top:8px"></svg><div class="tip" id="detTip"></div><div class="tlg" id="detLg"></div><p class="note" id="detSrc" hidden>Each firm’s latest rating change and 12-month target, as listed on <a href="https://finance.yahoo.com/quote/${encodeURIComponent(sym)}/analysis/" target="_blank" rel="noopener noreferrer">Yahoo Finance’s analyst page for ${esc(sym)}</a>. That page is where this app’s job reads them each day.</p>
 ${h?`<div class="dsec"><h2>Your position</h2><div class="stats">
 <div><span>Shares · lots</span><b>${sh(h.shares)} · ${h.lots.length}</b></div><div><span>Market value</span><b>${moneyK(h.value)}</b></div><div><span>Today $</span><b class="${cls(h.dayAbs)}">${h.dayAbs==null?'—':smoney(h.dayAbs)}</b></div>
 <div><span>Avg cost</span><b>${px(h.avg)}</b></div><div><span>Total cost</span><b>${moneyK(h.cost)}</b></div><div><span>Total gain</span><b class="${cls(h.gain)}">${h.gain==null?'—':sc0(h.gain)} <small class="${cls(h.gainp)}" style="font-weight:500">${pct(h.gainp)}</small></b></div>
@@ -1106,7 +1119,8 @@ ${analystHTML(sym,P)}
 <div class="hact"><button class="btn" data-act="add" data-sym="${esc(sym)}">Add lot</button>${h?`<button class="btn" data-act="sell" data-sym="${esc(sym)}">Sell</button>`:''}<button class="btn" data-act="watch" data-sym="${esc(sym)}">${watched?'Unwatch':'Watch'}</button></div>
 ${h?`<div class="dsec"><h2>Lots</h2><div class="lots" style="margin-top:0"><div class="lot hd"><span>Bought</span><span class="r">Shares @ cost</span><span class="r">Gain</span><span></span></div>${h.lots.map(l=>{const g=P!=null?l.rem*(P-l.price):null,gp=P!=null?(P/l.price-1)*100:null,held=daysBetween(l.date,today()),lt=held>365;
 return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${lt?'Long term':`Short term · long in ${366-held}d`}</small></span><span class="r"><b>${sh(l.rem)}</b>${l.rem<l.shares?`<small>of ${sh(l.shares)}</small>`:''}<small>@ ${px(l.price)}</small></span><span class="r"><b class="${cls(g)}">${g==null?'—':smoney(g)}</b><small class="${cls(gp)}">${pct(gp)}</small></span><button data-act="edit" data-id="${l.id}" aria-label="Edit lot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}</div></div>`:''}
-<div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}${isExt(i)?' · opens in its app ↗':''}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>`;
+<div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}${isExt(i)?' · opens in its app ↗':''}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>
+${companyHTML(sym,P)}`;
   segs($('detSeg'),detPeriods,detP,v=>{detP=v;renderDetail(holdings());if(v==='5Y'&&!M[det]?.w)loadAllWeekly().then(()=>renderDetail(holdings()))});
   $('detSeg').querySelectorAll('button').forEach(b=>b.style.flex='1');
   detData={sym,h};drawDetChart();
@@ -1115,8 +1129,8 @@ function drawDetChart(){
   const svg=$('detChart');if(!svg||!detData)return;const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
   const {sym,h}=detData,s=detailSeries(sym,detP),tip=$('detTip');
   svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
-  let nDots=0,avgOn=false;const idle=()=>{tip.textContent=s?(detP==='1D'?'Today, compared with the previous close.':[nDots?'Orange dots mark your buys.':'',avgOn?'The dashed orange line is your average cost.':'',TG.length?'Colored dots are analysts’ 12-month price targets; tap one in the list for its source.':''].filter(Boolean).join(' ')||'Drag across the chart to read a price.'):''};
-  if(!s){svg.innerHTML=`<text x="0" y="${Hh/2}" fill="currentColor" opacity=".5" font-size="13">${detP==='5Y'?'Loading 5-year history…':detP==='1D'?'Today’s chart appears while the market is open.':'Price history arrives with the next price update.'}</text>`;svg.onpointermove=svg.onpointerleave=null;tip.textContent='';$('detLg').innerHTML='';return}
+  let nDots=0,avgOn=false;const idle=()=>{tip.textContent=s?(detP==='1D'?'Today, compared with the previous close.':[nDots?'Orange dots mark your buys.':'',avgOn?'The dashed orange line is your average cost.':'',TG.length?'Colored dots are analysts’ 12-month price targets from Yahoo Finance.':''].filter(Boolean).join(' ')||'Drag across the chart to read a price.'):''};
+  if(!s){svg.innerHTML=`<text x="0" y="${Hh/2}" fill="currentColor" opacity=".5" font-size="13">${detP==='5Y'?'Loading 5-year history…':detP==='1D'?'Today’s chart appears while the market is open.':'Price history arrives with the next price update.'}</text>`;svg.onpointermove=svg.onpointerleave=null;tip.textContent='';$('detLg').innerHTML='';if($('detSrc'))$('detSrc').hidden=true;return}
   const TG=detP==='1D'?[]:targetsFor(sym),axR=46,zone=TG.length?Math.min(104,Math.round(W*.27)):0;
   const c=s.c,t=s.t,base=s.base??c[0],padL=4,padR=axR+zone,padT=TG.length?20:10,padB=t?22:8;
   let mn=Math.min(...c,s.base??Infinity),mx=Math.max(...c,s.base??-Infinity);
@@ -1135,6 +1149,7 @@ function drawDetChart(){
   let tg='';if(TG.length){const x0=X(c.length-1),yc=v=>Math.max(padT+4,Math.min(Hh-padB-4,Y(v)));tg+=`<line x1="${x0}" x2="${x0}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" stroke-opacity=".2"/><text x="${x0+zone/2}" y="11" font-size="10" fill="currentColor" opacity=".65" text-anchor="middle">12-mo targets</text>`;
     TG.forEach((g2,k)=>{const x=x0+(k+1)/(TG.length+1)*zone,y=yc(g2.pt);tg+=`<line x1="${x0}" y1="${Y(lastP)}" x2="${x}" y2="${y}" stroke="${g2.col}" stroke-opacity=".75" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="${g2.col}" stroke="var(--bg)" stroke-width="1.5"/>`})}
   $('detLg').innerHTML=TG.map(g2=>{const up=(g2.pt/lastP-1)*100;return`<a href="${esc(g2.url)}" target="_blank" rel="noopener noreferrer"><i style="background:${g2.col}"></i><span>${esc(g2.label)}${g2.sub?`<small>${esc(g2.sub)}${g2.prior&&g2.prior!==g2.pt?` · was ${px(g2.prior)}`:''}</small>`:''}</span><b>${px(g2.pt)}<small class="${cls(up)}">${pct(up)}</small></b></a>`}).join('');
+  {const ds=$('detSrc');if(ds)ds.hidden=!(TG.length&&TG[0].firm)}
   svg.innerHTML=`<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${hex}" stop-opacity=".25"/><stop offset="1" stop-color="${hex}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${d}L${X(c.length-1)},${Hh-padB}L${padL},${Hh-padB}Z" fill="url(#dg)"/>${extra}<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>${dots}${tg}<line id="dcx" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" stroke-opacity=".45" visibility="hidden"/><circle id="dcd" r="4" fill="${col}" stroke="var(--bg)" stroke-width="1.5" visibility="hidden"/>`;
   idle();
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(c.length-1,Math.round((e.clientX-r.left-padL)/(W-padL-padR)*(c.length-1))));const l=svg.querySelector('#dcx'),o=svg.querySelector('#dcd');l.setAttribute('x1',X(i));l.setAttribute('x2',X(i));l.setAttribute('visibility','visible');o.setAttribute('cx',X(i));o.setAttribute('cy',Y(c[i]));o.setAttribute('visibility','visible');
@@ -1143,7 +1158,7 @@ function drawDetChart(){
 }
 
 /* ===== analyst data, on-demand lookup, discover ===== */
-const AN={},LNEWS={},NM={},LK={};
+const AN={},LNEWS={},NM={},LK={},CO={},COQ={};let coOpen=false;
 const TC=['#4c8dff','#b07cff','#2fc6c0','#f2c94c','#ff6fb5'];
 const REPO=(()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];return m&&r?m[1]+'/'+r:'boxoJoe/Lotbook'})();
 const validSym=s=>/^[A-Z0-9.\-^=]{1,12}$/.test(s);
@@ -1153,17 +1168,26 @@ function applyLookup(j){
   if(!(x.src==='finnhub'&&x.at>j.at*1000))Object.assign(x,j.q,{src:'job',at:j.at*1000});
   if(j.d&&j.d.c)x.d=j.d;if(j.w&&j.w.c)x.w=j.w;if(Array.isArray(j.i)&&j.i.length>1)x.i={c:j.i};
   if(j.an)AN[s]=j.an;
+  if(j.co&&typeof j.co==='object'&&Object.keys(j.co).length)CO[s]=j.co;
   if(Array.isArray(j.news))LNEWS[s]=j.news.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')).map(i=>({...i,s:[s]}));
   return true;
 }
 async function getJ(url,opt){try{const r=await fetch(url,opt);return r.ok?await r.json():null}catch(e){return null}}
 const lkPct=t0=>{const e=(Date.now()-t0)/1000;return Math.round(e<30?e/30*90:90+(1-Math.exp(-(e-30)/20))*9)};
-const lkStage=t0=>{const e=(Date.now()-t0)/1000;return e<7?'Starting the lookup':e<24?'Fetching chart, ratings and targets':'Saving the result'};
+const lkStage=t0=>{const e=(Date.now()-t0)/1000;return e<7?'Starting the lookup':e<24?'Fetching chart, targets and financials':'Saving the result'};
 setInterval(()=>{const l=det&&LK[det],b=$('lkbar');if(!b||!l||l.state!=='loading'||!l.t0)return;const p=lkPct(l.t0);b.style.width=p+'%';$('lkpct').textContent=p+'%';$('lkstage').textContent=lkStage(l.t0)},400);
+async function ensureCo(sym){
+  if(!validSym(sym)||CO[sym]||COQ[sym]||location.protocol==='file:')return;COQ[sym]=1;
+  const e=encodeURIComponent(sym),[a,b]=await Promise.all([getJ(`data/lookup/${e}.json?t=${Date.now()}`,{cache:'no-store'}),getJ(`https://raw.githubusercontent.com/${REPO}/cache/lookup/${e}.json`)]);
+  for(const j of[a,b].filter(j=>j&&!j.error).sort((x,y)=>(x.coAt||x.at)-(y.coAt||y.at))){if(j.co&&Object.keys(j.co).length)CO[sym]=j.co;if(j.an&&!AN[sym])AN[sym]=j.an}
+  if(CO[sym]){if(det===sym)renderDetail(holdings());return}
+  if(SY.token&&LK[sym]?.state!=='loading')ensureLookup(sym,true);
+}
 async function ensureLookup(sym,force){
   if(!validSym(sym))return;
   const tracked=allSyms().includes(sym)&&M[sym]?.d&&M[sym].src!=='snap';
-  if(!force&&(tracked||LK[sym]?.state==='ok'))return;if(LK[sym]?.state==='loading')return;
+  if(!force&&tracked){ensureCo(sym);return}
+  if(!force&&LK[sym]?.state==='ok')return;if(LK[sym]?.state==='loading')return;
   const set=(state,msg,t0)=>{LK[sym]={state,msg,t0};if(det===sym)renderDetail(holdings())};
   const local=location.protocol==='file:';
   if(!(force&&M[sym]?.d))set('loading','Looking up…');
@@ -1173,17 +1197,18 @@ async function ensureLookup(sym,force){
   if(S.prefs.fhk&&have)finnhub(sym).then(()=>{if(det===sym)renderDetail(holdings())}).catch(()=>{});
   const fresh=have&&Date.now()-newest<26*3600e3,liveFresh=a&&Date.now()-a.at*1000<26*3600e3;
   if(!force){
-    if(fresh&&(AN[sym]||liveFresh||!SY.token))return set('ok','');
+    if(fresh&&((AN[sym]&&(CO[sym]||COQ[sym]))||liveFresh||!SY.token))return set('ok','');
     if(!have&&a&&a.error&&Date.now()-a.at*1000<3600e3)return set('err','No market data was found for this ticker.');
   }
   if(!SY.token)return set(have?'ok':'need',have?'':'To load the chart and analyst targets for this stock, turn on sync in Settings. Or tap Watch and it arrives with the next price update.');
   // 2) live lookup through the site's GitHub job
+  COQ[sym]=1;
   const t0=Date.now();
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/lookup.yml/dispatches`,{method:'POST',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.token,'Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{symbol:sym}})});
     if(r.status===401||r.status===403||r.status===404)return set(have?'ok':'need',have?'':'Your GitHub access key can’t start lookups yet. See “Looking up other stocks” in Settings for the one-time fix. Or tap Watch and the data arrives with the next price update.');
     if(!r.ok)throw new Error(r.status)}
   catch(e){return set(have?'ok':'err',have?'':'The lookup could not start. Check your connection and try again.')}
-  set('loading',have?(AN[sym]?'Getting the latest price and targets':'Chart loaded. Getting analyst ratings and targets'):'Getting the chart, analyst ratings and price targets',t0);
+  set('loading',have?(!AN[sym]?'Chart loaded. Getting analyst ratings and targets':!CO[sym]?'Chart loaded. Getting company financials':'Getting the latest price and targets'):'Getting the chart, analyst ratings and price targets',t0);
   for(let k=0;k<28;k++){
     await new Promise(r=>setTimeout(r,k<2?7000:3000));
     const j=await getJ(`https://api.github.com/repos/${REPO}/contents/data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+SY.token}});
@@ -1193,10 +1218,69 @@ async function ensureLookup(sym,force){
 }
 function targetsFor(sym){
   const a=AN[sym];if(!a)return[];const fd=s=>{try{return new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return''}};
-  const firms=(a.firms||[]).filter(f=>f&&f.f&&f.pt>0).slice(0,5);
-  if(firms.length>=2)return firms.map((f,k)=>({pt:f.pt,label:f.f,sub:[f.g,f.d?fd(f.d):''].filter(Boolean).join(' · '),prior:f.prior,col:TC[k],url:'https://www.google.com/search?tbm=nws&q='+encodeURIComponent(`"${f.f}" ${sym} price target`)}));
-  const p=a.pt;if(!p)return[];const y='https://finance.yahoo.com/quote/'+encodeURIComponent(sym)+'/analysis/';
+  const firms=(a.firms||[]).filter(f=>f&&f.f&&f.pt>0).slice(0,5),y='https://finance.yahoo.com/quote/'+encodeURIComponent(sym)+'/analysis/';
+  if(firms.length>=2)return firms.map((f,k)=>({pt:f.pt,label:f.f,sub:[f.g,f.d?fd(f.d):''].filter(Boolean).join(' · '),prior:f.prior,col:TC[k],url:y,firm:1}));
+  const p=a.pt;if(!p)return[];
   return[['low','Lowest analyst target'],['mean','Average analyst target'],['high','Highest analyst target']].filter(([k])=>p[k]>0).map(([k,l],i)=>({pt:p[k],label:l,sub:a.n?`${a.n} analysts`:'',col:TC[i],url:y}));
+}
+const big=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v),f=(d,u)=>(a/d>=100?f0:a/d>=10?nf(1):f2).format(a/d)+u;return(v<0?'-':'')+'$'+(a>=1e12?f(1e12,'T'):a>=1e9?f(1e9,'B'):a>=1e6?f(1e6,'M'):f0.format(a))};
+const mult=v=>v==null||!isFinite(v)?'—':v>300?'300+':v<0?'n/a':(v>=100?f0:nf(1)).format(v);
+const pc1=v=>v==null||!isFinite(v)?'—':nf(1).format(v)+'%';
+const mdy=s=>{try{return new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return s||''}};
+function companyHTML(sym,P){
+  const c=CO[sym],lk=LK[sym],e=encodeURIComponent(sym),yq='https://finance.yahoo.com/quote/'+e+'/';
+  const lnk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const sec10k=`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${e}&type=10-K&dateb=&owner=include&count=10`;
+  if(!c)return`<div class="dsec"><h2>Company</h2><p class="note">${lk&&lk.state==='loading'?'Company profile and financials are loading…':COQ[sym]&&!(lk&&lk.state==='loading')?`No company profile or financials came back for ${esc(sym)}. Funds and some foreign listings have none.`:SY.token||allSyms().includes(sym)?'Company profile and financials are loading…':'Turn on sync in Settings to load the company profile and financials for stocks outside your lists.'}</p></div>`;
+  const st=(l,v,k)=>v==null||v==='—'?'':`<div><span>${l}</span><b${k?` class="${k}"`:''}>${v}</b></div>`,has=v=>v!=null&&isFinite(v);
+  let h='';
+  // what it does
+  const facts=[c.sector,c.industry].filter(Boolean).map(esc).join(' · ');
+  let web='';try{if(c.website&&/^https?:\/\//i.test(c.website))web=lnk(c.website,esc(new URL(c.website).hostname.replace(/^www\./,'')))}catch(x){}
+  if(c.summary||facts)h+=`<div class="dsec"><h2>What the company does</h2>${facts?`<div class="cofacts">${facts}</div>`:''}
+${c.summary?`<p class="cosum${coOpen?' open':''}">${esc(c.summary)}</p>${c.summary.length>260?`<button class="btn sm" data-act="comore" style="margin-top:6px">${coOpen?'Show less':'Show more'}</button>`:''}`:''}
+<div class="stats" style="margin-top:8px">${st('Employees',has(c.employees)?f0.format(c.employees):null)}${st('Headquarters',c.hq?esc(c.hq.replace(/, United States$/,'')):null)}</div>${web?`<div class="cofacts" style="margin:2px 0 0">Website: ${web}</div>`:''}
+<p class="note">Source: the company profile on ${lnk(yq+'profile/','Yahoo Finance')}, which is the same for every listed company. The company’s own fuller description is Item 1 of its ${lnk(sec10k,'annual report (10-K) on SEC EDGAR')}.</p></div>`;
+  // valuation vs peers
+  const p=c.peers,cmp=(v,m)=>{if(!has(v)||!has(m)||v<=0||m<=0)return'';const d=(v/m-1)*100;return Math.abs(d)<3?'in line with':`${f0.format(Math.abs(d))}% ${d<0?'below':'above'}`};
+  const val=st('Market cap',has(c.mcap)?big(c.mcap):null)+st('P/E (trailing)',has(c.pe)?mult(c.pe):null)+st('P/E (forward)',has(c.fpe)?mult(c.fpe):null)+st('PEG',has(c.peg)?f2.format(c.peg):null)+st('Price / sales',has(c.ps)?mult(c.ps):null)+st('Price / book',has(c.pb)?mult(c.pb):null)+st('EPS (last 12 mo)',has(c.eps)?px(c.eps):null)+st('EPS (next yr est.)',has(c.feps)?px(c.feps):null)+st('Dividend yield',has(c.divYield)?(c.divYield>0?pc1(c.divYield):'None'):null)+st('Beta',has(c.beta)?f2.format(c.beta):null);
+  if(val||p){
+    let pv='';
+    if(p&&(has(p.medPe)||has(p.medFpe))){
+      const a=cmp(c.pe,p.medPe),b=cmp(c.fpe,p.medFpe);
+      pv+=`<p class="covs">${a?`Trailing P/E of <b>${mult(c.pe)}</b> is <b>${a}</b> the peer median of ${mult(p.medPe)}. `:has(p.medPe)?`Peer median trailing P/E is ${mult(p.medPe)}${has(c.pe)?'':'; this company has no trailing P/E (no profit over the last 12 months)'}. `:''}${b?`Forward P/E of <b>${mult(c.fpe)}</b> is <b>${b}</b> the peer median of ${mult(p.medFpe)}.`:''}</p>`;
+      const rows=(p.list||[]).filter(r=>r&&r.s&&r.s!==sym).slice(0,7);
+      if(rows.length)pv+=`<div class="cot peers"><div class="hd"><span>${esc(p.name||'Peers')}</span><span>P/E</span><span>Fwd</span><span>Mkt cap</span></div>
+<div class="me"><span><b>${esc(sym)}</b></span><span>${mult(c.pe)}</span><span>${mult(c.fpe)}</span><span>${big(c.mcap)}</span></div>
+<div class="me"><span><b>Peer median</b>${p.n?`<small>${p.n} companies</small>`:''}</span><span>${mult(p.medPe)}</span><span>${mult(p.medFpe)}</span><span></span></div>
+${rows.map(r=>`<button type="button" data-det="${esc(r.s)}"><span><b>${esc(r.s)}</b><small>${esc(r.n||'')}</small></span><span>${mult(r.pe)}</span><span>${mult(r.fpe)}</span><span>${big(r.mcap)}</span></button>`).join('')}</div>`;
+    }
+    h+=`<div class="dsec"><h2>Valuation and peers</h2><div class="stats">${val}</div>${pv}<p class="note">${p?`Peers are the largest US-listed companies in the same Yahoo Finance industry. The median leaves out companies with no profit or a P/E above 500. `:''}Source: ${lnk(yq+'key-statistics/','Yahoo Finance statistics')}.</p></div>`;
+  }
+  // earnings vs expectations
+  const er=(c.earn||[]).filter(r=>r&&r.d&&(has(r.act)||has(r.est))).slice(0,6);
+  if(er.length||c.nextEarn){
+    const rep=er.filter(r=>has(r.act)&&has(r.est)),beat=rep.filter(r=>r.act>r.est).length;
+    h+=`<div class="dsec"><h2>Earnings vs expectations</h2>
+${c.nextEarn?`<div class="cofacts">Next report expected <b style="color:var(--ink)">${mdy(c.nextEarn)}</b></div>`:''}
+${rep.length?`<p class="covs">Beat the analyst EPS estimate in <b>${beat} of the last ${rep.length}</b> quarterly reports.</p>`:''}
+${er.length?`<div class="cot earn"><div class="hd"><span>Reported</span><span>Estimate</span><span>Actual</span><span>Surprise</span></div>${er.map(r=>{const su=has(r.sur)?r.sur:has(r.act)&&has(r.est)&&r.est?(r.act/Math.abs(r.est)-Math.sign(r.est))*100:null;return`<div><span><b>${mdy(r.d)}</b></span><span>${px(r.est)}</span><span><b>${px(r.act)}</b></span><span class="${cls(su)}">${su==null?'—':(su>=0?'+':'')+nf(1).format(su)+'%'}</span></div>`}).join('')}</div>`:''}
+<p class="note">Earnings per share against the analyst consensus before each report. Source: ${lnk(yq+'analysis/','Yahoo Finance earnings history')}.</p></div>`;
+  }
+  // financial health and debt
+  const fin=st('Revenue (12 mo)',has(c.rev)?big(c.rev):null)+st('Revenue growth',has(c.revGrowth)?(c.revGrowth>=0?'+':'')+pc1(c.revGrowth):null,has(c.revGrowth)?cls(c.revGrowth):'')+st('Gross margin',has(c.grossM)?pc1(c.grossM):null)+st('Operating margin',has(c.opM)?pc1(c.opM):null,c.opM<0?'dn':'')+st('Net margin',has(c.netM)?pc1(c.netM):null,c.netM<0?'dn':'')+st('Levered free cash flow',has(c.fcf)?big(c.fcf):null,c.fcf<0?'dn':'');
+  const cov=has(c.interest)&&c.interest>0&&has(c.rev)&&has(c.opM)?c.rev*c.opM/100/c.interest:null;
+  const debt=st('Cash',has(c.cash)?big(c.cash):null)+st('Total debt',has(c.debt)?big(c.debt):null)+st(has(c.netDebt)&&c.netDebt<0?'Net cash':'Net debt',has(c.netDebt)?big(Math.abs(c.netDebt)):null,has(c.netDebt)&&c.netDebt<0?'up':'')+st('Due within 12 mo',has(c.debtDue)?big(c.debtDue):null)+st('Due after 12 mo',has(c.ltDebt)?big(c.ltDebt):null)+st('Debt / equity',has(c.d2e)?f0.format(c.d2e)+'%':null)+st('Current ratio',has(c.curRatio)?f2.format(c.curRatio):null)+st('Interest paid (yr)',has(c.interest)?big(c.interest):null)+st('Interest cover',cov!=null&&cov>0?(cov>=100?'100x+':nf(1).format(cov)+'x'):null);
+  if(fin)h+=`<div class="dsec"><h2>Recent financials</h2><div class="stats">${fin}</div><p class="note">Last 12 months; growth is the latest quarter against the same quarter a year earlier. Free cash flow is Yahoo’s levered figure, after interest. Source: ${lnk(yq+'financials/','Yahoo Finance financials')}.</p></div>`;
+  if(debt){
+    const tot=(c.debtDue||0)+(c.ltDebt||0),w=tot>0&&has(c.debtDue)&&has(c.ltDebt)?Math.max(2,Math.min(98,c.debtDue/tot*100)):null;
+    h+=`<div class="dsec"><h2>Debt and what is coming due</h2><div class="stats">${debt}</div>
+${w!=null?`<div class="dbar" role="img" aria-label="${f0.format(w)} percent of borrowings are due within 12 months"><i style="width:${w}%"></i></div><div class="rkey"><span><i style="background:var(--acc)"></i>Due within 12 months ${big(c.debtDue)}${has(c.cash)&&c.debtDue>0?` (cash covers it ${c.cash/c.debtDue>=10?'10x+':nf(1).format(c.cash/c.debtDue)+'x'})`:''}</span><span><i style="background:#8b93a1"></i>Later ${big(c.ltDebt)}</span></div>`:''}
+<p class="note">${c.bsDate?`Balance sheet of ${mdy(c.bsDate)}. `:''}Yahoo’s data only splits borrowings into due within 12 months and later${has(c.debt)&&tot>0&&Math.abs(c.debt-tot)/c.debt>.08?'; total debt also counts leases':''}. The year-by-year repayment schedule is in the debt note of the ${lnk(sec10k,'annual report (10-K)')}. Source: ${lnk(yq+'balance-sheet/','Yahoo Finance balance sheet')}.</p></div>`;
+  }
+  h+=`<div class="dsec"><h2>Who it does business with</h2><p class="note" style="margin-top:0">No free data source lists a company’s major customers, suppliers and partners consistently, so this app doesn’t guess. Companies must name any customer that makes up 10% or more of revenue in their annual report, and the business and risk sections usually name key suppliers and partners.</p>
+<div class="colinks">${lnk(sec10k,'Annual reports (10-K) on SEC EDGAR')}${lnk(`https://www.sec.gov/edgar/search/#/q=${encodeURIComponent('"customers" "10%"')}&category=custom&forms=10-K&entityName=${e}`,'Search its filings for major customers')}</div></div>`;
+  return h;
 }
 function analystHTML(sym,P){
   const a=AN[sym];if(!a)return'';const r=a.rec||{},tot=(r.sb||0)+(r.b||0)+(r.h||0)+(r.s||0)+(r.ss||0);
@@ -1208,7 +1292,7 @@ function analystHTML(sym,P){
 ${lab||a.n?`<div style="font-size:14px;margin-bottom:8px">${lab?`<b>${lab}</b> consensus`:''}${a.n?`${lab?' · ':''}<span class="mute">${a.n} analysts</span>`:''}</div>`:''}
 ${tot?`<div class="rbar">${seg.map(([k,l,c])=>`<i style="flex:${r[k]};background:${c}" title="${l}: ${r[k]}"></i>`).join('')}</div><div class="rkey">${seg.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l} ${r[k]}</span>`).join('')}</div>`:''}
 ${p.mean?`<div class="stats" style="margin-top:8px"><div><span>Lowest target</span><b>${px(p.low)}</b></div><div><span>Average target</span><b>${px(p.mean)} ${up==null?'':`<small class="${cls(up)}" style="font-weight:500">${pct(up)}</small>`}</b></div><div><span>Highest target</span><b>${px(p.high)}</b></div></div>`:''}
-<p class="note">Ratings and 12-month targets as published by <a href="https://finance.yahoo.com/quote/${encodeURIComponent(sym)}/analysis/" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>, refreshed daily. They are analysts’ opinions, not advice.</p></div>`;
+<p class="note">Source: ratings and 12-month targets as published by <a href="https://finance.yahoo.com/quote/${encodeURIComponent(sym)}/analysis/" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>, refreshed daily. They are analysts’ opinions, not advice.</p></div>`;
 }
 
 let DISC=null,SYMS=null,symsP=null,dMode='Gainers',dScreen='',dSector='',dInd='',dq='';
@@ -1340,6 +1424,7 @@ document.body.addEventListener('click',e=>{
   if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});el.scrollIntoView({block:'center'})}return}
   const a=t.dataset.act,sym=t.dataset.sym;
   if(a==='dclose')return closeDetail();
+  if(a==='comore'){coOpen=!coOpen;const y=isWide()?$('detail').scrollTop:scrollY;renderDetail(holdings());if(isWide())$('detail').scrollTop=y;else scrollTo(0,y);return}
   if(a==='tabup'||a==='tabdn'){const o=tabOrder(),i=o.indexOf(t.dataset.t),j=i+(a==='tabup'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.prefs.tabs=o;save();buildNav();renderOrder();return}
   if(a==='watch'){toggleWatch(sym);return}
   if(a==='lookup'){ensureLookup(sym,true);return}
