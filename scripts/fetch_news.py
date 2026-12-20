@@ -106,7 +106,7 @@ PUBLISHERS = {
     "yahoo.com": "Yahoo", "tikr.com": "TIKR", "zacks.com": "Zacks", "thestreet.com": "TheStreet",
     "businessinsider.com": "Business Insider", "fortune.com": "Fortune", "forbes.com": "Forbes",
     "ft.com": "Financial Times", "nytimes.com": "NYT", "techcrunch.com": "TechCrunch", "theverge.com": "The Verge",
-    "investopedia.com": "Investopedia", "economist.com": "The Economist", "pbs.org": "PBS NewsHour", "cbsnews.com": "CBS News", "go.com": "ABC News", "nbcnews.com": "NBC News", "latimes.com": "LA Times", "politico.com": "Politico", "thehill.com": "The Hill", "semafor.com": "Semafor", "qz.com": "Quartz", "morningstar.com": "Morningstar", "washingtonpost.com": "Washington Post",
+    "investopedia.com": "Investopedia", "economist.com": "The Economist", "pbs.org": "PBS NewsHour", "cbsnews.com": "CBS News", "go.com": "ABC News", "abcnews.com": "ABC News", "nbcnews.com": "NBC News", "latimes.com": "LA Times", "politico.com": "Politico", "thehill.com": "The Hill", "semafor.com": "Semafor", "qz.com": "Quartz", "morningstar.com": "Morningstar", "washingtonpost.com": "Washington Post",
     "theguardian.com": "The Guardian", "bbc.com": "BBC", "cnn.com": "CNN", "wired.com": "Wired",
     "arstechnica.com": "Ars Technica", "engadget.com": "Engadget", "gurufocus.com": "GuruFocus",
     "insidermonkey.com": "Insider Monkey", "simplywall.st": "Simply Wall St", "prnewswire.com": "PR Newswire",

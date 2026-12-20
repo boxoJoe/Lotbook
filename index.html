@@ -249,6 +249,49 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .tx{display:grid;gap:16px;margin-top:16px}
 @media(min-width:800px){.tx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .nl{display:grid;gap:10px}
+.lmast{border-bottom:3px double var(--line);padding:2px 2px 12px;margin-bottom:0;text-align:center}
+.lmast .ldate{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lmast h1{font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;font-weight:700;margin:2px 0;letter-spacing:-.01em}
+.lmast .led{margin:0 0 10px;font-size:12px;color:var(--mute)}
+.lstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
+.lstrip>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 8px;min-width:0}
+.lstrip span{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.lstrip b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lstrip small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lstrip small.up{color:var(--up)}.lstrip small.dn{color:var(--dn)}
+.ltick{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);padding:9px 0;margin-bottom:12px;font-size:12.5px}
+.ltick-run{display:inline-block;animation:ltick 80s linear infinite}.ltick:active .ltick-run{animation-play-state:paused}
+.ltick a{color:var(--ink);text-decoration:none;margin-right:28px}.ltick b{color:var(--acc);font-size:11px;letter-spacing:.04em;margin-right:4px}
+@keyframes ltick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ltick{overflow-x:auto}.ltick-run{animation:none}}
+.lbreak{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:color-mix(in srgb,var(--dn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--dn) 45%,var(--line));border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.lbreak>b{background:var(--dn);color:#fff;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 6px}
+.lbreak a{display:block;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;line-height:1.35;padding:2px 0}.lbreak small,.lsince small{font-weight:400;color:var(--mute);font-size:11.5px}
+.lsince{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin-bottom:12px}
+.lsince-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.lsince-bar span{flex:1 1 150px}.lsince-bar [aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.lsince h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:10px 0 2px}.lsince ol{margin:0;padding-left:20px}.lsince li{padding:4px 0}.lsince a{color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.35}
+.lmod{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.lmod>header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.lmod>header small{color:var(--mute);font-size:12px}
+.lslot{grid-column:1/-1;min-width:0}.lslot:empty{display:none}.lslot .lmod,.lmod.lslot{margin-bottom:0}
+#lHold .lmod{margin:14px 0 0}
+.lcl{list-style:none;margin:0;padding:0}.lcl>li{border-top:1px solid var(--line)}.lcl>li:first-child{border-top:0}
+.lcl>li>button{display:grid;grid-template-columns:22px minmax(0,1fr) 16px;gap:8px;align-items:start;width:100%;background:none;border:0;color:var(--ink);text-align:left;padding:10px 0;font:inherit;min-height:44px}
+.lcl .rank{font-family:Georgia,serif;font-size:18px;font-weight:700;color:var(--acc);line-height:1.2}.lcl strong{display:block;font-size:14px;line-height:1.35}.lcl small{color:var(--mute);font-size:11.5px}.lcl .chev{color:var(--mute)}
+.lmeter{display:block;height:4px;border-radius:2px;background:var(--panel2);margin:6px 0 4px;overflow:hidden}.lmeter i{display:block;height:100%;background:var(--acc)}
+.lcl ul{list-style:none;margin:0 0 8px 30px;padding:0;border-left:2px solid var(--line)}.lcl ul a,.lwire a{display:block;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.35;padding:7px 0 7px 10px;min-height:44px}.lcl ul small,.lwire small{display:block;color:var(--mute);font-size:11.5px}
+.lwire a{padding-left:0;border-top:1px solid var(--line)}.lwire a:first-child{border-top:0}
+.lbars{display:grid;gap:2px}.lbars button{display:grid;grid-template-columns:4.2em minmax(0,1fr) 2em;gap:8px;align-items:center;background:none;border:0;color:var(--ink);font:inherit;font-size:13px;text-align:left;min-height:36px;padding:0}
+.lbars span{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}.lbars i{display:block;height:100%;background:var(--acc);border-radius:4px}.lbars em{font-style:normal;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.lv-rail{display:none}
+@media(min-width:800px){
+  body:not(.dt) .lv{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+  body:not(.dt) .lv-rail{display:block;position:sticky;top:calc(var(--hh) + 8px);max-height:calc(100vh - var(--hh) - var(--nh) - 16px);overflow:auto}
+  .lmast{text-align:left}
+  .scrim.rd{inset:var(--hh) 0 var(--nh) auto;width:var(--dw,min(46vw,560px));background:none;align-items:stretch}
+  body.rp .wrap{max-width:none;margin:0;padding-right:calc(var(--dw) + 16px)}
+  body.rp .lv{display:block}body.rp .lv-rail{display:none}body.rp .nl,body.rp .dl{grid-template-columns:minmax(0,1fr)}
+  .scrim.rd .sheet{max-width:none;max-height:none;height:100%;border-radius:0;border-width:0 0 0 1px}
+  .scrim.rd .sheet .grab{display:none}
+}
 @media(min-width:800px){.nl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ni{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start}
 .ni a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.35;display:block}
@@ -388,19 +431,27 @@ body.dt #detail .perf{height:200px}
     <p class="note" style="margin:10px 2px" id="wNote"></p>
   </section>
 
-  <section class="view" id="v-discover">
+  <section class="view" id="v-live">
+   <div class="lv">
+    <div class="lv-main">
+    <header class="lmast" id="lMast"></header>
+    <div class="ltick" id="lTicker" aria-label="Latest headlines" hidden></div>
     <div class="addrow"><input id="d-q" type="search" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search any stock by name or ticker" aria-label="Search stocks" style="text-transform:none"></div>
     <div id="dRes" hidden></div>
-    <div class="tools"><div class="seg" id="dSeg" aria-label="List"></div><select class="sel" id="dSel" aria-label="Choose a list" hidden></select><select class="sel" id="dSel2" aria-label="Choose an industry" hidden></select></div>
-    <div class="dl" id="dList"></div>
-    <p class="note" style="margin:10px 2px" id="dNote"></p>
-  </section>
-
-  <section class="view" id="v-news">
+    <div id="lBreak"></div>
+    <div id="lSince"></div>
+    <div id="lCovered"></div>
     <div class="tools"><div class="seg" id="nSeg" aria-label="Which stocks"></div><select class="sel" id="nSym" aria-label="Filter by stock"></select><select class="sel" id="nSrc" aria-label="Filter by source"></select><select class="sel" id="nSort" aria-label="Sort news"><option value="read">Sort: reads in app first</option><option value="new">Sort: newest</option><option value="src">Sort: by source</option></select></div>
     <div class="nl" id="nList"></div>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" id="nMore" hidden>Show more</button></div>
     <p class="note" style="margin:10px 2px" id="nNote"></p>
+    <div id="lHold"><section class="lmod" id="lMarkets"><header><h2>Markets</h2><small>Movers, screens and sectors</small></header>
+    <div class="tools"><div class="seg" id="dSeg" aria-label="List"></div><select class="sel" id="dSel" aria-label="Choose a list" hidden></select><select class="sel" id="dSel2" aria-label="Choose an industry" hidden></select></div>
+    <div class="dl" id="dList"></div>
+    <p class="note" style="margin:10px 2px" id="dNote"></p></section></div>
+    </div>
+    <aside class="lv-rail" id="lRail"></aside>
+   </div>
   </section>
 
   <section class="view" id="v-taxes">
@@ -672,7 +723,7 @@ async function loadSnapshot(){
 }
 async function refresh(full){
   if(busy)return;busy=true;$('refresh').classList.add('spin');setStatus('load');
-  const gotSnap=await loadSnapshot();loadNews().then(ok=>ok&&renderNews());loadVault().then(ok=>ok&&curTab==='news'&&renderNews());loadAnalyst().then(ok=>ok&&det&&renderDetail(holdings()));loadDiscover().then(ok=>ok&&renderDiscover());if(gotSnap)renderAll();
+  const gotSnap=await loadSnapshot();loadNews().then(ok=>ok&&renderNews());loadVault().then(ok=>ok&&curTab==='live'&&renderNews());loadAnalyst().then(ok=>ok&&det&&renderDetail(holdings()));loadDiscover().then(ok=>ok&&renderDiscover());if(gotSnap)renderAll();
   const syms=allSyms(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
   const missing=s=>!M[s]||M[s].src==='snap'||M[s].price==null;
   // live quotes: Finnhub if a key is set; Yahoo relays only when the job's file is missing or stale
@@ -915,15 +966,14 @@ const IC=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const TABS={
   summary:['Summary',IC('<path d="M4 6h16M4 12h16M4 18h16"/>')],
   holdings:['Holdings',IC('<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>')],
-  discover:['Discover',IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')],
   watch:['Watchlist',IC('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')],
-  news:['News',IC('<rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 9h3v9a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/>')],
+  live:['Live',IC('<path d="M3 12h4l2.5-7 4 14 2.5-7h5"/>')],
   taxes:['Taxes',IC('<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>')],
   realized:['Realized',IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')],
   settings:['Settings',IC('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>')]
 };
 let curTab='summary';
-function tabOrder(){const o=(Array.isArray(S.prefs.tabs)?S.prefs.tabs:[]).filter((t,i,a)=>TABS[t]&&a.indexOf(t)===i);for(const t of Object.keys(TABS))if(!o.includes(t)){const i=o.indexOf('settings');i>=0&&t!=='settings'?o.splice(i,0,t):o.push(t)}return o}
+function tabOrder(){const o=(Array.isArray(S.prefs.tabs)?S.prefs.tabs:[]).map(t=>t==='news'||t==='discover'?'live':t).filter((t,i,a)=>TABS[t]&&a.indexOf(t)===i);for(const t of Object.keys(TABS))if(!o.includes(t)){const i=o.indexOf('settings');i>=0&&t!=='settings'?o.splice(i,0,t):o.push(t)}return o}
 function buildNav(){$('nav').innerHTML=tabOrder().map(t=>`<button role="tab" data-v="${t}" aria-selected="${t===curTab}">${TABS[t][1]}${TABS[t][0]}</button>`).join('')}
 function renderOrder(){const o=tabOrder();$('ord').innerHTML=o.map((t,i)=>`<div><span>${TABS[t][0]}${i===0?' <em class="tag">Opens first</em>':''}</span><button type="button" data-act="tabup" data-t="${t}" aria-label="Move ${TABS[t][0]} up" ${i===0?'disabled':''}>↑</button><button type="button" data-act="tabdn" data-t="${t}" aria-label="Move ${TABS[t][0]} down" ${i===o.length-1?'disabled':''}>↓</button></div>`).join('')}
 const isWide=()=>matchMedia('(min-width:800px)').matches;
@@ -1003,9 +1053,11 @@ const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.r
 const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
 const NBY={};const nkey=i=>{NBY[i.u]=i;return i.u};
 function openReader(i){if(!i)return;
-  openSheet(`<div class="rdbar"><button type="button" class="btn sm" id="rd-b"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="mute" style="font-size:12.5px;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(newsSrc(i))}</span></div><div class="mute" style="font-size:12.5px;margin-bottom:6px">${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note">Text from ${esc(newsSrc(i))}, loaded for reading here through a reader service (r.jina.ai).</p>`,s=>{s.querySelector('#rd-x').onclick=closeSheet;s.querySelector('#rd-b').onclick=closeSheet;s.scrollTop=0;
+  openSheet(`<div class="rdbar"><button type="button" class="btn sm" id="rd-b"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="mute" style="font-size:12.5px;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(newsSrc(i))}</span><button type="button" class="btn sm" id="rd-s">Save</button></div><div class="mute" style="font-size:12.5px;margin-bottom:6px">${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note" id="rd-how"></p>`,s=>{$('scrim').classList.add('rd');document.body.classList.add('rp');s.querySelector('#rd-x').onclick=closeSheet;s.querySelector('#rd-b').onclick=closeSheet;s.scrollTop=0;
+    const sv=s.querySelector('#rd-s'),svT=()=>{sv.textContent=SAVED[i.u]?'Saved':'Save';sv.setAttribute('aria-pressed',!!SAVED[i.u])};svT();sv.onclick=()=>{if(SAVED[i.u])delete SAVED[i.u];else SAVED[i.u]={s:i.s||[],t:i.t,u:i.u,src:newsSrc(i),ts:i.ts,d:i.d,sv:Date.now()};saveSaved();svT()};
     const body=s.querySelector('#rd-body'),show=paras=>{if(!body.isConnected||body.dataset.u!==i.u)return;
-      if(curTab==='news')renderNews();if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
+      if(curTab==='live')renderNews();if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
+      const how=s.querySelector('#rd-how');if(how)how.textContent=paras.how==='vault'?`Full text pulled from ${newsSrc(i)} by your private reader.`:paras.how==='service'?`Text pulled from ${newsSrc(i)} through a reader service (r.jina.ai).`:`Text pulled from ${newsSrc(i)} in reader mode.`;
       body.textContent='';for(const t of paras){const el=document.createElement(t.h?'h4':'p');el.className=t.h?'rdh':'rd';el.textContent=t.x;body.appendChild(el)}};
     body.dataset.u=i.u;articleText(i).then(show)});
 }
@@ -1037,7 +1089,27 @@ function renderRK(){
   if(RK&&!$('rk').value)$('rk').placeholder='•••••••• (saved on this device)';
   el.textContent={off:'Not set up on this device.',load:'Checking…',ok:`Unlocked. ${VS.n} articles ready to read in the app${VS.at?', updated '+ago(VS.at):''}.`,bad:'That passphrase does not match the READER_KEY secret on the site. Check both and try again.',none:'No locked articles are on the site yet. Add the READER_KEY secret, then wait for the next price update (every 15 minutes in market hours).',err:'The locked articles could not be loaded. Check your connection and try again.'}[VS.state]||'';
 }
-const vaultParas=i=>{const p=VT[i.u];return Array.isArray(p)&&p.length?p.map(x=>({x:String(x)})):null};
+const tagHow=(p,how)=>{if(p)p.how=how;return p};
+const vaultParas=i=>{const p=VT[i.u];return Array.isArray(p)&&p.length?tagHow(p.map(x=>({x:String(x)})),'vault'):null};
+/* stories saved from the reader, and article text already pulled on this device */
+let SAVED={};try{SAVED=JSON.parse(localStorage.getItem('lotbook.saved'))||{}}catch(e){}
+const saveSaved=()=>{try{localStorage.setItem('lotbook.saved',JSON.stringify(SAVED))}catch(e){}};
+let ACACHE={};try{ACACHE=JSON.parse(localStorage.getItem('lotbook.art'))||{}}catch(e){}
+const keepArt=(u,p,how)=>{ACACHE[u]={t:Date.now(),h:how,p:p.slice(0,80)};const ks=Object.keys(ACACHE).sort((a,b)=>ACACHE[b].t-ACACHE[a].t);for(const k of ks.slice(SAVED[u]?40:25))if(!SAVED[k])delete ACACHE[k];try{localStorage.setItem('lotbook.art',JSON.stringify(ACACHE))}catch(e){ACACHE={[u]:ACACHE[u]};try{localStorage.setItem('lotbook.art',JSON.stringify(ACACHE))}catch(e2){}}};
+/* Reader mode on the device, the same four methods as the job: the page itself, the JSON-LD articleBody, the AMP page, the WordPress API. Works where the publisher allows it. */
+const RJUNK=/^(see more|play\b|watch\b|read more|related|advertisement|subscribe|sign up|sign in|follow us|click here|getty images|photo:|credit:|\(ap photo|share this|copyright|©|by clicking|we use cookies)/i;
+const tidyP=a=>a.map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(p=>p.length>1&&!RJUNK.test(p)&&(p.length>40||/[.!?”"]$/.test(p)));
+const enoughP=a=>!!a&&a.join(' ').split(/\s+/).length>120;
+async function getText(url,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||7000);try{const r=await fetch(url,{credentials:'omit',signal:c.signal});if(!r.ok)throw 0;return await r.text()}finally{clearTimeout(tm)}}
+function fromDom(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,style,nav,header,footer,aside,form,figure,noscript,[class*=related],[class*=newsletter],[class*=promo]').forEach(e=>e.remove());
+  let best=null,n=0;for(const el of d.querySelectorAll('article,main,[itemprop=articleBody],[class*=article-body],[class*=post-content],[class*=entry-content],body')){const ps=[...el.querySelectorAll('p')].map(p=>p.textContent);const w=ps.join(' ').length/(el.tagName==='BODY'?2:1);if(w>n){n=w;best=ps}}
+  return best?tidyP(best):null}
+function fromLd(html){for(const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)){try{const walk=n=>{if(!n||typeof n!=='object')return null;if(typeof n.articleBody==='string'&&n.articleBody.length>600)return n.articleBody;for(const v of Array.isArray(n)?n:Object.values(n)){const r=walk(v);if(r)return r}return null};const t=walk(JSON.parse(m[1]));if(t)return tidyP(t.split(/\n+|(?<=[.!?”"])\s{2,}/))}catch(e){}}return null}
+async function deviceText(url){
+  const html=await getText(url).catch(()=>null);
+  if(html){for(const f of[()=>fromDom(html),()=>fromLd(html),async()=>{const a=html.match(/<link[^>]+rel=["']amphtml["'][^>]*href=["']([^"']+)["']/i)?.[1]??html.match(/<link[^>]+href=["']([^"']+)["'][^>]*rel=["']amphtml["']/i)?.[1];return a?fromDom(await getText(a)):null}]){try{const b=await f();if(enoughP(b))return b}catch(e){}}}
+  try{const u=new URL(url),slug=u.pathname.split('/').filter(Boolean).pop();if(slug&&!/\.\w+$/.test(slug)){const j=JSON.parse(await getText(`${u.origin}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&_fields=content`,5000));const h=j?.[0]?.content?.rendered;const b=h?fromDom('<article>'+h+'</article>'):null;if(enoughP(b))return b}}catch(e){}
+  return null}
 let RD={};try{RD=JSON.parse(localStorage.getItem('lotbook.read'))||{}}catch(e){}
 if(!RD['axios.com'])RD['axios.com']={ok:1,f:0};
 const saveRD=()=>{try{localStorage.setItem('lotbook.read',JSON.stringify(RD))}catch(e){}};
@@ -1054,7 +1126,7 @@ async function probeDomains(){
     for(const i of NEWS.items){const d=dom(i.u);if(seen[d])seen[d].n++}
     const todo=Object.values(seen).sort((x,y)=>y.n-x.n).slice(0,4);if(!todo.length)probeLeft=0;let changed=false;
     for(const {i} of todo){await articleText(i,true);changed=true;await new Promise(r=>setTimeout(r,1500))}
-    if(changed&&curTab==='news'&&!$('scrim').classList.contains('on'))renderNews()}
+    if(changed&&curTab==='live'&&!$('scrim').classList.contains('on'))renderNews()}
   finally{probing=false}
 }
 function cleanArticle(raw,title){
@@ -1074,7 +1146,9 @@ function cleanArticle(raw,title){
 async function articleText(i,probe){
   let v=vaultParas(i);if(v)return v;
   if(RK&&!probe){await loadVault();v=vaultParas(i);if(v)return v}
-  return webText(i);
+  const c=ACACHE[i.u];if(c&&Array.isArray(c.p)&&c.p.length)return tagHow(c.p.map(x=>({...x})),c.h||'page');
+  if(!probe&&ART[i.u]===undefined&&!isExt(i)){const b=await deviceText(i.u.split('#')[0]).catch(()=>null);if(b){const p=tagHow(b.map(x=>({x})),'page');ART[i.u]=p;noteRead(i,true);keepArt(i.u,p,'page');return p}}
+  const w=await webText(i);if(w&&!probe){tagHow(w,'service');keepArt(i.u,w,'service')}return w;
 }
 function webText(i){
   if(ART[i.u]!==undefined)return Promise.resolve(ART[i.u]);
@@ -1087,18 +1161,19 @@ const newsFor=(sym,n)=>{const[a,b]=byRead(NEWS.items.filter(i=>i.s.includes(sym)
 function renderNews(){
   const el=$('nList');if(!el)return;
   const own=new Set(symbols()),wat=new Set(watchSyms());
-  segs($('nSeg'),['All','Holdings','Watchlist','Market'],newsF,v=>{newsF=v;newsSym='';newsN=40;renderNews()});
+  renderLive();
+  segs($('nSeg'),['All','Holdings','Watchlist','Market','Saved'],newsF,v=>{newsF=v;newsSym='';newsN=40;onlyNew=false;renderNews()});
   const inF=s=>newsF==='Holdings'?own.has(s):newsF==='Watchlist'?wat.has(s):true;
-  const base=NEWS.items.filter(i=>newsF==='Market'?i.m||!i.s.length:newsF==='All'?true:i.s.some(inF));
-  const counts={};for(const i of base)for(const s of i.s)if(inF(s))counts[s]=(counts[s]||0)+1;
+  const base=newsF==='Saved'?Object.values(SAVED).sort((a,b)=>b.sv-a.sv):NEWS.items.filter(i=>onlyNew&&i.ts*1000<=SEEN?false:newsF==='Market'?i.m||!i.s.length:newsF==='All'?true:i.s.some(inF));
+  const counts={};for(const i of base)for(const s of i.s||[])if(inF(s))counts[s]=(counts[s]||0)+1;
   const sel=$('nSym');if(newsSym&&!counts[newsSym])newsSym='';
   sel.hidden=!Object.keys(counts).length;
   sel.innerHTML=`<option value="">All stocks (${base.length})</option>`+Object.keys(counts).sort().map(s=>`<option value="${esc(s)}" ${s===newsSym?'selected':''}>${esc(s)} (${counts[s]})</option>`).join('');
   const bySym=newsSym?base.filter(i=>i.s.includes(newsSym)):base,sc={};for(const i of bySym){const k=newsSrc(i);sc[k]=(sc[k]||0)+1}
   if(newsPub&&!sc[newsPub])newsPub='';
   $('nSrc').innerHTML=`<option value="">All sources (${Object.keys(sc).length})</option>`+Object.keys(sc).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(k=>`<option value="${esc(k)}" ${k===newsPub?'selected':''}>${esc(k)} (${sc[k]})</option>`).join('');
-  const list=newsPub?bySym.filter(i=>newsSrc(i)===newsPub):bySym,mode=newsPub?'new':S.prefs.nsort||'read';$('nSort').value=S.prefs.nsort||'read';$('nSort').hidden=!!newsPub;
-  const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${isExt(i)?'<em class="tag">Opens in its app ↗</em>':VT[i.u]?'<em class="tag lt">Full text</em>':mode!=='read'&&readScore(i)>0?'<em class="tag lt">Reads here</em>':''}${i.s.slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+  const list=newsPub?bySym.filter(i=>newsSrc(i)===newsPub):bySym,mode=newsPub||newsF==='Saved'||onlyNew?'new':S.prefs.nsort||'read';$('nSort').value=S.prefs.nsort||'read';$('nSort').hidden=!!newsPub;
+  const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${isExt(i)?'<em class="tag">Opens in its app ↗</em>':VT[i.u]?'<em class="tag lt">Full text</em>':mode!=='read'&&readScore(i)>0?'<em class="tag lt">Reads here</em>':''}${(i.s||[]).slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
   const head=(t,sub)=>`<h2 class="nh">${esc(t)} <span class="mute">${esc(sub)}</span></h2>`;
   let groups;
   if(mode==='new')groups=[['',' ',list]];
@@ -1109,12 +1184,62 @@ function renderNews(){
   /* each group gets its own share, so subscriptions and other headlines are never buried under a long first group */
   const quota=mode==='new'?[newsN]:mode==='src'?groups.map(()=>Math.round(newsN/10)):[.55,.25,.2].map(f=>Math.round(newsN*f));
   let html='',more=false;
-  groups.forEach(([t,sub,items],k)=>{if(!items.length)return;const part=items.slice(0,quota[k]);if(items.length>part.length)more=true;html+=(t?head(t,sub):'')+part.map(card).join('')});
-  el.innerHTML=list.length?html:`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?'No headlines for this filter in the last week.':'No headlines yet. They are collected by the site’s news job every 30 minutes.'}</div>`;
+  const top=newsF==='All'&&!newsSym&&!newsPub&&!onlyNew;let nth=0;
+  groups.forEach(([t,sub,items],k)=>{if(!items.length)return;const part=items.slice(0,quota[k]);if(items.length>part.length)more=true;html+=(t?head(t,sub):'')+part.map(i=>{nth++;return card(i)+(top&&nth===3?'<div id="lSlotM" class="lslot"></div>':top&&nth===8?stocksMod():'')}).join('')});
+  $('lHold').appendChild($('lMarkets'));
+  el.innerHTML=list.length?html:`<div class="empty" style="grid-column:1/-1">${NEWS.items.length?(newsF==='Saved'?'Nothing saved yet. Open a story and tap Save.':'No headlines for this filter in the last week.'):'No headlines yet. They are collected by the site’s news job every 30 minutes.'}</div>`;
+  {const sl=$('lSlotM');if(sl)sl.appendChild($('lMarkets'))}
   $('nMore').hidden=!list.length||!more;
-  $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Stories from WSJ, NYT, Law360 and S&P Global open in their own app or site. The app keeps learning which other publishers load here on this phone.`:'';
-  if(curTab==='news')probeDomains();
+  $('nNote').textContent=NEWS.at?`Headlines from the last 7 days, updated ${new Date(NEWS.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. Stories from WSJ, NYT, Law360 and S&P Global open in their own app or site. Full text comes from your private reader when it is unlocked in Settings.`:'';
+  if(curTab==='live')probeDomains();
 }
+/* ===== Live: a front page modeled on The Register's Briefing ===== */
+let SEEN=0,onlyNew=false,covOpen='',tickKey='';try{SEEN=+localStorage.getItem('lotbook.seen')||0}catch(e){}
+const markSeen=()=>{SEEN=Date.now();try{localStorage.setItem('lotbook.seen',SEEN)}catch(e){}};
+const STOPW=new Set('the and for with from that this are was were has have had will its not but you your their his her how why what when who more than over into after amid about could would should may can says say said new stock stocks shares share market markets today week year here these those just out off now'.split(' '));
+const twords=t=>new Set(String(t).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)));
+function clusterNews(list,hours,min=3){
+  const cut=Date.now()/1000-hours*3600,groups=[];
+  for(const i of list){if(i.ts<cut)continue;const w=twords(i.t);if(w.size<3)continue;let best=null,bs=0;
+    for(const g of groups){let sh=0;for(const x of w)if(g.w.has(x))sh++;const sc=sh/Math.min(w.size,g.w.size);if(sh>=3&&sc>=.34&&sc>bs){best=g;bs=sc}}
+    if(best){best.st.push(i);for(const x of w)best.w.add(x)}else groups.push({w,st:[i]})}
+  return groups.map(g=>{const st=g.st.sort((a,b)=>b.ts-a.ts);return{lead:st[0],st,outlets:[...new Set(st.map(newsSrc))]}}).filter(c=>c.outlets.length>=min).sort((a,b)=>b.outlets.length-a.outlets.length||b.lead.ts-a.lead.ts)}
+const burst=c=>{const st=[...c.st].sort((a,b)=>a.ts-b.ts);for(let a=0;a<st.length;a++){const o=new Set();for(let b=a;b<st.length&&st[b].ts-st[a].ts<=2700;b++)o.add(newsSrc(st[b]));if(o.size>=4)return true}return false};
+const nlink=(i,inner)=>`<a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+function stocksMod(){
+  const cut=Date.now()/1000-86400,own=new Set([...symbols(),...watchSyms()]),n={};
+  for(const i of NEWS.items)if(i.ts>=cut)for(const s of i.s)if(own.has(s))n[s]=(n[s]||0)+1;
+  const rows=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,6);if(!rows.length)return'';const mx=rows[0][1];
+  return`<section class="lmod lslot"><header><h2>Your stocks in the news</h2><small>Stories in the last 24 hours</small></header><div class="lbars">${rows.map(([s,c])=>`<button type="button" data-act="nsym" data-sym="${esc(s)}"><b>${esc(s)}</b><span><i style="width:${Math.max(4,c/mx*100)}%"></i></span><em>${c}</em></button>`).join('')}</div></section>`}
+function renderLive(){
+  const mast=$('lMast');if(!mast)return;const now=Date.now(),items=NEWS.items;
+  const lastHr=items.filter(i=>now/1000-i.ts<3600).length,H=holdings(),up=H.filter(h=>h.dayp>0).length,dn=H.filter(h=>h.dayp<0).length,day=H.reduce((a,h)=>a+(h.dayAbs||0),0);
+  const sp=M['^GSPC'],spp=sp&&sp.price!=null&&sp.prev?(sp.price/sp.prev-1)*100:null,next=NEWS.at?Math.max(0,Math.ceil((NEWS.at*1000+30*60e3-now)/60e3)):null;
+  mast.innerHTML=`<p class="ldate">${new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p><h1>Live</h1>
+<p class="led">Markets · Your stocks · The wire${NEWS.at?` · Edition ${new Date(NEWS.at*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`:''}${next!=null?` · next in ${next||'<1'} min`:''}</p>
+<div class="lstrip"><div><span>Last hour</span><b>${lastHr}</b><small>stories filed</small></div>
+<div><span>Your stocks</span><b>${H.length?`${up} up · ${dn} dn`:'—'}</b><small class="${cls(day)}">${H.length?(day>=0?'+':'-')+'$'+f0.format(Math.abs(day))+' today':'Add lots to see this'}</small></div>
+<div><span>S&amp;P 500</span><b class="${cls(spp)}">${pct(spp)}</b><small>${sp&&sp.price!=null?f2.format(sp.price):'—'}</small></div></div>`;
+  const tk=$('lTicker'),lat=items.slice().sort((a,b)=>b.ts-a.ts).slice(0,12),key=lat.map(i=>i.u).join('|');
+  if(key!==tickKey){tickKey=key;tk.hidden=!lat.length;const line=lat.map(i=>nlink(i,`<b>${esc(newsSrc(i).toUpperCase())}</b> ${esc(i.t)}`)).join('');tk.innerHTML=`<div class="ltick-run" style="animation-duration:${Math.max(40,lat.reduce((a,i)=>a+i.t.length,0)/9)}s">${line}${line}</div>`}
+  const hot=clusterNews(items,3).filter(burst).slice(0,3);
+  $('lBreak').innerHTML=hot.length?`<div class="lbreak" role="status"><b>Breaking</b><div>${hot.map(c=>nlink(c.lead,`${esc(c.lead.t)} <small>${c.outlets.length} outlets · ${ago(c.lead.ts)}</small>`)).join('')}</div></div>`:'';
+  if(!SEEN)markSeen();
+  const fresh=items.filter(i=>i.ts*1000>SEEN),awayH=(now-SEEN)/3600e3;
+  let since='';if(fresh.length&&(awayH>.25||onlyNew)){const cl=awayH>=3?clusterNews(fresh,Math.min(36,awayH+1)).slice(0,5):[];
+    since=`<section class="lsince"><div class="lsince-bar"><span><b>${fresh.length} new</b> since you last looked (${new Date(SEEN).toLocaleString([], awayH>20?{weekday:'short',hour:'numeric',minute:'2-digit'}:{hour:'numeric',minute:'2-digit'})})</span><button type="button" class="btn sm" data-act="lnew" aria-pressed="${onlyNew}">${onlyNew?'Show everything':'Show only new'}</button><button type="button" class="btn sm" data-act="lseen">Caught up</button></div>
+${cl.length?`<h3>${awayH>=6?'While you were away':'Since then'}</h3><ol>${cl.map(c=>`<li>${nlink(c.lead,`${esc(c.lead.t)} <small>${c.outlets.length} outlets · ${ago(c.lead.ts)}</small>`)}</li>`).join('')}</ol>`:''}</section>`}
+  $('lSince').innerHTML=since;
+  let cov=[],covH=12;if(newsF==='All'&&!newsSym&&!newsPub&&!onlyNew){cov=clusterNews(items,12);if(cov.length<3){cov=clusterNews(items,24,2);covH=24}if(cov.length<3){cov=clusterNews(items,72,2);covH=72}cov=cov.slice(0,5)}
+  $('lCovered').innerHTML=cov.length?`<section class="lmod"><header><h2>Most covered now</h2><small>Outlets on the same story, last ${covH} hours</small></header><ol class="lcl">${cov.map((c,k)=>{const on=covOpen===c.lead.u,by=new Map();for(const i of c.st)if(!by.has(newsSrc(i)))by.set(newsSrc(i),i);
+    return`<li class="${on?'on':''}"><button type="button" data-act="lcov" data-u="${esc(c.lead.u)}" aria-expanded="${on}"><span class="rank">${k+1}</span><span class="body"><strong>${esc(c.lead.t)}</strong><span class="lmeter"><i style="width:${c.outlets.length/cov[0].outlets.length*100}%"></i></span><small>${c.outlets.length} outlets · ${on?'tap to close':esc(c.outlets.slice(0,3).join(', '))+(c.outlets.length>3?'…':'')}</small></span><span class="chev" aria-hidden="true">${on?'▴':'▾'}</span></button>
+${on?`<ul>${[...by.entries()].map(([o,i])=>`<li>${nlink(i,`<small><b>${esc(o)}</b> · ${ago(i.ts)}${VT[i.u]?' · full text':''}</small>${esc(i.t)}`)}</li>`).join('')}</ul>`:''}</li>`}).join('')}</ol></section>`:'';
+  const wire=items.slice().sort((a,b)=>b.ts-a.ts).slice(0,40);
+  $('lRail').innerHTML=wire.length?`<section class="lmod"><header><h2>Live wire</h2><small>Newest first</small></header><div class="lwire">${wire.map(i=>nlink(i,`<small><b>${esc(newsSrc(i))}</b> · ${ago(i.ts)}</small>${esc(i.t)}`)).join('')}</div></section>`:'';
+}
+setInterval(()=>{if(curTab==='live'&&!document.hidden&&!$('scrim').classList.contains('on')&&document.activeElement?.id!=='d-q')renderLive()},60e3);
+setInterval(()=>{if(!document.hidden&&NEWS.at&&Date.now()-NEWS.at*1000>31*60e3)loadNews().then(ok=>{if(ok){loadVault();if(curTab==='live'&&!$('scrim').classList.contains('on'))renderNews()}})},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NEWS.at&&Date.now()-NEWS.at*1000>20*60e3)loadNews().then(ok=>{if(ok){loadVault();if(curTab==='live'&&!$('scrim').classList.contains('on'))renderNews()}})});
 $('nSym').onchange=e=>{newsSym=e.target.value;newsN=40;renderNews()};
 let newsPub='';$('nSrc').onchange=e=>{newsPub=e.target.value;newsN=40;renderNews();scrollTo(0,0)};
 $('nMore').onclick=()=>{newsN+=40;renderNews()};
@@ -1343,7 +1468,7 @@ ${p.mean?`<div class="stats" style="margin-top:8px"><div><span>Lowest target</sp
 <p class="note">Source: ratings and 12-month targets as published by <a href="https://finance.yahoo.com/quote/${encodeURIComponent(sym)}/analysis/" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>, refreshed daily. They are analysts’ opinions, not advice.</p></div>`;
 }
 
-let DISC=null,SYMS=null,symsP=null,dMode='Gainers',dScreen='',dSector='',dInd='',dq='';
+let dAll=false,DISC=null,SYMS=null,symsP=null,dMode='Gainers',dScreen='',dSector='',dInd='',dq='';
 async function loadDiscover(){if(location.protocol==='file:')return false;try{const r=await fetch('data/discover.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(!j.movers)return false;DISC=j;return true}catch(e){return false}}
 function loadSyms(){if(SYMS||symsP||location.protocol==='file:')return;symsP=fetch('data/symbols.json').then(r=>r.json()).then(j=>{SYMS=Array.isArray(j.s)?j.s:[];renderSearch()}).catch(()=>{symsP=null})}
 function renderSearch(){
@@ -1357,7 +1482,7 @@ function renderSearch(){
 }
 function renderDiscover(){
   const el=$('dList');if(!el)return;
-  segs($('dSeg'),['Gainers','Losers','Most active','Screens','Sectors'],dMode,v=>{dMode=v;renderDiscover()});
+  segs($('dSeg'),['Gainers','Losers','Most active','Screens','Sectors'],dMode,v=>{dMode=v;dAll=false;renderDiscover()});
   const sel=$('dSel'),sel2=$('dSel2');sel.hidden=sel2.hidden=true;
   if(!DISC){el.innerHTML='<div class="empty" style="grid-column:1/-1">The lists load with the next update. They are rebuilt once a day after the market closes.</div>';$('dNote').textContent='';return}
   let rows=[],title='';
@@ -1369,8 +1494,8 @@ function renderDiscover(){
     const s=L.find(s=>s.key===dSector),I=s?.industries||[];if(!I.some(i=>i.key===dInd))dInd='';sel2.hidden=!I.length;sel2.innerHTML=`<option value="">Whole sector</option>`+I.map(i=>`<option value="${esc(i.key)}" ${i.key===dInd?'selected':''}>${esc(i.name)}</option>`).join('');
     const i=I.find(i=>i.key===dInd);rows=(i?i.top:s?.top)||[];title=i?`Largest in ${i.name}`:`Largest in ${s?.name||''}`}
   const own=new Set(symbols()),wat=new Set(watchSyms());
-  el.innerHTML=(title?`<h2 style="grid-column:1/-1;margin:4px 2px 0">${esc(title)}</h2>`:'')+(rows.length?rows.map(r=>{if(r.n)NM[r.s]=r.n;const q=M[r.s],p=r.p??q?.price;
-    return`<button type="button" class="dr card" data-det="${esc(r.s)}"><span><b>${esc(r.s)}</b>${own.has(r.s)?' <em class="tag">Owned</em>':wat.has(r.s)?' <em class="tag">Watching</em>':''}<small>${esc(r.n||'')}</small></span><span class="r">${p!=null?`<b>${px(p)}</b>`:''}${r.ch!=null?`<small class="${cls(r.ch)}">${pct(r.ch)}</small>`:r.r?`<small>Analysts: ${esc(r.r)}</small>`:''}</span></button>`}).join(''):'<div class="empty" style="grid-column:1/-1">Nothing in this list right now.</div>');
+  el.innerHTML=(title?`<h2 style="grid-column:1/-1;margin:4px 2px 0">${esc(title)}</h2>`:'')+(rows.length?(dAll?rows:rows.slice(0,5)).map(r=>{if(r.n)NM[r.s]=r.n;const q=M[r.s],p=r.p??q?.price;
+    return`<button type="button" class="dr card" data-det="${esc(r.s)}"><span><b>${esc(r.s)}</b>${own.has(r.s)?' <em class="tag">Owned</em>':wat.has(r.s)?' <em class="tag">Watching</em>':''}<small>${esc(r.n||'')}</small></span><span class="r">${p!=null?`<b>${px(p)}</b>`:''}${r.ch!=null?`<small class="${cls(r.ch)}">${pct(r.ch)}</small>`:r.r?`<small>Analysts: ${esc(r.r)}</small>`:''}</span></button>`}).join('')+(rows.length>5?`<button type="button" class="btn sm" data-act="dall" style="grid-column:1/-1;justify-self:center">${dAll?'Show fewer':`Show all ${rows.length}`}</button>`:''):'<div class="empty" style="grid-column:1/-1">Nothing in this list right now.</div>');
   $('dNote').textContent=`Lists from Yahoo Finance, rebuilt daily after the close (last ${new Date(DISC.at*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}). They are screens, not recommendations. Tap a stock for its chart, news and analyst targets.`;
 }
 $('d-q').addEventListener('input',e=>{dq=e.target.value;loadSyms();renderSearch()});
@@ -1379,8 +1504,8 @@ $('dSel').onchange=e=>{if(dMode==='Screens')dScreen=e.target.value;else{dSector=
 $('dSel2').onchange=e=>{dInd=e.target.value;renderDiscover()};
 
 /* ===== sheets (add / edit lot, sell) ===== */
-function openSheet(html,bind){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('on');bind&&bind($('sheet'));setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),select')?.focus(),50)}
-function closeSheet(){$('scrim').classList.remove('on')}
+function openSheet(html,bind){$('scrim').classList.remove('rd');document.body.classList.remove('rp');$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').classList.add('on');bind&&bind($('sheet'));setTimeout(()=>$('sheet').querySelector('input:not([type=hidden]),select')?.focus(),50)}
+function closeSheet(){const rd=$('scrim').classList.contains('rd');$('scrim').classList.remove('on','rd');document.body.classList.remove('rp');if(rd&&curTab==='live')renderNews()}
 $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
@@ -1456,7 +1581,7 @@ function sellSheet(sym){
 
 /* ===== events ===== */
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v)});
-function show(v){if(v==='data')v='settings';if(v==='overview')v='summary';if(!TABS[v])v=tabOrder()[0];curTab=v;
+function show(v){if(v==='data')v='settings';if(v==='news'||v==='discover')v='live';if(v==='overview')v='summary';if(!TABS[v])v=tabOrder()[0];curTab=v;
   if(det&&!isWide()){det=null;document.body.classList.remove('dt')}
   buildNav();document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);renderAll();scrollTo({top:0});
   const nv=$('nav'),sb=nv.querySelector('[aria-selected=true]');if(sb&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,sb.offsetLeft-(nv.clientWidth-sb.offsetWidth)/2)}
@@ -1472,6 +1597,11 @@ document.body.addEventListener('click',e=>{
   if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});el.scrollIntoView({block:'center'})}return}
   const a=t.dataset.act,sym=t.dataset.sym;
   if(a==='dclose')return closeDetail();
+  if(a==='lnew'){onlyNew=!onlyNew;newsN=40;renderNews();return}
+  if(a==='lseen'){onlyNew=false;markSeen();renderNews();return}
+  if(a==='lcov'){covOpen=covOpen===t.dataset.u?'':t.dataset.u;renderLive();return}
+  if(a==='nsym'){newsF='All';newsSym=sym;newsPub='';onlyNew=false;newsN=40;renderNews();$('nSeg').scrollIntoView({block:'center'});return}
+  if(a==='dall'){dAll=!dAll;renderDiscover();return}
   if(a==='comore'){coOpen=!coOpen;const y=isWide()?$('detail').scrollTop:scrollY;renderDetail(holdings());if(isWide())$('detail').scrollTop=y;else scrollTo(0,y);return}
   if(a==='tabup'||a==='tabdn'){const o=tabOrder(),i=o.indexOf(t.dataset.t),j=i+(a==='tabup'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.prefs.tabs=o;save();buildNav();renderOrder();return}
   if(a==='watch'){toggleWatch(sym);return}
@@ -1494,7 +1624,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.t
 $('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
 let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
-$('rkSave').onclick=async()=>{const v=$('rk').value.trim();if(!v&&!RK)return toast('Type your passphrase first');if(v){RK=v;try{localStorage.setItem('lotbook.rk',RK)}catch(e){}}$('rk').value='';VS={state:'load',n:0,at:0};renderRK();const ok=await loadVault(true);toast(ok?`Unlocked ${VS.n} articles`:VS.state==='bad'?'Passphrase does not match':VS.state==='none'?'Nothing to unlock yet':'Could not load');if(curTab==='news')renderNews()};
+$('rkSave').onclick=async()=>{const v=$('rk').value.trim();if(!v&&!RK)return toast('Type your passphrase first');if(v){RK=v;try{localStorage.setItem('lotbook.rk',RK)}catch(e){}}$('rk').value='';VS={state:'load',n:0,at:0};renderRK();const ok=await loadVault(true);toast(ok?`Unlocked ${VS.n} articles`:VS.state==='bad'?'Passphrase does not match':VS.state==='none'?'Nothing to unlock yet':'Could not load');if(curTab==='live')renderNews()};
 $('rkClear').onclick=()=>{RK='';VT={};VS={state:'off',n:0,at:0};try{localStorage.removeItem('lotbook.rk')}catch(e){}$('rk').value='';$('rk').placeholder='Your passphrase';renderRK();toast('Passphrase removed from this device')};
 renderRK();
 $('link').onclick=()=>{const v=$('ghk').value.trim();if(!v||v.startsWith('••')){if(!SY.token)return toast('Paste your access key first');return syncNow()}SY.token=v;SY.gist='';SY.base=0;saveSY();delete $('ghk').dataset.ed;setGhk();syncNow().then(()=>toast(SY.state==='ok'?'Sync is on':'Sync could not connect'))};
@@ -1516,7 +1646,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&Object.values(M).some(x=>/REGULAR|PRE|POST/.test(x.mstate||''))||(new Date().getUTCDay()%6&&new Date().getUTCHours()>=13&&new Date().getUTCHours()<22))refresh(false)},60e3);
 
 const h0=location.hash.slice(1),standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
-setStatus('off');setGhk();show(!standalone&&(TABS[h0]||h0==='data'||h0==='overview')?h0:tabOrder()[0]);setDims();renderSync();syncNow();refresh(true);
+setStatus('off');setGhk();show(!standalone&&(TABS[h0]||['data','overview','news','discover'].includes(h0))?h0:tabOrder()[0]);setDims();renderSync();syncNow();refresh(true);
 }
 </script>
 <script>(function(){function chk(){var t=document.createElement('div');t.style.cssText='position:fixed;padding-right:env(safe-area-inset-right)';document.body.appendChild(t);var r=parseInt(getComputedStyle(t).paddingRight)||0;t.remove();document.documentElement.classList.toggle('railin',r>=56)}chk();addEventListener('resize',function(){setTimeout(chk,150)});})();</script>
