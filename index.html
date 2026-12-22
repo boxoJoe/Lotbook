@@ -499,6 +499,13 @@ body.dt #detail .perf{height:200px}
         <p class="note">Each lookup saves a small public file named after the ticker in the site’s repository. It never includes your lots.</p>
       </div>
       <div class="card">
+        <h2>Enter trades from text</h2>
+        <p class="note">Paste trades here, one per line, and the app enters them the same way the Add lot and Sell buttons do. Format: <code>BUY KO 11 93.00 2026-12-21</code> or <code>SELL ADBE 5 206.12 2026-12-21</code>. Sales use your oldest lots first. Nothing is saved until you tap Apply.</p>
+        <textarea id="tx" spellcheck="false" autocapitalize="characters" aria-label="Trades" style="min-height:96px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="txPrev">Preview</button><button class="btn sm pri" id="txApply" hidden>Apply</button></div>
+        <div id="txOut" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
         <h2>Back up or move your lots</h2>
         <p class="note">Your lots, sales and watchlist are saved in this browser only. Copy the backup and paste it into Lotbook on another device, or keep it somewhere safe.</p>
         <textarea id="io" spellcheck="false" aria-label="Backup JSON"></textarea>
@@ -1542,6 +1549,27 @@ function pickLots(open,n,method){
   const o=[...open].sort(method==='LIFO'?(a,b)=>b.date.localeCompare(a.date):method==='HIFO'?(a,b)=>b.price-a.price:(a,b)=>a.date.localeCompare(b.date));
   const out=[];let left=n;for(const l of o){if(left<=1e-9)break;const t=Math.min(l.rem,left);out.push({lot:l.id,shares:+t.toFixed(8)});left-=t}return out;
 }
+/* Trades pasted as text: parsed into the same lot and sale records the sheets create. */
+function parseTrades(text){
+  const H=holdings(),rem={},out=[];for(const h of H)rem[h.sym]=h.lots.map(l=>({...l}));
+  const newLots=[];
+  for(const raw of String(text).split(/\n+/)){const line=raw.trim();if(!line)continue;
+    const m=line.toUpperCase().match(/^(BUY|SELL)\s+([A-Z0-9.\-^=]{1,12})\s+([\d.,]+)\s+@?\s*\$?([\d.,]+)\s+(\d{4}-\d{2}-\d{2})(\s+ALL1)?$/);
+    if(!m){out.push({err:`Could not read “${line}”.`});continue}
+    const [,side,sym,qs,ps,date,all1]=m;let n=+qs.replace(/,/g,''),p=+ps.replace(/,/g,'');
+    if(!(n>0)||!(p>0)||date>today()){out.push({err:`Check the shares, price and date in “${line}”.`});continue}
+    if(side==='BUY'){const dup=S.lots.some(l=>l.sym===sym&&l.date===date&&l.shares===n&&l.price===p)||newLots.some(l=>l.sym===sym&&l.date===date&&l.shares===n&&l.price===p);
+      if(dup){out.push({skip:`Already entered: ${sh(n)} ${sym} bought at ${px(p)} on ${fdate(date)}.`});continue}
+      newLots.push({sym,date,shares:n,price:p});out.push({buy:{sym,date,shares:n,price:p},text:`Buy ${sh(n)} ${sym} at ${px(p)} on ${fdate(date)}. New lot, cost ${money(n*p)}.`})}
+    else{const open=(rem[sym]||[]).filter(l=>l.rem>1e-9&&l.date<=date),held=open.reduce((a,l)=>a+l.rem,0);
+      if(S.sales.some(x=>x.sym===sym&&x.date===date&&x.price===p&&Math.abs(x.shares-n)<=(all1?1:1e-9))){out.push({skip:`Already entered: ${sym} sale at ${px(p)} on ${fdate(date)}.`});continue}
+      if(!held){out.push({err:`You hold no ${sym} bought on or before ${fdate(date)}, so the sale can’t be entered.`});continue}
+      let note='';if(all1&&Math.abs(held-n)<=1&&held!==n){note=` Treated as selling all ${sh(held)} shares you hold.`;n=held}
+      if(n>held+1e-9){out.push({err:`The sale is ${sh(n)} ${sym} but you hold ${sh(held)}.`});continue}
+      const a=pickLots(open,n,'FIFO'),by=Object.fromEntries(open.map(l=>[l.id,l]));let basis=0;const parts=[];
+      for(const x of a){const l=by[x.lot];basis+=x.shares*l.price;l.rem-=x.shares;parts.push(`${sh(x.shares)} from the ${fdate(l.date)} lot at ${px(l.price)} (${daysBetween(l.date,date)>365?'long':'short'} term)`)}
+      const g=n*p-basis;out.push({sell:{sym,date,shares:+n.toFixed(8),price:p,fee:0,alloc:a},text:`Sell ${sh(n)} ${sym} at ${px(p)} on ${fdate(date)}: ${parts.join(', ')}. Realized ${g>=0?'gain':'loss'} ${smoney(g)}.${note}${held-n>1e-9?` ${sh(held-n)} shares stay open.`:' Position closed.'}`})}}
+  return out}
 function sellSheet(sym){
   const H=holdings();if(!H.length)return toast('No open lots to sell');
   if(!sym||!H.find(h=>h.sym===sym))sym=H[0].sym;
@@ -1624,6 +1652,15 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.t
 $('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
 let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
+let txPlan=[];
+$('txPrev').onclick=()=>{txPlan=parseTrades($('tx').value);const ok=txPlan.filter(t=>t.buy||t.sell).length;
+  $('txOut').innerHTML=txPlan.length?txPlan.map(t=>`<p class="note" style="margin:4px 0;${t.err?'color:var(--dn)':t.skip?'':'color:var(--ink)'}">${esc(t.err||t.skip||t.text)}</p>`).join(''):'<p class="note">Paste at least one trade.</p>';
+  $('txApply').hidden=!ok;$('txApply').textContent=`Apply ${ok} trade${ok===1?'':'s'}`};
+$('tx').addEventListener('input',()=>{$('txApply').hidden=true});
+$('txApply').onclick=()=>{const plan=parseTrades($('tx').value);let n=0;
+  for(const t of plan){if(t.buy){S.lots.push({id:uid(),...t.buy,u:Date.now()});openSym.add(t.buy.sym);n++}else if(t.sell){S.sales.push({id:uid(),...t.sell,u:Date.now()});n++}}
+  if(!n)return;touch();$('tx').value='';$('txApply').hidden=true;$('txOut').innerHTML=`<p class="note" style="color:var(--up)">Entered ${n} trade${n===1?'':'s'}. They sync like any other change.</p>`;renderAll();toast(`Entered ${n} trades`);
+  for(const t of plan)if(t.buy&&!M[t.buy.sym]?.d)Promise.allSettled([loadIntraday(t.buy.sym),loadDaily(t.buy.sym)]).then(()=>{persistCache();renderAll()})};
 $('rkSave').onclick=async()=>{const v=$('rk').value.trim();if(!v&&!RK)return toast('Type your passphrase first');if(v){RK=v;try{localStorage.setItem('lotbook.rk',RK)}catch(e){}}$('rk').value='';VS={state:'load',n:0,at:0};renderRK();const ok=await loadVault(true);toast(ok?`Unlocked ${VS.n} articles`:VS.state==='bad'?'Passphrase does not match':VS.state==='none'?'Nothing to unlock yet':'Could not load');if(curTab==='live')renderNews()};
 $('rkClear').onclick=()=>{RK='';VT={};VS={state:'off',n:0,at:0};try{localStorage.removeItem('lotbook.rk')}catch(e){}$('rk').value='';$('rk').placeholder='Your passphrase';renderRK();toast('Passphrase removed from this device')};
 renderRK();
