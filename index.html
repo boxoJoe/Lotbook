@@ -494,6 +494,13 @@ body.dt #detail .perf{height:200px}
         </div>
       </div>
       <div class="card">
+        <h2>Open article links through Unwall</h2>
+        <p class="note">When a story leaves the app (“Open original”, or a source that opens outside), send it through unwall.app. This is saved on this device only and is off until you turn it on.</p>
+        <div class="seg" id="roSeg" aria-label="How to open article links" style="margin-top:8px"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="roSub" style="width:20px;height:20px"> Also for my subscriptions (WSJ, NYT, Law360, S&amp;P Global)</label>
+        <p class="note" id="roNote"></p>
+      </div>
+      <div class="card">
         <h2>Looking up other stocks</h2>
         <p class="note">When you search for a stock you don’t hold or watch, Lotbook asks the site’s GitHub job to fetch its chart, analyst ratings and price targets. That takes about 30 seconds and uses the same access key as sync, with one extra permission. One-time setup: open <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">your GitHub keys</a>, tap your Lotbook key, tick the “public_repo” box, and tap “Update token”. You don’t need to paste anything again.</p>
         <p class="note">Each lookup saves a small public file named after the ticker in the site’s repository. It never includes your lots.</p>
@@ -1060,7 +1067,7 @@ const ago=ts=>{const m=Math.max(0,(Date.now()/1000-ts)/60);return m<60?`${Math.r
 const newsSrc=i=>{if(i.src&&i.src!=='Yahoo Finance')return i.src;try{const h=new URL(i.u).hostname.replace(/^www\./,'');return /yahoo\.com$/.test(h)?'Yahoo Finance':h}catch(e){return i.src||''}};
 const NBY={};const nkey=i=>{NBY[i.u]=i;return i.u};
 function openReader(i){if(!i)return;
-  openSheet(`<div class="rdbar"><button type="button" class="btn sm" id="rd-b"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="mute" style="font-size:12.5px;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(newsSrc(i))}</span><button type="button" class="btn sm" id="rd-s">Save</button></div><div class="mute" style="font-size:12.5px;margin-bottom:6px">${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">Open original</a></div><p class="note" id="rd-how"></p>`,s=>{$('scrim').classList.add('rd');document.body.classList.add('rp');s.querySelector('#rd-x').onclick=closeSheet;s.querySelector('#rd-b').onclick=closeSheet;s.scrollTop=0;
+  openSheet(`<div class="rdbar"><button type="button" class="btn sm" id="rd-b"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="mute" style="font-size:12.5px;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(newsSrc(i))}</span><button type="button" class="btn sm" id="rd-s">Save</button></div><div class="mute" style="font-size:12.5px;margin-bottom:6px">${ago(i.ts)} · ${new Date(i.ts*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><h3 style="line-height:1.3;margin-bottom:12px">${esc(i.t)}</h3><div id="rd-body">${i.d?`<p class="rd">${esc(i.d)}</p>`:''}<p class="note" id="rd-st" style="margin:10px 0 0">Loading the article text…</p></div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${(i.s||[]).slice(0,8).map(x=>`<button type="button" class="chip" data-det="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button type="button" class="btn pri" style="flex:1" id="rd-x">Close</button><a class="btn" style="text-decoration:none" href="${esc(routedUrl(i.u,routeFor(i)))}" ${routeFor(i)==='shortcut'?'':'target="_blank"'} rel="noopener noreferrer">${routeFor(i)==='off'?'Open original':'Open in Unwall'}</a></div><p class="note" id="rd-how"></p>`,s=>{$('scrim').classList.add('rd');document.body.classList.add('rp');s.querySelector('#rd-x').onclick=closeSheet;s.querySelector('#rd-b').onclick=closeSheet;s.scrollTop=0;
     const sv=s.querySelector('#rd-s'),svT=()=>{sv.textContent=SAVED[i.u]?'Saved':'Save';sv.setAttribute('aria-pressed',!!SAVED[i.u])};svT();sv.onclick=()=>{if(SAVED[i.u])delete SAVED[i.u];else SAVED[i.u]={s:i.s||[],t:i.t,u:i.u,src:newsSrc(i),ts:i.ts,d:i.d,sv:Date.now()};saveSaved();svT()};
     const body=s.querySelector('#rd-body'),show=paras=>{if(!body.isConnected||body.dataset.u!==i.u)return;
       if(curTab==='live')renderNews();if(!paras){const st=body.querySelector('#rd-st');if(st)st.textContent=i.d?'The full text could not be loaded for this publisher, so this is the feed summary.':'The text could not be loaded for this publisher. Use “Open original”.';return}
@@ -1069,6 +1076,15 @@ function openReader(i){if(!i)return;
     body.dataset.u=i.u;articleText(i).then(show)});
 }
 const ART={};
+/* Unwall routing for article links that leave the app (same rules as the owner's other apps): off, the iOS shortcut named Unwall, or unwall.app directly. Device-only. */
+let RO='off',ROS=false;try{const v=localStorage.getItem('lotbook.readon');if(v==='shortcut'||v==='unwall')RO=v;ROS=localStorage.getItem('lotbook.readonsub')==='1'}catch(e){}
+const unwallUrl=u=>'https://unwall.app/'+u.replace(/^https?:\/\//i,'');
+const routeFor=i=>RO==='off'||(isExt(i)&&!ROS)?'off':RO;
+const routedUrl=(u,r)=>!/^https?:\/\//i.test(u)||r==='off'?u:r==='shortcut'?`shortcuts://run-shortcut?name=Unwall&input=text&text=${encodeURIComponent(unwallUrl(u))}`:unwallUrl(u);
+function renderRO(){const el=$('roSeg');if(!el)return;const L={off:'Off',shortcut:'My “Unwall” shortcut',unwall:'unwall.app directly'},K=Object.keys(L);
+  segs(el,K.map(k=>L[k]),L[RO],v=>{RO=K.find(k=>L[k]===v)||'off';try{localStorage.setItem('lotbook.readon',RO)}catch(e){}renderRO();if(curTab==='live')renderNews()});
+  $('roSub').checked=ROS;$('roSub').disabled=RO==='off';
+  $('roNote').textContent=RO==='shortcut'?'Opens each story through a shortcut named “Unwall”. Make it once in the Shortcuts app: tap +, name it Unwall, and add the one action Open URLs.':RO==='unwall'?'Opens each story on unwall.app in the browser.':'Article links open on the publisher’s own site or app.'}
 /* Reader vault: article text pulled by the site's job, encrypted with the owner's passphrase, decrypted only here. */
 let RK='';try{RK=localStorage.getItem('lotbook.rk')||''}catch(e){}
 let VT={},VS={state:RK?'load':'off',n:0,at:0},vaultT=0,vaultP=null;
@@ -1180,7 +1196,7 @@ function renderNews(){
   if(newsPub&&!sc[newsPub])newsPub='';
   $('nSrc').innerHTML=`<option value="">All sources (${Object.keys(sc).length})</option>`+Object.keys(sc).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(k=>`<option value="${esc(k)}" ${k===newsPub?'selected':''}>${esc(k)} (${sc[k]})</option>`).join('');
   const list=newsPub?bySym.filter(i=>newsSrc(i)===newsPub):bySym,mode=newsPub||newsF==='Saved'||onlyNew?'new':S.prefs.nsort||'read';$('nSort').value=S.prefs.nsort||'read';$('nSort').hidden=!!newsPub;
-  const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${isExt(i)?'<em class="tag">Opens in its app ↗</em>':VT[i.u]?'<em class="tag lt">Full text</em>':mode!=='read'&&readScore(i)>0?'<em class="tag lt">Reads here</em>':''}${(i.s||[]).slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+  const card=i=>`<div class="ni"><a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><div class="m"><span>${esc(newsSrc(i))} · ${ago(i.ts)}</span>${isExt(i)?`<em class="tag">${routeFor(i)==='off'?'Opens in its app ↗':'Opens in Unwall ↗'}</em>`:VT[i.u]?'<em class="tag lt">Full text</em>':mode!=='read'&&readScore(i)>0?'<em class="tag lt">Reads here</em>':''}${(i.s||[]).slice(0,6).map(s=>`<button type="button" class="chip" data-det="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
   const head=(t,sub)=>`<h2 class="nh">${esc(t)} <span class="mute">${esc(sub)}</span></h2>`;
   let groups;
   if(mode==='new')groups=[['',' ',list]];
@@ -1616,7 +1632,7 @@ function show(v){if(v==='data')v='settings';if(v==='news'||v==='discover')v='liv
 document.body.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;sumSort=sumSort.k===k?{k,d:-sumSort.d}:{k,d:k==='sym'?1:-1};renderSummary(holdings());return}
   const sr=e.target.closest('[data-srow]');if(sr){const k=sr.dataset.srow;sumOpen.has(k)?sumOpen.delete(k):sumOpen.add(k);renderSummary(holdings());return}
-  const nw=e.target.closest('[data-news]');if(nw&&NBY[nw.dataset.news]&&isExt(NBY[nw.dataset.news]))return;
+  const nw=e.target.closest('[data-news]');if(nw&&NBY[nw.dataset.news]&&isExt(NBY[nw.dataset.news])){const it=NBY[nw.dataset.news],r=routeFor(it);if(r==='off')return;e.preventDefault();const u=routedUrl(it.u,r);if(r==='shortcut')location.href=u;else window.open(u,'_blank','noopener');return}
   if(nw&&NBY[nw.dataset.news]&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openReader(NBY[nw.dataset.news]);return}
   const dt=e.target.closest('[data-det]');if(dt){closeSheet();openDetail(dt.dataset.det);return}
   const ws=e.target.closest('[data-wsort]');if(ws){const k=ws.dataset.wsort;wSort=wSort.k===k?{k,d:-wSort.d}:{k,d:k==='sym'?1:-1};renderWatch(holdings());return}
@@ -1663,7 +1679,7 @@ $('txApply').onclick=()=>{const plan=parseTrades($('tx').value);let n=0;
   for(const t of plan)if(t.buy&&!M[t.buy.sym]?.d)Promise.allSettled([loadIntraday(t.buy.sym),loadDaily(t.buy.sym)]).then(()=>{persistCache();renderAll()})};
 $('rkSave').onclick=async()=>{const v=$('rk').value.trim();if(!v&&!RK)return toast('Type your passphrase first');if(v){RK=v;try{localStorage.setItem('lotbook.rk',RK)}catch(e){}}$('rk').value='';VS={state:'load',n:0,at:0};renderRK();const ok=await loadVault(true);toast(ok?`Unlocked ${VS.n} articles`:VS.state==='bad'?'Passphrase does not match':VS.state==='none'?'Nothing to unlock yet':'Could not load');if(curTab==='live')renderNews()};
 $('rkClear').onclick=()=>{RK='';VT={};VS={state:'off',n:0,at:0};try{localStorage.removeItem('lotbook.rk')}catch(e){}$('rk').value='';$('rk').placeholder='Your passphrase';renderRK();toast('Passphrase removed from this device')};
-renderRK();
+renderRK();renderRO();$('roSub').onchange=e=>{ROS=e.target.checked;try{localStorage.setItem('lotbook.readonsub',ROS?'1':'0')}catch(x){}renderRO();if(curTab==='live')renderNews()};
 $('link').onclick=()=>{const v=$('ghk').value.trim();if(!v||v.startsWith('••')){if(!SY.token)return toast('Paste your access key first');return syncNow()}SY.token=v;SY.gist='';SY.base=0;saveSY();delete $('ghk').dataset.ed;setGhk();syncNow().then(()=>toast(SY.state==='ok'?'Sync is on':'Sync could not connect'))};
 $('syncBtn').onclick=()=>syncNow();
 $('gidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SY.gist);toast('ID copied')}catch(e){toast('Select the ID and copy it')}};
