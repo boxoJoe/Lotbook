@@ -1,7 +1,7 @@
 name: Financials
 on:
   schedule:
-    - cron: "40 23 * * 1-5"   # after the close and the day's earnings reports; only re-reads stocks that need it
+    - cron: "40 23 * * *"   # after the close and the day's earnings reports; only re-reads stocks that need it
   workflow_dispatch:
   push:
     paths:
@@ -29,10 +29,11 @@ jobs:
       - name: Sample check (branches other than main publish nothing)
         if: github.ref != 'refs/heads/main'
         env:
+          SAMPLE: AAPL ASX JPM NVDA ROKU COKE DV REX CSTE MAAS
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
         run: |
-          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX JPM ROKU COKE DV REX CSTE MAAS NVDA
-          for f in "$RUNNER_TEMP"/out/fin/*.json; do echo "FIN $(basename "$f" .json) $(cat "$f")"; done
+          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" $SAMPLE
+          for s in $SAMPLE; do echo "FIN $s $(cat "$RUNNER_TEMP/out/fin/$s.json")"; done
       - name: Build financials
         if: github.ref == 'refs/heads/main'
         env:
