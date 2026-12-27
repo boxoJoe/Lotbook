@@ -25,6 +25,8 @@ GENERIC = {"ProductMember", "ServiceMember", "ServiceOtherMember", "ProductAndSe
 TIMING = re.compile(r"PointInTime|OverTime|TimingOfTransfer")
 PLACE = re.compile(r"America|Europe|Asia|Pacific|China|Japan|International|Africa|EMEA|Domestic|Foreign|Canada|"
                    r"UnitedStates|Mexico|India|Overseas|^US$|^[A-Z]{2}$")
+PLACES = {"US": "United States", "TW": "Taiwan", "CN": "China", "JP": "Japan", "KR": "South Korea", "GB": "United Kingdom",
+          "DE": "Germany", "CA": "Canada", "NonUsMember": "Outside the US"}
 _state = {"cik": None, "off": False, "last": 0.0}
 
 
@@ -47,7 +49,7 @@ def enabled():
     return bool(os.environ.get("SEC_CONTACT", "").strip()) and not _state["off"]
 
 
-def _latest_filing(sym):
+def _latest_filing(sym, forms=FORMS):
     if _state["cik"] is None:
         _state["cik"] = {v["ticker"]: v["cik_str"] for v in json.loads(_get("https://www.sec.gov/files/company_tickers.json")).values()}
     cik = _state["cik"].get(sym)
@@ -55,7 +57,7 @@ def _latest_filing(sym):
         return None
     r = json.loads(_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))["filings"]["recent"]
     for i, form in enumerate(r["form"]):
-        if form in FORMS:
+        if form in forms:
             folder = f"https://www.sec.gov/Archives/edgar/data/{cik}/{r['accessionNumber'][i].replace('-', '')}/"
             return {"acc": r["accessionNumber"][i], "form": form, "end": r["reportDate"][i], "folder": folder,
                     "doc": r["primaryDocument"][i]}
@@ -88,6 +90,52 @@ def parse_facts(root, end, cur):
         dec = f.get("decimals") or "0"
         out.append((name, dims, float(f.text), 10.0 ** -int(dec) if re.fullmatch(r"-?\d+", dec) else 1.0))
     return out
+
+
+INCOME = {
+    "rev": REVENUE,
+    "cogs": ["CostOfRevenue", "CostOfGoodsAndServicesSold"],
+    "gp": ["GrossProfit"],
+    "oi": ["OperatingIncomeLoss"],
+    "pre": ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"],
+    "ni": ["NetIncomeLoss"],
+}
+
+
+def quarter_income(root, cur):
+    """{period end: income figures} for each three-month period in a 10-Q, company totals only."""
+    units = {u.get("id"): (u.findtext(f"{XBRLI}measure") or "").split(":")[-1] for u in root.iter(f"{XBRLI}unit")}
+    ends = {}
+    for c in root.iter(f"{XBRLI}context"):
+        a, b = c.findtext(f"{XBRLI}period/{XBRLI}startDate"), c.findtext(f"{XBRLI}period/{XBRLI}endDate")
+        if a and b and 80 <= _days(a.strip()[:10], b.strip()[:10]) <= 100 and c.find(f"{XBRLI}entity/{XBRLI}segment") is None:
+            ends[c.get("id")] = b.strip()[:10]
+    raw = {}
+    for f in root:
+        if f.get("contextRef") in ends and units.get(f.get("unitRef")) == cur and f.text:
+            raw.setdefault(ends[f.get("contextRef")], {})[f.tag.split("}")[-1]] = float(f.text)
+    out = {}
+    for end, facts in raw.items():
+        row = {k: int(next(facts[n] for n in names if n in facts)) for k, names in INCOME.items() if any(n in facts for n in names)}
+        if "gp" not in row and "rev" in row and "cogs" in row and "oi" in row:
+            row["gp"] = row["rev"] - row["cogs"]
+        out[end] = row
+    return out
+
+
+def latest_quarter(sym, cur):
+    """(quarters from the newest 10-Q, its link), for when a company has filed but Yahoo has not caught up."""
+    if not enabled():
+        return {}, None
+    try:
+        f = _latest_filing(sym, ("10-Q",))
+        if not f or not f["doc"].endswith(".htm"):
+            return {}, None
+        return quarter_income(ET.fromstring(_get(f["folder"] + f["doc"][:-4] + "_htm.xml")), cur), f["folder"] + f["doc"]
+    except Exception as e:  # noqa
+        print("  SEC quarter failed for", sym, type(e).__name__, getattr(e, "code", ""), file=sys.stderr)
+        return {}, None
 
 
 def _bare(member):
@@ -179,24 +227,35 @@ def breakdowns(facts):
 
 
 def _labels(root):
-    """member id -> the company's own label for it."""
-    locs, arcs, text = {}, {}, {}
-    for e in root.iter(f"{LINK}loc"):
-        locs[e.get(XLINK + "label")] = e.get(XLINK + "href", "").split("#")[-1]
-    for e in root.iter(f"{LINK}labelArc"):
-        arcs.setdefault(e.get(XLINK + "from"), []).append(e.get(XLINK + "to"))
-    for e in root.iter(f"{LINK}label"):
-        text.setdefault(e.get(XLINK + "label"), []).append((e.get(XLINK + "role", "").split("/")[-1], (e.text or "").strip()))
+    """member id -> the company's own label for it. Locator names are only unique within one labelLink."""
     out = {}
-    for frm, el in locs.items():
-        t = dict(x for to in arcs.get(frm, []) for x in text.get(to, []))
-        s = t.get("terseLabel") or t.get("label")
-        if s:
-            out[el] = s
+    for group in root.iter(f"{LINK}labelLink"):
+        arcs, text = {}, {}
+        for e in group.iter(f"{LINK}labelArc"):
+            arcs.setdefault(e.get(XLINK + "from"), []).append(e.get(XLINK + "to"))
+        for e in group.iter(f"{LINK}label"):
+            text.setdefault(e.get(XLINK + "label"), []).append((e.get(XLINK + "role", "").split("/")[-1], (e.text or "").strip()))
+        for e in group.iter(f"{LINK}loc"):
+            t = dict(x for to in arcs.get(e.get(XLINK + "label"), []) for x in text.get(to, []))
+            s = t.get("terseLabel") or t.get("label")
+            if s:
+                out[e.get(XLINK + "href", "").split("#")[-1]] = s
     return out
 
 
+def _fetch_labels(folder, schema):
+    """Labels sit in their own file, or inside the schema itself in some filings."""
+    try:
+        return _labels(ET.fromstring(_get(folder + schema[:-4] + "_lab.xml")))
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        return _labels(ET.fromstring(_get(folder + schema)))
+
+
 def _name(member, labels):
+    if _bare(member) in PLACES:
+        return PLACES[_bare(member)]
     raw = labels.get(member.replace(":", "_")) or re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", re.sub(r"Member$", "", _bare(member)))
     s = re.sub(r"\s+", " ", re.sub(r"\s*\[(Member|member)\]", "", raw)).strip()
     s = re.sub(r"\s+(reportable |operating )?segments?$", "", s, flags=re.I) or s
@@ -231,7 +290,7 @@ def segments_for(sym, cur, prev=None):
             ref = root.find(f"{LINK}schemaRef")
             labels = {}
             try:
-                labels = _labels(ET.fromstring(_get(f["folder"] + os.path.basename(ref.get(XLINK + "href"))[:-4] + "_lab.xml")))
+                labels = _fetch_labels(f["folder"], os.path.basename(ref.get(XLINK + "href")))
             except Exception as e:  # noqa
                 print("  labels unavailable for", sym, type(e).__name__, file=sys.stderr)
             tidy = lambda rows: [[_name(m, labels), int(v)] for m, v in sorted(rows, key=lambda r: -r[1])]

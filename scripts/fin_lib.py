@@ -5,6 +5,7 @@ Shape (every field optional, money in the company's reporting currency `cur`):
   cur       reporting currency of the statements
   a / q     annual / quarterly periods, oldest first:
             {e: period end, rev, cogs, gp, oi, pre, ni, debt, cash, fcf}
+            src = link to the 10-Q when the figures came from there because Yahoo had not caught up
   eps       {cur, basis, q: [{e, d, act, est}], next: {d, est}, y: [{e, est}]}
             act/est are per quarter on the basis analysts forecast; y = this and next fiscal year
   re        {cur, q: [{e, est}], y: [{e, est}]}   revenue forecasts for periods not reported yet
@@ -16,7 +17,7 @@ Shape (every field optional, money in the company's reporting currency `cur`):
 """
 import calendar, datetime, math, sys, time
 import yfinance as yf
-from sec_lib import segments_for
+from sec_lib import latest_quarter, segments_for
 
 INC = {"rev": ["Total Revenue", "Operating Revenue"], "cogs": ["Cost Of Revenue"], "gp": ["Gross Profit"],
        "oi": ["Operating Income"], "pre": ["Pretax Income"], "ni": ["Net Income", "Net Income Common Stockholders"]}
@@ -51,11 +52,16 @@ def quarter_before(d, fy_month):
     return e
 
 
+def period_end(d):
+    """Calendar month end nearest to a fiscal period end such as October 3, the way Yahoo dates periods."""
+    return month_end(d.year, d.month) if d.day > 15 else month_end(d.year, d.month - 1)
+
+
 def _read(out, df, rows):
     if df is None or df.empty:
         return
     for c in df.columns:
-        e = month_end(c.year, c.month) if c.day > 15 else month_end(c.year, c.month - 1)
+        e = period_end(c)
         for k, names in rows.items():
             for n in names:
                 v = num(df.loc[n, c]) if n in df.index else None
@@ -164,6 +170,24 @@ def _earnings(fin, t, today):
         fin["re"] = {k: v for k, v in {"cur": _currency(re_), "q": _estimates(re_, qe), "y": _estimates(re_, ye)}.items() if v}
 
 
+def fill_from_filing(fin, sym):
+    """Take the income figures of a quarter Yahoo does not have yet from the company's own 10-Q."""
+    if not fin.get("pend"):
+        return
+    want = fin["eps"]["q"][-1]["e"]
+    quarters, url = latest_quarter(sym, fin["cur"])
+    rows = {period_end(datetime.date.fromisoformat(e)).isoformat(): r for e, r in quarters.items()}
+    new = rows.get(want, {})
+    if "rev" not in new or "ni" not in new:
+        return
+    # The filing repeats the same quarter of last year. If that disagrees with Yahoo, the two count revenue differently.
+    ago = shift(datetime.date.fromisoformat(want), -12).isoformat()
+    old = next((r.get("rev") for r in fin["q"] if r["e"] == ago), None)
+    if old and abs(rows.get(ago, {}).get("rev", 0) - old) > 0.01 * abs(old):
+        return
+    fin["q"] = (fin["q"] + [{"e": want, **_clean(new), "src": url}])[-MAX_Q:]
+
+
 def _dividends(fin, t, today, cur):
     h = t.history(period="7y", interval="1mo", auto_adjust=False, actions=True)
     if h is None or h.empty or "Dividends" not in h.columns:
@@ -198,6 +222,7 @@ def financials_for(sym, prev=None, ticker=None, info=None, today=None):
     fin["cur"] = info.get("financialCurrency") or info.get("currency") or "USD"
     _earnings(fin, t, today)
     _part("dividends", lambda: _dividends(fin, t, today, info.get("currency") or "USD"))
+    fill_from_filing(fin, sym)
     seg = segments_for(sym, fin["cur"], (prev or {}).get("seg"))
     if seg:
         fin["seg"] = seg
@@ -240,5 +265,7 @@ def due(fin, now, max_age):
     if age >= max_age:
         return True
     today = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).date().isoformat()
-    reported = fin.get("pend") or (fin.get("nextEarn") and fin["nextEarn"] <= today)
+    last = ((fin.get("eps") or {}).get("q") or [{}])[-1].get("d", "")
+    recent = last and (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(last)).days <= 21
+    reported = (fin.get("pend") and recent) or (fin.get("nextEarn") and fin["nextEarn"] <= today)
     return bool(reported and age >= 20 * 3600)

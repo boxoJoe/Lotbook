@@ -84,7 +84,7 @@ function conversion(f,q){
       name.split(/ (?=\S+$)/).forEach((t,k)=>{g+=text(x+w/2,H-16+k*11,t,'text-anchor="middle" class="fsm"')});
     });
     return[H,`<line class="fzero" x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}"/>`+g]},
-    say:r=>`${longLabel(r.e,q)}: the company kept <b>${pct(r.ni/r.rev*100)}</b> of ${money(r.rev,f.cur)} in revenue as profit`};
+    say:r=>`${longLabel(r.e,q)}: `+(r.ni<0?`the company lost <b>${money(-r.ni,f.cur)}</b> on ${money(r.rev,f.cur)} of revenue`:`the company kept <b>${pct(r.ni/r.rev*100)}</b> of ${money(r.rev,f.cur)} in revenue as profit`)};
 }
 function dots(rows,q,cur,fmtAxis,fmtVal){
   const v=rows.flatMap(r=>[r.act,r.est]).filter(ok),pad=Math.max(...v.map(Math.abs))*.06,lo=Math.min(0,...v),hi=Math.max(0,...v);
@@ -125,6 +125,29 @@ function debt(f,q){
   return{rows,draw:(W,pick)=>[200,frame({W,H:200,labels:rows.map(r=>label(r.e,q)),lo,hi,fmt:short,pick,body:(X,Y,cw)=>groupBars(rows,[['debt','var(--f2)'],['fcf','var(--f3)'],['cash','var(--f1)']],X,Y,cw)})],
     say:r=>`${longLabel(r.e,q)}: debt <b>${ok(r.debt)?money(r.debt,f.cur):'—'}</b>, free cash flow <b>${ok(r.fcf)?money(r.fcf,f.cur):'—'}</b>, cash <b>${ok(r.cash)?money(r.cash,f.cur):'—'}</b>`};
 }
+/* Donuts from the annual report. Slices past the seventh are folded into one, and every share is listed as text */
+const SLICE=['var(--f1)','var(--f2)','var(--f3)','var(--f4)','var(--f5)','var(--f6)','var(--f7)'];
+function donut(key){return f=>{
+  const s=f.seg,part=s?.[key];if(!part?.rows?.length)return null;
+  let R=part.rows.map(([n,v])=>({n,v}));const total=R.reduce((t,x)=>t+x.v,0);
+  if(R.length>7){const other=x=>/^(all )?others?\b/i.test(x.n),big=R.filter(x=>!other(x)).slice(0,6),rest=R.filter(x=>!big.includes(x));R=[...big,{n:rest.length>1?`Other (${rest.length} smaller)`:rest[0].n,v:rest.reduce((t,x)=>t+x.v,0)}]}
+  return{rows:R,custom:pick=>{
+    const C=70,r=52,sw=24,L=2*Math.PI*r;let at=0;
+    const arcs=R.map((x,i)=>{const len=x.v/total*L,gap=len>4?2:0,o=`<circle data-i="${i}" cx="${C}" cy="${C}" r="${r}" fill="none" stroke-width="${i===pick?sw+6:sw}" stroke-dasharray="${Math.max(.5,len-gap)} ${L}" stroke-dashoffset="${-at}" transform="rotate(-90 ${C} ${C})" style="stroke:${SLICE[i]}"/>`;at+=len;return o}).join('');
+    const c=pick!=null?[pct(R[pick].v/total*100),money(R[pick].v,s.cur)]:[money(total,s.cur),'total'];
+    return`<div class="fdn"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Shares are listed beside the chart">${arcs}${text(C,C+2,c[0],'text-anchor="middle" class="fbig"')}${text(C,C+17,c[1],'text-anchor="middle"')}</svg>
+<div class="fdl">${R.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===pick}"><i style="background:${SLICE[i]}"></i><span>${esc(x.n)}</span><b>${x.v/total<.001?'<0.1%':pct(x.v/total*100)}</b></button>`).join('')}</div></div>
+${part.adj?`<p class="note">Shares are before ${money(part.adj,s.cur)} of internal adjustments the company removes from its total.</p>`:''}`}};
+}}
+const near=(a,b)=>Math.abs(new Date(a)-new Date(b))<16*864e5;
+const filing=f=>f.seg?.url?link(f.seg.url,`annual report (${esc(f.seg.form)}) filed with the SEC`):'';
+/* What the performance figures rest on, including whether they agree with the company's own filing */
+function sources(f,s,q,rows){
+  const y=link(yahoo(s,'financials/'),'Yahoo Finance');
+  if(q){const n=rows.find(r=>r.src);return n?`Source: ${y}. ${monYr(n.e)} is from the company’s ${link(n.src,'quarterly report (10-Q)')}, because Yahoo doesn’t have it yet`:`Source: ${y}`}
+  const g=f.seg,r=g?.rev&&(f.a||[]).find(r=>near(r.e,g.end));if(!ok(r?.rev))return`Source: ${y}`;
+  return`Source: ${y}. ${label(r.e)} revenue ${Math.abs(r.rev-g.rev)<=.005*g.rev?'matches':`differs from the ${money(g.rev,g.cur)} in`} the ${filing(f)}`;
+}
 const isBank=f=>!(f.a||[]).some(r=>ok(r.gp)||ok(r.oi));
 const LG={rev:['var(--f1)','Revenue'],ni:['var(--f3)','Net income'],nm:['var(--f2)','Net margin %',1]};
 const CHARTS=[
@@ -133,6 +156,8 @@ const CHARTS=[
  {id:'rev',t:'Revenue vs forecasts',aq:1,make:revenueVs,lg:[['var(--f1)','Actual'],['ring','Forecast']],src:'analysis/',help:()=>'Hollow circles are the average analyst forecast. Yahoo doesn’t publish past revenue forecasts, so this app saves each one from now on, and future reports will show as a beat (green) or a miss (red).'},
  {id:'eps',t:'Earnings per share vs forecasts',aq:1,make:epsVs,lg:[['var(--up)','Beat'],['var(--dn)','Missed'],['ring','Forecast']],src:'analysis/',help:()=>'Hollow circles are the average analyst forecast just before each report. Yearly figures add up the four quarters on the same basis analysts use, which often leaves out one-off items, so they can differ from the audited annual report.'},
  {id:'div',t:'Dividend history',make:dividends,lg:[['var(--f3)','Dividends per share'],['var(--f2)','Yield %',1]],src:'history/?filter=div',help:()=>'Dividends are counted in the calendar year the stock went ex-dividend, before any tax withheld. Yield is that total divided by the last price of the year.'},
+ {id:'biz',t:'Revenue by business',make:donut('biz'),help:()=>'How the company itself divides its revenue in its latest annual report. It changes once a year.'},
+ {id:'geo',t:'Revenue by country or region',make:donut('geo'),help:()=>'Where revenue came from, using the countries and regions the company reports. Some count where the customer is based, others where the product was sold or billed.'},
  {id:'debt',t:'Debt and coverage',aq:1,make:debt,lg:[['var(--f2)','Debt'],['var(--f3)','Free cash flow'],['var(--f1)','Cash']],src:'balance-sheet/',help:f=>`Debt includes leases. Free cash flow is cash from operations minus spending on equipment and buildings. Cash leaves out short-term investments.${isBank(f)?' For banks, free cash flow swings with deposits and loans, so it says little about their health.':''}`},
 ];
 function legend(c){return c.lg?`<div class="flg">${c.lg.map(([col,t,ln])=>`<span><i class="${col==='ring'?'ring':ln?'ln':''}"${col==='ring'?'':` style="background:${col}"`}></i>${t}</span>`).join('')}</div>`:''}
@@ -143,17 +168,17 @@ function render(){
   if(!f){box.innerHTML=`<div class="dsec"><h2>Financials</h2><p class="note">${GOT[s]?`No financial statements for ${esc(s)} yet. Newly listed companies are added over a few days. Funds, warrants and similar listings don’t have any.`:'Financial charts are loading…'}</p></div>`;return}
   const W=Math.floor(box.clientWidth);if(!W)return;width=W;let h='',any=false;
   for(const c of CHARTS){
-    let q=!!(c.aq&&MODE[c.id]==='q'),d=c.make(f,q);const other=c.aq&&c.make(f,!q);if(!d&&other){q=!q;d=other}if(!d)continue;any=true;
+    let q=!!(c.aq&&MODE[c.id]==='q'),d=c.make(f,q);if(d?.custom){any=true;const k=s+c.id;h+=`<div class="fc" data-c="${c.id}" data-k="${esc(k)}"><div class="fh"><h3>${c.t}</h3><button type="button" class="fq" data-help="${c.id}" aria-expanded="${!!HELP[c.id]}" aria-label="About ${c.t.toLowerCase()}">?</button><span class="fend">Year to ${monYr(f.seg.end)}</span></div>${HELP[c.id]?`<p class="note fhelp">${c.help(f)}</p>`:''}${d.custom(PICK[k]??null)}<p class="fsrc">Source: ${filing(f)}</p></div>`;continue}const other=c.aq&&c.make(f,!q);if(!d&&other){q=!q;d=other}if(!d)continue;any=true;
     const key=s+c.id+(q?'q':'a'),n=d.rows.length,sel=Math.min(PICK[key]??n-1,n-1),[H,svg]=d.draw(W,d.pager?sel:PICK[key]!=null?sel:null),say=d.say(d.rows[sel]);
     h+=`<div class="fc" data-c="${c.id}" data-k="${esc(key)}"><div class="fh"><h3>${c.t}</h3><button type="button" class="fq" data-help="${c.id}" aria-expanded="${!!HELP[c.id]}" aria-label="About ${c.t.toLowerCase()}">?</button>
 ${c.aq&&other?`<div class="seg"><button type="button" data-m="a" aria-pressed="${!q}">Annual</button><button type="button" data-m="q" aria-pressed="${q}">Quarterly</button></div>`:''}</div>
 ${HELP[c.id]?`<p class="note fhelp">${c.help(f)}</p>`:''}${c.id==='eps'&&f.nextEarn?`<p class="note">Next report expected ${day(f.nextEarn)}</p>`:''}
 ${d.pager&&n>1?`<div class="fper" role="group" aria-label="Period">${d.rows.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}">${label(r.e,q)}</button>`).join('')}</div>`:''}
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.t+'. '+d.rows.map(r=>d.say(r).replace(/<[^>]+>/g,'')).join('. '))}">${svg}</svg>${legend(c)}
-<p class="fsay" aria-live="polite">${say}</p><p class="fsrc">Source: ${link(yahoo(s,c.src),'Yahoo Finance')}</p></div>`;
+<p class="fsay" aria-live="polite">${say}</p><p class="fsrc">${c.src==='financials/'?sources(f,s,q,d.rows):`Source: ${link(yahoo(s,c.src),'Yahoo Finance')}`}</p></div>`;
   }
   const foreign=f.cur&&f.cur!=='USD';
-  box.innerHTML=any?`<div class="dsec fin"><h2>Financials</h2><p class="note">Tap a chart to read a period.${foreign?` Company figures are in ${esc(f.cur)}, the currency it reports in; earnings and dividends per share are in ${esc(f.eps?.cur||f.div?.cur||'USD')}.`:''} Updated ${new Date(f.at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, and again after each earnings report.${f.pend?' The latest quarter has been reported, and its full statements will appear once Yahoo has them.':''}</p>${h}</div>`:'';
+  box.innerHTML=any?`<div class="dsec fin"><h2>Financials</h2><p class="note">Tap a chart to read a period.${foreign?` Company figures are in ${esc(f.cur)}, the currency it reports in; earnings and dividends per share are in ${esc(f.eps?.cur||f.div?.cur||'USD')}.`:''} Updated ${new Date(f.at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, and again after each earnings report.${f.pend?` The latest quarter has been reported. ${f.q?.at(-1)?.src?'Its debt and cash flow':'Its full statements'} will appear once Yahoo has them.`:''}</p>${h}${f.seg?.acc&&!f.seg.biz&&!f.seg.geo?`<p class="note">Its ${filing(f)} has no split of revenue by business or country that adds up to the total, so none is shown.</p>`:''}</div>`:'';
 }
 async function load(s){
   if(GOT[s]&&Date.now()-GOT[s]<STALE||location.protocol==='file:'&&(GOT[s]=1))return;
@@ -163,17 +188,17 @@ async function load(s){
   catch(e){GOT[s]=Date.now()-STALE+6e4}   // offline: try again in a minute
   delete load[s];if(cur===s)render();
 }
-function put(s,f,quiet){if(f&&Array.isArray(f.a)&&f.a.length&&!(DATA[s]?.at>f.at))DATA[s]=f;if(!quiet&&cur===s)render()}
+function put(s,f,quiet){const o=DATA[s];if(f&&Array.isArray(f.a)&&f.a.length){const n=o?.at>f.at?o:f;DATA[s]=n.seg?n:{...n,seg:(o||f).seg||f.seg}}if(!quiet&&cur===s)render()}
 function click(e){
   const c=e.target.closest('.fc');if(!c)return;const id=c.dataset.c,t=e.target.closest('[data-m],[data-help],[data-i]');if(!t)return;
-  if(t.dataset.m)MODE[id]=t.dataset.m;else if(t.dataset.help)HELP[id]=!HELP[id];else PICK[c.dataset.k]=+t.dataset.i;
+  if(t.dataset.m)MODE[id]=t.dataset.m;else if(t.dataset.help)HELP[id]=!HELP[id];else{const i=+t.dataset.i,k=c.dataset.k;PICK[k]=(id==='biz'||id==='geo')&&PICK[k]===i?null:i}
   const sel=t.dataset.m?`[data-m="${t.dataset.m}"]`:t.dataset.help?'.fq':t.tagName==='BUTTON'?`button[data-i="${t.dataset.i}"]`:'';
   render();if(sel)box.querySelector(`.fc[data-c="${id}"] ${sel}`)?.focus({preventScroll:true});
 }
 function mount(el,s){if(!el)return;box=el;cur=s;el.onclick=click;render();load(s)}
 addEventListener('resize',()=>{if(box?.isConnected&&Math.floor(box.clientWidth)!==width)render()});
 document.head.insertAdjacentHTML('beforeend',`<style>
-.fin,.fin svg{--f1:light-dark(#257de0,#338ced);--f2:light-dark(#f47230,#e76624);--f3:light-dark(#00b894,#00a888)}
+.fin,.fin svg{--f1:light-dark(#257de0,#338ced);--f2:light-dark(#f47230,#e76624);--f3:light-dark(#00b894,#00a888);--f4:light-dark(#f2a600,#d28e05);--f5:light-dark(#ee7fac,#e24d8b);--f6:light-dark(#008a17,#0aac23);--f7:light-dark(#6a4ce2,#9887ef)}
 .fc{padding:14px 0 12px;border-bottom:1px solid var(--line)}.fc:last-child{border-bottom:0}
 .fh{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:40px}.fh h3{font-size:15px;font-weight:600;margin:0;line-height:1.25}.fh .seg{margin-left:auto;flex:none}
 .fq{flex:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--panel2);color:var(--mute);font-size:12px;font-weight:700;padding:0;position:relative}.fq::after{content:"";position:absolute;inset:-11px}
@@ -184,6 +209,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .flg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}.flg span{display:flex;align-items:center;gap:5px}
 .flg i{width:9px;height:9px;border-radius:50%}.flg i.ln{width:14px;height:3px;border-radius:2px}.flg i.ring{border:2px solid var(--mute)}
 .fsay{font-size:13px;margin:8px 0 0;color:var(--mute);min-height:38px}.fsay b{color:var(--ink);font-weight:600}.fsrc{font-size:11.5px;color:var(--mute);margin:4px 0 0}.fsrc a{color:inherit}
+.fend{margin-left:auto;font-size:12px;color:var(--mute)}.fc svg text.fbig{font-size:16px;font-weight:600;fill:var(--ink)}
+.fdn{display:flex;align-items:center;gap:14px}.fc .fdn svg{width:140px;flex:none}.fdl{flex:1}.fdl button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:5px 6px;min-height:32px;border-radius:8px;font-size:12.5px;line-height:1.25}.fdl button[aria-pressed=true]{background:var(--panel2)}.fdl i{flex:none;width:9px;height:9px;border-radius:50%}.fdl span{flex:1;overflow-wrap:anywhere}.fdl b{font-weight:600}
 .fc .fhelp{margin:0 0 8px}.fper{display:flex;gap:4px;overflow-x:auto;margin-bottom:6px}.fper button{border:0;background:none;color:var(--mute);font-size:12px;font-weight:600;padding:0 8px;min-height:32px;border-radius:8px;white-space:nowrap}.fper button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 </style>`);
 return{mount,put};

@@ -31,7 +31,7 @@ jobs:
         env:
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
         run: |
-          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX TSM JPM AMD KO MNSO NVDA QUBT CRS MU BRK-B SPY AMZN MSFT NKE CCJ ADBE HWM NOW LEU VSAT PPTA NNE RGTI WMT XOM JNJ DIS MCD UNH SAP SHOP
+          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX JPM MNSO NVDA QUBT MU MSFT NKE VSAT WMT NNE BRK-B SPY
           for f in "$RUNNER_TEMP"/out/fin/*.json; do echo "FIN $(basename "$f" .json) $(cat "$f")"; done
       - name: Build financials
         if: github.ref == 'refs/heads/main'
