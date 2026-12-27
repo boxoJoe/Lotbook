@@ -8,7 +8,7 @@ Shape (every field optional, money in the company's reporting currency `cur`):
   eps       {cur, basis, q: [{e, d, act, est}], next: {d, est}, y: [{e, est}]}
             act/est are per quarter on the basis analysts forecast; y = this and next fiscal year
   re        {cur, q: [{e, est}], y: [{e, est}]}   revenue forecasts for periods not reported yet
-  reLog     {period end: last revenue forecast seen before that period was reported}
+  reLog     {"q:" or "y:" + period end: last revenue forecast seen before that period was reported}
   div       {cur, y: [{y, dps, px}]}   dividends by calendar year of the ex-date, and the year's last close
   nextEarn  next expected report date
   pend      1 while a quarter has been reported but its statements have not arrived yet
@@ -217,8 +217,8 @@ def remember_forecasts(fin):
     if re_.get("cur") and re_["cur"] != fin["cur"]:
         return fin
     log = fin.get("reLog", {})
-    for k in ("q", "y"):
-        done = {r["e"] for r in fin[k] if r.get("rev") is not None}
+    for k, stmt in (("q", "q"), ("y", "a")):
+        done = {r["e"] for r in fin[stmt] if r.get("rev") is not None}
         for r in re_.get(k, []):
             if r["e"] not in done:
                 log[f"{k}:{r['e']}"] = r["est"]
