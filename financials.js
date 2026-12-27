@@ -166,7 +166,7 @@ function legend(c){return c.lg?`<div class="flg">${c.lg.map(([col,t,ln])=>`<span
 function render(){
   if(!box||!cur)return;const s=cur,f=DATA[s];
   if(!f){box.innerHTML=`<div class="dsec"><h2>Financials</h2><p class="note">${GOT[s]?`No financial statements for ${esc(s)} yet. Newly listed companies are added over a few days. Funds, warrants and similar listings don’t have any.`:'Financial charts are loading…'}</p></div>`;return}
-  const W=Math.floor(box.clientWidth);if(!W)return;width=W;let h='',any=false;
+  const full=Math.floor(box.clientWidth);if(!full)return;width=full;const two=full>=720,W=two?Math.floor((full-32)/2):full;let h='',any=false;
   for(const c of CHARTS){
     let q=!!(c.aq&&MODE[c.id]==='q'),d=c.make(f,q);if(d?.custom){any=true;const k=s+c.id;h+=`<div class="fc" data-c="${c.id}" data-k="${esc(k)}"><div class="fh"><h3>${c.t}</h3><button type="button" class="fq" data-help="${c.id}" aria-expanded="${!!HELP[c.id]}" aria-label="About ${c.t.toLowerCase()}">?</button><span class="fend">Year to ${monYr(f.seg.end)}</span></div>${HELP[c.id]?`<p class="note fhelp">${c.help(f)}</p>`:''}${d.custom(PICK[k]??null)}<p class="fsrc">Source: ${filing(f)}</p></div>`;continue}const other=c.aq&&c.make(f,!q);if(!d&&other){q=!q;d=other}if(!d)continue;any=true;
     const key=s+c.id+(q?'q':'a'),n=d.rows.length,sel=Math.min(PICK[key]??n-1,n-1),[H,svg]=d.draw(W,d.pager?sel:PICK[key]!=null?sel:null),say=d.say(d.rows[sel]);
@@ -178,7 +178,7 @@ ${d.pager&&n>1?`<div class="fper" role="group" aria-label="Period">${d.rows.map(
 <p class="fsay" aria-live="polite">${say}</p><p class="fsrc">${c.src==='financials/'?sources(f,s,q,d.rows):`Source: ${link(yahoo(s,c.src),'Yahoo Finance')}`}</p></div>`;
   }
   const foreign=f.cur&&f.cur!=='USD';
-  box.innerHTML=any?`<div class="dsec fin"><h2>Financials</h2><p class="note">Tap a chart to read a period.${foreign?` Company figures are in ${esc(f.cur)}, the currency it reports in; earnings and dividends per share are in ${esc(f.eps?.cur||f.div?.cur||'USD')}.`:''} Updated ${new Date(f.at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, and again after each earnings report.${f.pend?` The latest quarter has been reported. ${f.q?.at(-1)?.src?'Its debt and cash flow':'Its full statements'} will appear once Yahoo has them.`:''}</p>${h}${f.seg?.acc&&!f.seg.biz&&!f.seg.geo?`<p class="note">Its ${filing(f)} has no split of revenue by business or country that adds up to the total, so none is shown.</p>`:''}</div>`:'';
+  box.innerHTML=any?`<div class="dsec fin"><h2>Financials</h2><p class="note">Tap a chart to read a period.${foreign?` Company figures are in ${esc(f.cur)}, the currency it reports in; earnings and dividends per share are in ${esc(f.eps?.cur||f.div?.cur||'USD')}.`:''} Updated ${new Date(f.at*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, and again after each earnings report.${f.pend?` The latest quarter has been reported. ${f.q?.at(-1)?.src?'Its debt and cash flow':'Its full statements'} will appear once Yahoo has them.`:''}</p><div class="fgrid2${two?' two':''}">${h}</div>${f.seg?.acc&&!f.seg.biz&&!f.seg.geo?`<p class="note">Its ${filing(f)} has no split of revenue by business or country that adds up to the total, so none is shown.</p>`:''}</div>`:'';
 }
 async function load(s){
   if(GOT[s]&&Date.now()-GOT[s]<STALE||location.protocol==='file:'&&(GOT[s]=1))return;
@@ -200,6 +200,7 @@ addEventListener('resize',()=>{if(box?.isConnected&&Math.floor(box.clientWidth)!
 document.head.insertAdjacentHTML('beforeend',`<style>
 .fin,.fin svg{--f1:light-dark(#257de0,#338ced);--f2:light-dark(#f47230,#e76624);--f3:light-dark(#00b894,#00a888);--f4:light-dark(#f2a600,#d28e05);--f5:light-dark(#ee7fac,#e24d8b);--f6:light-dark(#008a17,#0aac23);--f7:light-dark(#6a4ce2,#9887ef)}
 .fc{padding:14px 0 12px;border-bottom:1px solid var(--line)}.fc:last-child{border-bottom:0}
+.fgrid2.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.two .fc:nth-last-child(2):nth-child(odd){border-bottom:0}
 .fh{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:40px}.fh h3{font-size:15px;font-weight:600;margin:0;line-height:1.25}.fh .seg{margin-left:auto;flex:none}
 .fq{flex:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--panel2);color:var(--mute);font-size:12px;font-weight:700;padding:0;position:relative}.fq::after{content:"";position:absolute;inset:-11px}
 .fc svg{display:block;width:100%;overflow:visible;touch-action:pan-y}.fc svg [data-i]{cursor:pointer}

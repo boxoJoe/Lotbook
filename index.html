@@ -300,6 +300,7 @@ p.note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .chip{border:0;background:var(--panel2);color:var(--ink);border-radius:7px;font-size:11.5px;font-weight:600;padding:0 8px;min-height:26px}
 .dh{display:flex;align-items:center;gap:10px;padding:10px 0;position:sticky;top:var(--hh,62px);background:var(--bg);z-index:6}
 .dh .px{margin-left:auto}
+.dxb{display:none}
 .dsec{margin-top:16px}
 .dsec>h2{margin-bottom:8px}
 .rdbar{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--panel);margin:-10px -18px 10px;padding:10px 18px;border-bottom:1px solid var(--line)}
@@ -321,6 +322,9 @@ body.dt .dh{top:0}
 body.dt .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.dt .ov,body.dt .rz,body.dt .tx,body.dt .nl,body.dt .grid{grid-template-columns:minmax(0,1fr)}
 body.dt #detail .perf{height:200px}
+.iconbtn.dxb{display:grid;place-items:center;flex:none}
+body.dt.dx #detail{left:0;width:auto;border-left:0;padding:0 max(16px,(100% - 1100px)/2) 20px}
+body.dt.dx #detail .perf{height:clamp(200px,40vh,340px)}
 }
 .dr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;min-height:52px;font-size:14px;color:var(--ink)}
 .dr.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 14px}
@@ -1359,6 +1363,9 @@ function openDetail(sym){
   if(detP==='5Y'&&!M[sym]?.w)loadAllWeekly().then(()=>renderDetail(holdings()));
   ensureLookup(sym);ensureMoreAn(sym);
 }
+let detFull=localStorage.getItem('lotbook.detFull')==='1';document.body.classList.toggle('dx',detFull);
+function toggleFull(){const d=$('detail'),y=d.scrollTop/(d.scrollHeight||1);detFull=!detFull;try{localStorage.setItem('lotbook.detFull',detFull?'1':'0')}catch(e){}
+  document.body.classList.toggle('dx',detFull);renderDetail(holdings());d.scrollTop=y*d.scrollHeight;d.querySelector('.dxb')?.focus({preventScroll:true})}
 function closeDetail(){if(!det)return;det=null;document.body.classList.remove('dt');renderAll();if(!isWide())scrollTo(0,detY)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&det&&!$('scrim').classList.contains('on'))closeDetail()});
 function detailSeries(sym,p){
@@ -1379,7 +1386,8 @@ function renderDetail(H){
   const tr=newsFor(sym,6),news=tr.length?tr:(LNEWS[sym]||[]).slice(0,6),lk=LK[sym];
   el.innerHTML=`<div class="dh"><button class="iconbtn" data-act="dclose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div style="min-width:0"><div class="tk">${esc(sym)}</div><div class="nm">${esc(q.name||NAMES[sym]||NM[sym]||SYMAP.get(sym)?.n||'')}</div></div>
-<div class="px"><b>${px(P)}</b><span class="${cls(dayp)}">${ch==null?'—':(ch>=0?'+':'')+f2.format(ch)} (${pct(dayp)})</span></div></div>
+<div class="px"><b>${px(P)}</b><span class="${cls(dayp)}">${ch==null?'—':(ch>=0?'+':'')+f2.format(ch)} (${pct(dayp)})</span></div>
+<button class="iconbtn dxb" data-act="dexp" aria-pressed="${detFull}" aria-label="${detFull?'Show beside the list':'Expand to full screen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${detFull?'M20 4l-6 6m0-5v5h5M4 20l6-6m0 5v-5H5':'M14 10l6-6m-5 0h5v5M10 14l-6 6m5 0H4v-5'}"/></svg></button></div>
 ${lk&&lk.state==='loading'&&lk.t0?`<div class="lkmsg" style="display:block"><div style="display:flex;gap:10px"><span style="flex:1">${esc(lk.msg)}. <span id="lkstage">${lkStage(lk.t0)}</span>…</span><b id="lkpct" style="color:var(--ink)">${lkPct(lk.t0)}%</b></div><div class="pbar"><i id="lkbar" style="width:${lkPct(lk.t0)}%"></i></div></div>`
 :lk&&lk.msg?`<div class="lkmsg"><span style="flex:1">${esc(lk.msg)}</span>${lk.state==='err'?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Try again</button>`:''}</div>`
 :lk&&lk.state==='ok'&&!allSyms().includes(sym)&&q.at&&q.src==='job'&&Date.now()-q.at>30*60e3?`<div class="lkmsg"><span style="flex:1">Price as of ${new Date(q.at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.</span>${SY.token?`<button class="btn sm" data-act="lookup" data-sym="${esc(sym)}">Refresh</button>`:''}</div>`:''}
@@ -1907,6 +1915,7 @@ document.body.addEventListener('click',e=>{
   if(t.classList.contains('tile')){sumOpen.add(t.dataset.sym);renderSummary(holdings());const el=document.querySelector(`[data-srow="${CSS.escape(t.dataset.sym)}"]`);if(el){$('sumTable').closest('.card').scrollIntoView({block:'start'});el.scrollIntoView({block:'center'})}return}
   const a=t.dataset.act,sym=t.dataset.sym;
   if(a==='dclose')return closeDetail();
+  if(a==='dexp')return toggleFull();
   if(a==='lnew'){onlyNew=!onlyNew;newsN=40;renderNews();return}
   if(a==='lseen'){onlyNew=false;markSeen();renderNews();return}
   if(a==='lcov'){covOpen=covOpen===t.dataset.u?'':t.dataset.u;renderLive();return}
