@@ -557,10 +557,10 @@ body.dt #detail .perf{height:200px}
         <p class="note">Stock pages show analyst ratings and price targets from Yahoo Finance. Add a free key from any service below to see its numbers next to Yahoo’s. Keys and results stay on this device.</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">Alpha Vantage key<input id="avk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
-          <p class="note" style="margin:0">Average target and rating counts. Free keys allow 25 lookups a day. <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+          <p class="note" style="margin:0">Average target and rating counts. Free keys allow 25 requests a day and 5 a minute, and Lotbook stops there. <span id="avUse"></span> <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer">Get a key</a></p>
           <label class="f">Financial Modeling Prep key<input id="fmpk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
-          <p class="note" style="margin:0">Low, average and high targets plus rating counts. Free keys cover about 87 large companies. <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
-          <p class="note" style="margin:0">Finnhub adds rating counts using the Finnhub key under Price source.</p>
+          <p class="note" style="margin:0">Low, average and high targets plus rating counts. Free keys cover about 87 large companies and 250 requests a day, and Lotbook stops there. Each stock takes 2. <span id="fmpUse"></span> <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+          <p class="note" style="margin:0">Finnhub adds rating counts using the Finnhub key under Price source. Its free limit is 60 requests a minute, counting live quotes, and Lotbook stops there.</p>
           <div class="row"><button class="btn sm pri" id="saveAn">Save analyst keys</button></div>
         </div>
       </div>
@@ -743,10 +743,10 @@ async function loadDaily(sym){
 }
 async function loadWeekly(sym){const r=parseChart(await getJSON(yUrl(sym,'5y','1wk')));(M[sym]??={}).w={t:r.t,c:r.c}}
 async function finnhub(sym){
-  const k=S.prefs.fhk;const q=await tryFetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(k)}`);
+  const k=S.prefs.fhk;if(apiTake('fh'))throw new Error('limit');const q=await tryFetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(k)}`);
   if(!q||!q.c)throw new Error('no quote');const x=M[sym]??={};
   Object.assign(x,{price:q.c,prev:q.pc,open:q.o,hi:q.h,lo:q.l,src:'finnhub',at:Date.now()});
-  if(!x.hi52){try{const m=await tryFetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(sym)}&metric=all&token=${encodeURIComponent(k)}`);x.hi52=m.metric['52WeekHigh'];x.lo52=m.metric['52WeekLow']}catch(e){}}
+  if(!x.hi52&&!apiTake('fh')){try{const m=await tryFetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(sym)}&metric=all&token=${encodeURIComponent(k)}`);x.hi52=m.metric['52WeekHigh'];x.lo52=m.metric['52WeekLow']}catch(e){}}
 }
 function symbols(){return[...new Set(S.lots.map(l=>l.sym))]}
 const watchSyms=()=>[...new Set(S.watch.map(w=>w.sym))];
@@ -1021,7 +1021,7 @@ function renderRealized(){
 const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
 for(const id of['io','fhk','relay','ghk','avk','fmpk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
-function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');$('avUse').textContent=S.prefs.avk?`Used in the last 24 hours on this device: ${apiUsed('av')} of 25.`:'';$('fmpUse').textContent=S.prefs.fmpk?`Used in the last 24 hours on this device: ${apiUsed('fmp')} of 250.`:'';
   const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
@@ -1561,6 +1561,22 @@ ${w!=null?`<div class="dbar" role="img" aria-label="${f0.format(w)} percent of b
 /* Extra analyst sources, read straight from each provider's API with the user's own key. Results are kept on this device
    only (never in the public repo), for a day per stock, because the free plans have small daily limits. */
 const MA={},MAKEY='lotbook.analysts.v1',MADAY=864e5;
+/* Free-plan limits, enforced here before any request leaves the device. Windows are rolling (the last 24 hours, the last
+   minute), which is never looser than a provider's own fixed day or minute. Counts are per device. */
+const ALIM={av:[[25,864e5],[5,6e4]],fmp:[[250,864e5]],fh:[[60,6e4]]},AUKEY='lotbook.apiuse.v1';
+const auLoad=()=>{try{return JSON.parse(localStorage.getItem(AUKEY))||{}}catch(e){return{}}};
+const auSave=u=>{try{localStorage.setItem(AUKEY,JSON.stringify(u))}catch(e){}};
+const auList=(u,id)=>{const now=Date.now(),max=Math.max(...ALIM[id].map(l=>l[1]));return(Array.isArray(u[id])?u[id]:[]).filter(t=>t<=now&&now-t<max)};
+function apiUsed(id,ms=864e5){const now=Date.now();return auList(auLoad(),id).filter(t=>now-t<ms).length}
+function apiBlocked(id){return(auLoad()['b:'+id]||0)>Date.now()}
+/* Reserve `cost` requests for a provider. Returns '' when allowed, otherwise the reason it is not. */
+function apiTake(id,cost=1){
+  const u=auLoad(),now=Date.now(),l=auList(u,id);
+  if((u['b:'+id]||0)>now)return'the free limit is used up for now';
+  for(const[n,ms]of ALIM[id])if(l.filter(t=>now-t<ms).length+cost>n)return ms>6e4?`today’s free limit of ${n} requests is used up`:'too many requests this minute, try again shortly';
+  for(let i=0;i<cost;i++)l.push(now);u[id]=l;auSave(u);return'';
+}
+function apiBlock(id,ms){const u=auLoad();u['b:'+id]=Date.now()+ms;auSave(u)}
 const anum=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const anRec=(o,ks)=>{const r={};['sb','b','h','s','ss'].forEach((k,i)=>r[k]=Math.round(anum(o[ks[i]])));return Object.values(r).some(v=>v>0)?r:null};
 const anErr=m=>Object.assign(new Error(m),{say:m});
@@ -1569,18 +1585,18 @@ async function anGet(url){
   try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});
     if(r.status===401)throw anErr('the key was not accepted');
     if(r.status===402||r.status===403)throw anErr('not included in the free plan for this stock');
-    if(r.status===429)throw anErr('the free limit is used up for now');
+    if(r.status===429)throw Object.assign(anErr('the free limit is used up for now'),{lim:1});
     if(!r.ok)throw anErr('no answer right now');
     return await r.json()}finally{clearTimeout(t)}
 }
 const ASRC=[
-  {id:'av',name:'Alpha Vantage',key:'avk',url:'https://www.alphavantage.co/documentation/#company-overview',
+  {id:'av',name:'Alpha Vantage',key:'avk',cost:1,url:'https://www.alphavantage.co/documentation/#company-overview',
     async get(sym,k){
       const j=await anGet(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`);
-      const m=j.Information||j.Note||j['Error Message'];if(m)throw anErr(/limit|per day|per second|frequency/i.test(m)?'the free limit is used up for now':'the key was not accepted');
+      const m=j.Information||j.Note||j['Error Message'];if(m){const lim=/limit|per day|per minute|per second|frequency/i.test(m);throw Object.assign(anErr(lim?'the free limit is used up for now':'the key was not accepted'),{lim:lim?(/per day|daily/i.test(m)?2:1):0})}
       const t=anum(j.AnalystTargetPrice);
       return{rec:anRec(j,['AnalystRatingStrongBuy','AnalystRatingBuy','AnalystRatingHold','AnalystRatingSell','AnalystRatingStrongSell']),pt:t>0?{mean:t}:null}}},
-  {id:'fmp',name:'Financial Modeling Prep',key:'fmpk',url:'https://site.financialmodelingprep.com/developer/docs/stable/price-target-consensus',
+  {id:'fmp',name:'Financial Modeling Prep',key:'fmpk',cost:2,url:'https://site.financialmodelingprep.com/developer/docs/stable/price-target-consensus',
     async get(sym,k){
       const q=`?symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`,b='https://financialmodelingprep.com/stable/';
       const rs=await Promise.allSettled([anGet(b+'price-target-consensus'+q),anGet(b+'grades-consensus'+q)]);
@@ -1588,7 +1604,7 @@ const ASRC=[
       const[p,g]=rs.map(r=>r.status==='fulfilled'?(Array.isArray(r.value)?r.value[0]:r.value)||{}:{});
       const pt={};for(const[a,f]of[['low','targetLow'],['mean','targetConsensus'],['high','targetHigh']])if(anum(p[f])>0)pt[a]=anum(p[f]);
       return{rec:anRec(g,['strongBuy','buy','hold','sell','strongSell']),pt:pt.mean?pt:null}}},
-  {id:'fh',name:'Finnhub',key:'fhk',url:'https://finnhub.io/docs/api/recommendation-trends',
+  {id:'fh',name:'Finnhub',key:'fhk',cost:1,url:'https://finnhub.io/docs/api/recommendation-trends',
     async get(sym,k){
       const j=await anGet(`https://finnhub.io/api/v1/stock/recommendation?symbol=${encodeURIComponent(sym.replace(/-/g,'.'))}&token=${encodeURIComponent(k)}`);
       const r=(Array.isArray(j)?j:[]).filter(x=>x&&x.period).sort((a,b)=>a.period<b.period?1:-1)[0];
@@ -1604,9 +1620,12 @@ async function ensureMoreAn(sym){
     const c=maLoad()[id];
     if(c&&Date.now()-c.at<MADAY)MA[id]=c;
     else{
+      const no=apiTake(a.id,a.cost);
+      if(no){MA[id]={err:no,at:Date.now()};if(det===sym)renderDetail(holdings());return}
       MA[id]={load:1};if(det===sym)renderDetail(holdings());
       const mine=MA[id];let v;
-      try{v={...await a.get(sym,k),at:Date.now()}}catch(e){v={err:e.say||'could not be reached',at:Date.now()}}
+      try{v={...await a.get(sym,k),at:Date.now()}}catch(e){v={err:e.say||'could not be reached',at:Date.now()};
+        if(e.lim)apiBlock(a.id,e.lim===2||a.id==='fmp'?12*36e5:a.id==='av'?9e4:6e4)} // the provider says stop: wait before asking again
       if(MA[id]!==mine)return; // keys changed while this was loading
       MA[id]=v;if(!v.err)maSave(a.id,sym,v);
     }
