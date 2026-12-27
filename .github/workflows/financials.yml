@@ -1,13 +1,52 @@
 name: Financials
 on:
+  schedule:
+    - cron: "40 23 * * 1-5"   # after the close and the day's earnings reports; only re-reads stocks that need it
+  workflow_dispatch:
   push:
-    branches: ["claude/project-thread-v5unhh"]
+    paths:
+      - scripts/fin_lib.py
+      - scripts/build_financials.py
+      - .github/workflows/financials.yml
+permissions:
+  contents: write
+concurrency:
+  group: financials-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  probe:
+  financials:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install --quiet yfinance
-      - run: python scripts/probe_fin.py
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements-lookup.txt
+      - run: pip install --quiet -r scripts/requirements-lookup.txt
+      - name: Sample check (branches other than main publish nothing)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX TSM JPM AMD KO MNSO NVDA QUBT CRS MU BRK-B SPY
+          for f in "$RUNNER_TEMP"/out/fin/*.json; do echo "FIN $(basename "$f" .json) $(cat "$f")"; done
+      - name: Build financials
+        if: github.ref == 'refs/heads/main'
+        env:
+          LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
+        run: PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out"
+      - name: Publish orphan financials branch
+        if: github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          N=$(ls fin | wc -l)
+          echo "files=$N"
+          if [ "$N" -lt 50 ]; then echo "too few files, not publishing"; exit 1; fi
+          git init -q -b financials
+          git config user.name "lotbook-financials"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Financials $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/financials
