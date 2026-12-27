@@ -546,6 +546,7 @@ body.dt #detail .perf{height:200px}
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="financials.js"></script>
 <script>
 {
 /* ===== Starting data: your lots (from screenshots, Dec 2026) ===== */
@@ -1316,7 +1317,9 @@ ${analystHTML(sym,P)}
 ${h?`<div class="dsec"><h2>Lots</h2><div class="lots" style="margin-top:0"><div class="lot hd"><span>Bought</span><span class="r">Shares @ cost</span><span class="r">Gain</span><span></span></div>${h.lots.map(l=>{const g=P!=null?l.rem*(P-l.price):null,gp=P!=null?(P/l.price-1)*100:null,held=daysBetween(l.date,today()),lt=held>365;
 return`<div class="lot"><span><b>${fdate(l.date)}</b><small>${lt?'Long term':`Short term · long in ${366-held}d`}</small></span><span class="r"><b>${sh(l.rem)}</b>${l.rem<l.shares?`<small>of ${sh(l.shares)}</small>`:''}<small>@ ${px(l.price)}</small></span><span class="r"><b class="${cls(g)}">${g==null?'—':smoney(g)}</b><small class="${cls(gp)}">${pct(gp)}</small></span><button data-act="edit" data-id="${l.id}" aria-label="Edit lot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`}).join('')}</div></div>`:''}
 <div class="dsec"><h2>Latest news</h2><div class="dnews">${news.length?news.map(i=>`<a href="${esc(i.u)}" data-news="${esc(nkey(i))}" target="_blank" rel="noopener noreferrer">${esc(i.t)}<small>${esc(newsSrc(i))} · ${ago(i.ts)}${isExt(i)?' · opens in its app ↗':''}</small></a>`).join(''):'<p class="note">No headlines for this stock in the last week.</p>'}</div></div>
+<div id="finBox"></div>
 ${companyHTML(sym,P)}`;
+  window.Fin?.mount($('finBox'),sym);
   segs($('detSeg'),detPeriods,detP,v=>{detP=v;renderDetail(holdings());if(v==='5Y'&&!M[det]?.w)loadAllWeekly().then(()=>renderDetail(holdings()))});
   $('detSeg').querySelectorAll('button').forEach(b=>b.style.flex='1');
   detData={sym,h};drawDetChart();
@@ -1366,6 +1369,7 @@ function applyLookup(j){
   if(j.an)AN[s]=j.an;
   if(j.co&&typeof j.co==='object'&&Object.keys(j.co).length)CO[s]=j.co;
   if(Array.isArray(j.news))LNEWS[s]=j.news.filter(i=>i&&i.t&&/^https?:\/\//i.test(i.u||'')).map(i=>({...i,s:[s]}));
+  if(j.fin)window.Fin?.put(s,j.fin);
   return true;
 }
 async function getJ(url,opt){try{const r=await fetch(url,opt);return r.ok?await r.json():null}catch(e){return null}}

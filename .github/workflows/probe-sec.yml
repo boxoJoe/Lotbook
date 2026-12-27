@@ -1,0 +1,9 @@
+name: Probe SEC
+on: {push: {branches: ["claude/project-thread-v5unhh"], paths: ["scripts/probe_sec.py"]}}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_sec.py
+        env: {SEC_CONTACT: "${{ secrets.SEC_CONTACT }}"}
