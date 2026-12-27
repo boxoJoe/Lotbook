@@ -352,6 +352,7 @@ body.dt #detail .perf{height:200px}
 .colinks{display:grid;gap:0;margin-top:6px}.colinks a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);color:var(--acc);font-size:14px;text-decoration:none}.colinks a::after{content:"↗";margin-left:auto;color:var(--mute)}
 .rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .rkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.msrc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.msrc a{color:var(--mute);font-size:13px}.msrc small{display:block;font-size:12px;color:var(--mute)}
 .rkey span{display:flex;align-items:center;gap:5px}.rkey i{width:8px;height:8px;border-radius:2px}
 .lkmsg{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
 .lkmsg .btn{flex:none}
@@ -531,6 +532,18 @@ body.dt #detail .perf{height:200px}
           <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
           <div class="row"><button class="btn sm pri" id="saveSrc">Save and refresh</button></div>
           <p class="note" id="srcInfo"></p>
+        </div>
+      </div>
+      <div class="card" id="anCard">
+        <h2>More analyst sources</h2>
+        <p class="note">Stock pages show analyst ratings and price targets from Yahoo Finance. Add a free key from any service below to see its numbers next to Yahoo’s. Keys and results stay on this device.</p>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <label class="f">Alpha Vantage key<input id="avk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
+          <p class="note" style="margin:0">Average target and rating counts. Free keys allow 25 lookups a day. <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+          <label class="f">Financial Modeling Prep key<input id="fmpk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
+          <p class="note" style="margin:0">Low, average and high targets plus rating counts. Free keys cover about 87 large companies. <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+          <p class="note" style="margin:0">Finnhub adds rating counts using the Finnhub key under Price source.</p>
+          <div class="row"><button class="btn sm pri" id="saveAn">Save analyst keys</button></div>
         </div>
       </div>
       <div class="card" id="resetCard">
@@ -961,9 +974,9 @@ function renderRealized(){
   svg.innerHTML=`<line x1="6" x2="${W-54}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".3"/><path d="${dpath}" fill="none" stroke="${c>=0?'var(--up)':'var(--dn)'}" stroke-width="2"/><text x="${W-48}" y="${Y(c)+4}" font-size="12" font-weight="600" fill="currentColor">${moneyK(c)}</text><text x="6" y="${H-4}" font-size="11" fill="currentColor" opacity=".6">${fdate(t0)}</text><text x="${W-54}" y="${H-4}" font-size="11" fill="currentColor" opacity=".6" text-anchor="end">Today</text>`;
 }
 const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
-for(const id of['io','fhk','relay','ghk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
+for(const id of['io','fhk','relay','ghk','avk','fmpk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
-function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');
   const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
@@ -1276,7 +1289,7 @@ function openDetail(sym){
   if(isWide())$('detail').scrollTop=0;else scrollTo(0,0);
   if(!was&&isWide())renderAll();
   if(detP==='5Y'&&!M[sym]?.w)loadAllWeekly().then(()=>renderDetail(holdings()));
-  ensureLookup(sym);
+  ensureLookup(sym);ensureMoreAn(sym);
 }
 function closeDetail(){if(!det)return;det=null;document.body.classList.remove('dt');renderAll();if(!isWide())scrollTo(0,detY)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&det&&!$('scrim').classList.contains('on'))closeDetail()});
@@ -1478,7 +1491,79 @@ ${w!=null?`<div class="dbar" role="img" aria-label="${f0.format(w)} percent of b
 <div class="colinks">${lnk(sec10k,'Annual reports (10-K) on SEC EDGAR')}${lnk(`https://www.sec.gov/edgar/search/#/q=${encodeURIComponent('"customers" "10%"')}&category=custom&forms=10-K&entityName=${e}`,'Search its filings for major customers')}</div></div>`;
   return h;
 }
-function analystHTML(sym,P){
+/* Extra analyst sources, read straight from each provider's API with the user's own key. Results are kept on this device
+   only (never in the public repo), for a day per stock, because the free plans have small daily limits. */
+const MA={},MAKEY='lotbook.analysts.v1',MADAY=864e5;
+const anum=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const anRec=(o,ks)=>{const r={};['sb','b','h','s','ss'].forEach((k,i)=>r[k]=Math.round(anum(o[ks[i]])));return Object.values(r).some(v=>v>0)?r:null};
+const anErr=m=>Object.assign(new Error(m),{say:m});
+async function anGet(url){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
+  try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});
+    if(r.status===401)throw anErr('the key was not accepted');
+    if(r.status===402||r.status===403)throw anErr('not included in the free plan for this stock');
+    if(r.status===429)throw anErr('the free limit is used up for now');
+    if(!r.ok)throw anErr('no answer right now');
+    return await r.json()}finally{clearTimeout(t)}
+}
+const ASRC=[
+  {id:'av',name:'Alpha Vantage',key:'avk',url:'https://www.alphavantage.co/documentation/#company-overview',
+    async get(sym,k){
+      const j=await anGet(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`);
+      const m=j.Information||j.Note||j['Error Message'];if(m)throw anErr(/limit|per day|per second|frequency/i.test(m)?'the free limit is used up for now':'the key was not accepted');
+      const t=anum(j.AnalystTargetPrice);
+      return{rec:anRec(j,['AnalystRatingStrongBuy','AnalystRatingBuy','AnalystRatingHold','AnalystRatingSell','AnalystRatingStrongSell']),pt:t>0?{mean:t}:null}}},
+  {id:'fmp',name:'Financial Modeling Prep',key:'fmpk',url:'https://site.financialmodelingprep.com/developer/docs/stable/price-target-consensus',
+    async get(sym,k){
+      const q=`?symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`,b='https://financialmodelingprep.com/stable/';
+      const rs=await Promise.allSettled([anGet(b+'price-target-consensus'+q),anGet(b+'grades-consensus'+q)]);
+      if(rs.every(r=>r.status==='rejected'))throw rs[0].reason;
+      const[p,g]=rs.map(r=>r.status==='fulfilled'?(Array.isArray(r.value)?r.value[0]:r.value)||{}:{});
+      const pt={};for(const[a,f]of[['low','targetLow'],['mean','targetConsensus'],['high','targetHigh']])if(anum(p[f])>0)pt[a]=anum(p[f]);
+      return{rec:anRec(g,['strongBuy','buy','hold','sell','strongSell']),pt:pt.mean?pt:null}}},
+  {id:'fh',name:'Finnhub',key:'fhk',url:'https://finnhub.io/docs/api/recommendation-trends',
+    async get(sym,k){
+      const j=await anGet(`https://finnhub.io/api/v1/stock/recommendation?symbol=${encodeURIComponent(sym.replace(/-/g,'.'))}&token=${encodeURIComponent(k)}`);
+      const r=(Array.isArray(j)?j:[]).filter(x=>x&&x.period).sort((a,b)=>a.period<b.period?1:-1)[0];
+      return{rec:r?anRec(r,['strongBuy','buy','hold','sell','strongSell']):null,asOf:r?r.period:''}}}
+];
+const maLoad=()=>{try{return JSON.parse(localStorage.getItem(MAKEY))||{}}catch(e){return{}}};
+function maSave(id,sym,v){try{const c=maLoad();c[id+':'+sym]=v;for(const k in c)if(!(Date.now()-c[k].at<MADAY))delete c[k];localStorage.setItem(MAKEY,JSON.stringify(c))}catch(e){}}
+async function ensureMoreAn(sym){
+  if(!validSym(sym)||/[\^=]/.test(sym))return;
+  await Promise.all(ASRC.map(async a=>{
+    const k=S.prefs[a.key],id=a.id+':'+sym;if(!k)return;
+    const m=MA[id];if(m&&(m.load||Date.now()-m.at<(m.err?6e4:MADAY)))return;
+    const c=maLoad()[id];
+    if(c&&Date.now()-c.at<MADAY)MA[id]=c;
+    else{
+      MA[id]={load:1};if(det===sym)renderDetail(holdings());
+      const mine=MA[id];let v;
+      try{v={...await a.get(sym,k),at:Date.now()}}catch(e){v={err:e.say||'could not be reached',at:Date.now()}}
+      if(MA[id]!==mine)return; // keys changed while this was loading
+      MA[id]=v;if(!v.err)maSave(a.id,sym,v);
+    }
+    if(det===sym)renderDetail(holdings());
+  }));
+}
+function moreAnHTML(sym,P){
+  const on=ASRC.filter(a=>S.prefs[a.key]);if(!on.length)return'';
+  const row=a=>{
+    const v=MA[a.id+':'+sym];let body;
+    if(!v||v.load)body='<small>Loading…</small>';
+    else if(v.err)body=`<small>Unavailable: ${esc(v.err)}.</small>`;
+    else if(!v.rec&&!v.pt)body='<small>No analyst data for this stock.</small>';
+    else{
+      const p=v.pt,up=p&&P?(p.mean/P-1)*100:null,r=v.rec;
+      const t=p?`<b>${px(p.mean)}</b> average target${up==null?'':` <span class="${cls(up)}">${pct(up)}</span>`}${p.low&&p.high?`<small>Range ${px(p.low)} to ${px(p.high)}</small>`:''}`:'';
+      const n=r?`<small>${r.sb+r.b} buy · ${r.h} hold · ${r.s+r.ss} sell${v.asOf?`, as of ${mdy(v.asOf)}`:''}</small>`:'';
+      body=t+n;
+    }
+    return`<div class="msrc"><a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.name}</a><div>${body}</div></div>`};
+  return`<div class="dsec"><h2>Other analyst sources</h2>${on.map(row).join('')}<p class="note">Each service polls its own set of analysts, so the numbers differ and the same analyst can appear in more than one. Checked at most once a day per stock.</p></div>`;
+}
+function analystHTML(sym,P){return yahooAnHTML(sym,P)+moreAnHTML(sym,P)}
+function yahooAnHTML(sym,P){
   const a=AN[sym];if(!a)return'';const r=a.rec||{},tot=(r.sb||0)+(r.b||0)+(r.h||0)+(r.s||0)+(r.ss||0);
   const lab={strong_buy:'Strong buy',buy:'Buy',hold:'Hold',underperform:'Underperform',sell:'Sell',strong_sell:'Strong sell'}[a.key]||'';
   const seg=[['sb','Strong buy','hsl(135 55% 34%)'],['b','Buy','hsl(135 40% 46%)'],['h','Hold','#8b93a1'],['s','Sell','hsl(4 60% 55%)'],['ss','Strong sell','hsl(4 70% 40%)']].filter(([k])=>r[k]>0);
@@ -1666,6 +1751,7 @@ function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))t
 $('imp').onclick=()=>{delete $('io').dataset.ed;importText($('io').value)};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
 $('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
+$('saveAn').onclick=()=>{for(const id of['avk','fmpk']){delete $(id).dataset.ed;S.prefs[id]=$(id).value.trim()}save();for(const k in MA)delete MA[k];toast('Analyst keys saved');if(det){renderDetail(holdings());ensureMoreAn(det)}};
 let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
 let txPlan=[];
