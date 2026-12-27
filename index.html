@@ -1353,7 +1353,7 @@ function drawDetChart(){
   const {sym,h}=detData,s=detailSeries(sym,detP),tip=$('detTip');
   svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
   let nDots=0,avgOn=false;const idle=()=>{tip.textContent=s?(detP==='1D'?'Today, compared with the previous close.':[nDots?'Orange dots mark your buys.':'',avgOn?'The dashed orange line is your average cost.':'',TG.length?'Colored dots are analysts’ 12-month price targets from Yahoo Finance.':''].filter(Boolean).join(' ')||'Drag across the chart to read a price.'):''};
-  if(!s){svg.innerHTML=`<text x="0" y="${Hh/2}" fill="currentColor" opacity=".5" font-size="13">${detP==='5Y'?'Loading 5-year history…':detP==='1D'?'Today’s chart appears while the market is open.':'Price history arrives with the next price update.'}</text>`;svg.onpointermove=svg.onpointerleave=null;tip.textContent='';$('detLg').innerHTML='';if($('detSrc'))$('detSrc').hidden=true;return}
+  if(!s){svg.innerHTML=`<text x="0" y="${Hh/2}" fill="currentColor" opacity=".5" font-size="13">${detP==='5Y'?'Loading 5-year history…':detP==='1D'?'Today’s chart appears while the market is open.':LK[sym]?.state==='need'?'No price history for this stock.':'Price history arrives with the next price update.'}</text>`;svg.onpointermove=svg.onpointerleave=null;tip.textContent='';$('detLg').innerHTML='';if($('detSrc'))$('detSrc').hidden=true;return}
   const TG=detP==='1D'?[]:targetsFor(sym),axR=46,zone=TG.length?Math.min(104,Math.round(W*.27)):0;
   const c=s.c,t=s.t,base=s.base??c[0],padL=4,padR=axR+zone,padT=TG.length?20:10,padB=t?22:8;
   let mn=Math.min(...c,s.base??Infinity),mx=Math.max(...c,s.base??-Infinity);
