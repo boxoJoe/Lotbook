@@ -25,6 +25,7 @@ jobs:
       - name: Fetch lookup
         run: python scripts/fetch_lookup.py
         env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
           LOOKUP_SYMBOL: ${{ github.event.inputs.symbol }}
       - name: Commit lookup
         env:

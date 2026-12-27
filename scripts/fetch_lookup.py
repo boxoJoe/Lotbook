@@ -5,6 +5,7 @@ from fetch_prices import frame, col
 from fetch_news import src_yahoo
 from analyst_lib import analyst_for
 from company_lib import company_for, load_peers
+from fin_lib import financials_for
 
 PAT = re.compile(r"^[A-Z0-9.\-^=]{1,12}$")
 
@@ -67,6 +68,12 @@ def build(sym):
             out["co"] = co
     except Exception as e:  # noqa
         print("company failed", type(e).__name__, file=sys.stderr)
+    try:
+        fin = financials_for(sym, ticker=tk, info=info)
+        if fin:
+            out["fin"] = fin
+    except Exception as e:  # noqa
+        print("financials failed", type(e).__name__, file=sys.stderr)
     try:
         news = sorted(src_yahoo(sym), key=lambda i: -i["ts"])[:10]
         if news:
