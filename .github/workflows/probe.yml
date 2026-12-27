@@ -2,7 +2,6 @@ name: Probe quotes
 on:
   push:
     branches: ["claude/project-thread-bx1rya"]
-    paths: [".github/workflows/probe.yml"]
 permissions:
   contents: read
 jobs:
@@ -15,30 +14,10 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install --quiet yfinance
       - run: |
-          cat > /tmp/p.py <<'P'
-          import json,time,urllib.request
-          from yfinance.data import YfData
-          S=[s for s,_ in json.load(open('data/symbols.json'))['s']]
-          print(len(S))
-          y=YfData()
-          t0=time.time();got={};n=500
-          for i in range(0,len(S),n):
-              c=S[i:i+n]
-              try:
-                  r=y.get('https://query1.finance.yahoo.com/v7/finance/quote',params={'symbols':','.join(c),'fields':'regularMarketPrice,regularMarketPreviousClose,regularMarketTime,shortName'})
-                  j=r.json()['quoteResponse']['result']
-                  if i==0: print(r.status_code,len(j),json.dumps(j[0])[:900])
-                  for q in j: got[q['symbol']]=q
-              except Exception as e: print(i,type(e).__name__,str(e)[:200])
-              time.sleep(.3)
-          ok=[s for s in S if got.get(s,{}).get('regularMarketPrice') is not None]
-          print('yahoo',len(got),'priced',len(ok),'secs',time.time()-t0)
-          miss=[s for s in S if s not in set(ok)];print('missing',len(miss),miss[::max(1,len(miss)//60)])
-          r=y.get('https://query1.finance.yahoo.com/v7/finance/quote',params={'symbols':'BRK-B,BRK.B,VFIAX,FXAIX,BTC-USD,SHOP.TO,VOD.L,SPAXX,^GSPC,XYZNOPE'})
-          print([(q['symbol'],q.get('regularMarketPrice'),q.get('quoteType'),q.get('currency'),q.get('regularMarketTime')) for q in r.json()['quoteResponse']['result']])
-          for u in ['https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true','https://api.nasdaq.com/api/screener/etf?download=true']:
-              try:
-                  t=time.time();b=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'}),timeout=30).read();print(u,len(b),time.time()-t,b[:500])
-              except Exception as e: print(u,type(e).__name__,e)
+          python scripts/fetch_quotes.py /tmp/q
+          ls -l /tmp/q/quotes; cat /tmp/q/index.json; gzip -c /tmp/q/quotes/S.json | wc -c
+          python - <<'P'
+          import json
+          for s in ['AAPL','BRK-B','PLTR','SPY','VTI','BAC-M','AAC-U','AACG','TSLA','KO']:
+              d=json.load(open(f'/tmp/q/quotes/{s[0]}.json')); print('ROW',s,d['f'],d['q'].get(s))
           P
-          PYTHONPATH= python /tmp/p.py

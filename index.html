@@ -525,7 +525,7 @@ body.dt #detail .perf{height:200px}
       </div>
       <div class="card">
         <h2>Price source</h2>
-        <p class="note">Prices, history and news headlines are refreshed by the site's GitHub job every 15 minutes while the market is open (Yahoo Finance data). For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens. Tickers you add or watch are picked up by the job automatically once your sync file ID is saved in the project (see setup).</p>
+        <p class="note">Prices for US-listed stocks and ETFs are refreshed by the site's GitHub job about every 15 to 60 minutes while the market is open (Yahoo Finance data). No key or account is needed. Mutual funds, crypto and stocks listed only outside the US aren't covered. For up-to-the-second quotes, add a free Finnhub key (finnhub.io); it's used whenever the app opens.</p>
         <div style="display:grid;gap:10px;margin-top:10px">
           <label class="f">Finnhub API key (optional)<input id="fhk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
           <label class="f">Your own relay prefix (optional)<input id="relay" autocomplete="off" spellcheck="false" placeholder="https://your-worker.example.dev/?url="></label>
@@ -722,6 +722,7 @@ const watchSyms=()=>[...new Set(S.watch.map(w=>w.sym))];
 const allSyms=()=>[...new Set([...symbols(),...watchSyms()])];
 function persistCache(){try{const slim={};for(const[s,x]of Object.entries(M)){if(x.src==='snap')continue;slim[s]={...x,w:undefined}}localStorage.setItem(CKEY,JSON.stringify({ts:Date.now(),M:slim}))}catch(e){}}
 
+const REPO=(()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];return m&&r?m[1]+'/'+r:'boxoJoe/Lotbook'})();
 let busy=false,lastLive=null,lastErr=0,snapAt=0,yahooDead=false;
 /* prices.json is written next to the page every 15 min by the site's GitHub job */
 async function loadSnapshot(){
@@ -732,12 +733,33 @@ async function loadSnapshot(){
     for(const[s,d]of Object.entries(j.d||{}))(M[s]??={}).d=d;
     for(const[s,c]of Object.entries(j.i||{}))(M[s]??={}).i={c};
     for(const[s,w]of Object.entries(j.w||{}))(M[s]??={}).w=w;
-    snapAt=j.at*1000;return true;
+    jobSyms=new Set(Object.keys(j.q||{}));snapAt=j.at*1000;return true;
   }catch(e){return false}
+}
+/* Every US-listed ticker: quotes come from the `quotes` branch (one small file per first letter), chart history from the
+   daily `cache` branch. Needs no token or key. Used for tickers that prices.json does not follow. */
+const RAW='https://raw.githubusercontent.com/'+REPO,QS={},HIST={};let jobSyms=new Set();
+const dirSym=s=>s.replace(/\./g,'-');
+async function loadQuotes(syms){
+  if(location.protocol==='file:')return;
+  const want=syms.filter(s=>/^[A-Z][A-Z.\-]*$/.test(s)&&!jobSyms.has(s));
+  await Promise.all([...new Set(want.map(s=>s[0]))].map(async k=>{
+    if(QS[k]&&Date.now()-QS[k].got<5*60e3)return;
+    try{const j=await tryFetch(`${RAW}/quotes/quotes/${k}.json?t=${Math.floor(Date.now()/3e5)}`);if(j&&j.q&&j.f)QS[k]={...j,got:Date.now()}}catch(e){}
+  }));
+  for(const s of want){
+    const j=QS[s[0]],r=j&&j.q[dirSym(s)];if(!r)continue;
+    const x=M[s]??={};if(x.src!=='snap'&&x.price!=null&&x.at>j.at*1000)continue;
+    j.f.forEach((f,i)=>{if(r[i]!=null)x[f]=r[i]});x.src='job';x.at=j.at*1000;
+  }
+  await pool(want.filter(s=>!HIST[s]),6,async s=>{
+    HIST[s]=1;const j=await getJ(`${RAW}/cache/lookup/${encodeURIComponent(dirSym(s))}.json`);if(j&&!j.error&&j.q)applyLookup({...j,sym:s});
+  });
 }
 async function refresh(full){
   if(busy)return;busy=true;$('refresh').classList.add('spin');setStatus('load');
   const gotSnap=await loadSnapshot();loadNews().then(ok=>ok&&renderNews());loadVault().then(ok=>ok&&curTab==='live'&&renderNews());loadAnalyst().then(ok=>ok&&det&&renderDetail(holdings()));loadDiscover().then(ok=>ok&&renderDiscover());if(gotSnap)renderAll();
+  await loadQuotes(allSyms());renderAll();
   const syms=allSyms(),all=[...syms,...IDX.map(i=>i.s)];let ok=0,bad=0;
   const missing=s=>!M[s]||M[s].src==='snap'||M[s].price==null;
   // live quotes: Finnhub if a key is set; Yahoo relays only when the job's file is missing or stale
@@ -756,6 +778,11 @@ async function refresh(full){
   const newest=Math.max(gotSnap?snapAt:0,...Object.values(M).filter(x=>x.src==='finnhub'||x.src==='yahoo').map(x=>x.at||0));
   if(newest){lastLive=newest;persistCache()}
   lastErr=all.filter(missing).length;setStatus(newest?'live':'err');renderAll();
+}
+async function loadNew(sym){
+  await loadQuotes([sym]);persistCache();renderAll();
+  const jobs=[];if(S.prefs.fhk)jobs.push(finnhub(sym));if(!yahooDead){if(M[sym]?.price==null)jobs.push(loadIntraday(sym));if(!M[sym]?.d)jobs.push(loadDaily(sym))}
+  if(jobs.length){await Promise.allSettled(jobs);persistCache();renderAll()}
 }
 async function loadAllWeekly(){if(yahooDead)return;const need=[...allSyms(),...IDX.map(i=>i.s)].filter(s=>!M[s]?.w);if(!need.length)return;await pool(need,4,s=>loadWeekly(s));}
 function setStatus(k){
@@ -1002,7 +1029,7 @@ function toggleWatch(sym){
   const hit=S.watch.filter(w=>w.sym===sym);
   if(hit.length){S.watch=S.watch.filter(w=>w.sym!==sym);S.deleted.push(...hit.map(w=>w.id));touch();renderAll();toast(`${sym} removed from watchlist`);return}
   S.watch.push({id:uid(),sym,u:Date.now()});touch();renderAll();toast(`Watching ${sym}`);
-  if(M[sym]?.price==null||!M[sym]?.d){const jobs=[];if(S.prefs.fhk)jobs.push(finnhub(sym));if(!yahooDead)jobs.push(loadIntraday(sym),loadDaily(sym));Promise.allSettled(jobs).then(()=>{persistCache();renderAll()})}
+  if(M[sym]?.price==null||!M[sym]?.d)loadNew(sym);
 }
 function renderWatch(H){
   const el=$('wTable');if(!el)return;const held=new Set(H.map(h=>h.sym));
@@ -1016,7 +1043,7 @@ function renderWatch(H){
     html+=`<button type="button" class="sr" data-det="${esc(r.sym)}"><span><b>${esc(r.sym)}</b><small>${held.has(r.sym)?'Owned':esc((q.name||NAMES[r.sym]||'').slice(0,14))}</small></span><span><b>${px(r.P)}</b></span><span><b class="${cls(r.dayp)}">${pct(r.dayp)}</b></span><span class="${cls(r.ch)}">${r.ch==null?'—':(r.ch>=0?'+':'')+f2.format(r.ch)}</span><span>${px(q.open)}</span><span>${px(q.prev)}</span><span>${rg(q.lo,q.hi)}</span><span>${rg(q.lo52,q.hi52)}</span><span class="sp">${sparkSVG(series(r.sym,S.prefs.spark),96,26)}</span></button>`}
   setTable(el,html);
   const miss=rows.filter(r=>r.P==null).length;
-  $('wNote').textContent='Tap a stock for its chart and details; remove it from there. Swipe left for more columns.'+(miss?` ${miss} ticker${miss>1?'s are':' is'} waiting for a price: new tickers appear after the next price update (up to 15 minutes on market days, and only once sync is on).`:'');
+  $('wNote').textContent='Tap a stock for its chart and details; remove it from there. Swipe left for more columns.'+(miss?` ${miss} ticker${miss>1?'s are':' is'} without a price. Prices cover US-listed stocks and ETFs, so check the ticker symbol.`:'');
 }
 $('wf').onsubmit=e=>{e.preventDefault();const v=$('w-sym').value.trim().toUpperCase();if(!v)return;if(S.watch.some(w=>w.sym===v)){toast(`${v} is already on your watchlist`);return}toggleWatch(v);if(S.watch.some(w=>w.sym===v))$('w-sym').value=''};
 
@@ -1356,12 +1383,11 @@ function drawDetChart(){
 /* ===== analyst data, on-demand lookup, discover ===== */
 const AN={},LNEWS={},NM={},LK={},CO={},COQ={};let coOpen=false;
 const TC=['#4c8dff','#b07cff','#2fc6c0','#f2c94c','#ff6fb5'];
-const REPO=(()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];return m&&r?m[1]+'/'+r:'boxoJoe/Lotbook'})();
 const validSym=s=>/^[A-Z0-9.\-^=]{1,12}$/.test(s);
 async function loadAnalyst(){if(location.protocol==='file:')return false;try{const r=await fetch('data/analyst.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return false;const j=await r.json();Object.assign(AN,j.a||{});return true}catch(e){return false}}
 function applyLookup(j){
   const s=j.sym;if(!s||j.error||!j.q||j.q.price==null)return false;const x=M[s]??={};
-  if(!(x.src==='finnhub'&&x.at>j.at*1000))Object.assign(x,j.q,{src:'job',at:j.at*1000});
+  if(x.price==null||x.src==='snap'||!(x.at>j.at*1000))Object.assign(x,j.q,{src:'job',at:j.at*1000});else if(!x.name&&j.q.name)x.name=j.q.name;
   if(j.d&&j.d.c)x.d=j.d;if(j.w&&j.w.c)x.w=j.w;if(Array.isArray(j.i)&&j.i.length>1)x.i={c:j.i};
   if(j.an)AN[s]=j.an;
   if(j.co&&typeof j.co==='object'&&Object.keys(j.co).length)CO[s]=j.co;
@@ -1386,6 +1412,7 @@ async function ensureLookup(sym,force){
   if(!force&&LK[sym]?.state==='ok')return;if(LK[sym]?.state==='loading')return;
   const set=(state,msg,t0)=>{LK[sym]={state,msg,t0};if(det===sym)renderDetail(holdings())};
   const local=location.protocol==='file:';
+  loadQuotes([sym]).then(()=>{if(det===sym)renderDetail(holdings())});
   if(!(force&&M[sym]?.d))set('loading','Looking up…');
   // 1) saved results: an earlier live lookup (site) and the daily cache of Discover stocks (cache branch)
   const [a,b]=local?[null,null]:await Promise.all([getJ(`data/lookup/${encodeURIComponent(sym)}.json?t=${Date.now()}`,{cache:'no-store'}),getJ(`https://raw.githubusercontent.com/${REPO}/cache/lookup/${encodeURIComponent(sym)}.json`)]);
@@ -1396,7 +1423,7 @@ async function ensureLookup(sym,force){
     if(fresh&&((AN[sym]&&(CO[sym]||COQ[sym]))||liveFresh||!SY.token))return set('ok','');
     if(!have&&a&&a.error&&Date.now()-a.at*1000<3600e3)return set('err','No market data was found for this ticker.');
   }
-  if(!SY.token)return set(have?'ok':'need',have?'':'To load the chart and analyst targets for this stock, turn on sync in Settings. Or tap Watch and it arrives with the next price update.');
+  if(!SY.token)return set(have?'ok':'need',have?'':'The chart and analyst targets aren’t available for this stock. Its price still updates if it’s listed in the US.');
   // 2) live lookup through the site's GitHub job
   COQ[sym]=1;
   const t0=Date.now();
@@ -1557,7 +1584,7 @@ ${ed?`<button type="button" class="btn warn" id="l-del">${used?'Can’t delete: 
       if(!d)return er.textContent='Pick a date.';
       if(ed)Object.assign(lot,{shares:n,price:p,date:d,u:Date.now()});else S.lots.push({id:uid(),sym:sy,date:d,shares:n,price:p,u:Date.now()});
       touch();closeSheet();openSym.add(sy);renderAll();toast(ed?'Lot updated':`Added ${sh(n)} ${sy}`);
-      if(!ed&&!M[sy]?.d){Promise.allSettled([loadIntraday(sy),loadDaily(sy)]).then(()=>{persistCache();renderAll()})}
+      if(!ed&&!M[sy]?.d)loadNew(sy);
     };
   });
 }
