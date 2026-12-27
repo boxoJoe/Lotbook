@@ -209,7 +209,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .flg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}.flg span{display:flex;align-items:center;gap:5px}
 .flg i{width:9px;height:9px;border-radius:50%}.flg i.ln{width:14px;height:3px;border-radius:2px}.flg i.ring{border:2px solid var(--mute)}
 .fsay{font-size:13px;margin:8px 0 0;color:var(--mute);min-height:38px}.fsay b{color:var(--ink);font-weight:600}.fsrc{font-size:11.5px;color:var(--mute);margin:4px 0 0}.fsrc a{color:inherit}
-.fend{margin-left:auto;font-size:12px;color:var(--mute)}.fc svg text.fbig{font-size:16px;font-weight:600;fill:var(--ink)}
+.fend{margin-left:auto;font-size:12px;color:var(--mute)}.fc svg text.fbig{font-size:15px;font-weight:600;fill:var(--ink)}
 .fdn{display:flex;align-items:center;gap:14px}.fc .fdn svg{width:140px;flex:none}.fdl{flex:1}.fdl button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:5px 6px;min-height:32px;border-radius:8px;font-size:12.5px;line-height:1.25}.fdl button[aria-pressed=true]{background:var(--panel2)}.fdl i{flex:none;width:9px;height:9px;border-radius:50%}.fdl span{flex:1;overflow-wrap:anywhere}.fdl b{font-weight:600}
 .fc .fhelp{margin:0 0 8px}.fper{display:flex;gap:4px;overflow-x:auto;margin-bottom:6px}.fper button{border:0;background:none;color:var(--mute);font-size:12px;font-weight:600;padding:0 8px;min-height:32px;border-radius:8px;white-space:nowrap}.fper button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 </style>`);

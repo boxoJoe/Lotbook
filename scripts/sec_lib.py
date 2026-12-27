@@ -26,7 +26,7 @@ TIMING = re.compile(r"PointInTime|OverTime|TimingOfTransfer")
 PLACE = re.compile(r"America|Europe|Asia|Pacific|China|Japan|International|Africa|EMEA|Domestic|Foreign|Canada|"
                    r"UnitedStates|Mexico|India|Overseas|^US$|^[A-Z]{2}$")
 PLACES = {"US": "United States", "TW": "Taiwan", "CN": "China", "JP": "Japan", "KR": "South Korea", "GB": "United Kingdom",
-          "DE": "Germany", "CA": "Canada", "NonUsMember": "Outside the US"}
+          "DE": "Germany", "CA": "Canada", "NonUsMember": "Outside the US", "CountryOfDomicileMember": "Home country"}
 _state = {"cik": None, "off": False, "last": 0.0}
 
 
