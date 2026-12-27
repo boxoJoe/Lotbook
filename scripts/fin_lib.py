@@ -88,7 +88,7 @@ def _periods(frames, limit):
 def _estimates(df, ends):
     out = []
     for key, e in ends:
-        if df is not None and key in df.index:
+        if df is not None and key in df.index and "avg" in df.columns:
             v = num(df.loc[key, "avg"])
             if v is not None:
                 out.append({"e": e.isoformat(), "est": round(v, 4) if abs(v) < 1000 else int(v)})

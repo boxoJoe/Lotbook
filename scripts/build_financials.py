@@ -5,7 +5,7 @@ usage: build_financials.py <outdir> [SYM ...]   (writes <outdir>/fin/<SYM>.json 
 Statements only change when a company reports, so each stock is re-read after its earnings date, and otherwise
 weekly (analyst forecasts drift) or monthly for stocks outside the synced lists and the Discover lists.
 """
-import json, os, re, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time, traceback
 from build_cache import PAT, collect, save
 from fin_lib import due, financials_for
 from tickers import all_symbols
@@ -60,7 +60,8 @@ def main():
         try:
             fin = financials_for(s, fins.get(s))
         except Exception as e:  # noqa
-            print("failed", s, type(e).__name__, file=sys.stderr)
+            at = traceback.extract_tb(e.__traceback__)[-1]
+            print("failed", s, type(e).__name__, str(e)[:80], f"{os.path.basename(at.filename)}:{at.lineno}", file=sys.stderr)
             fails += 1
             if fails >= 6:
                 if paused:
