@@ -1,0 +1,37 @@
+name: Update all quotes
+on:
+  schedule:
+    - cron: "5,20,35,50 13-21 * * 1-5"   # US market hours (UTC)
+    - cron: "40 22 * * 1-5"              # after the close
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/fetch_quotes.py", ".github/workflows/quotes.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: quotes
+  cancel-in-progress: false
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet yfinance
+      - run: python scripts/fetch_quotes.py "$RUNNER_TEMP/quotes"
+      # One commit on its own branch, replaced each time, so main's history does not grow
+      - name: Publish quotes branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/quotes"
+          git init -q -b quotes
+          git config user.name "lotbook-quotes"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Quotes $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/quotes
