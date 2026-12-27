@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - scripts/fin_lib.py
+      - scripts/sec_lib.py
       - scripts/build_financials.py
       - .github/workflows/financials.yml
 permissions:
@@ -27,13 +28,16 @@ jobs:
       - run: pip install --quiet -r scripts/requirements-lookup.txt
       - name: Sample check (branches other than main publish nothing)
         if: github.ref != 'refs/heads/main'
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
         run: |
-          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX TSM JPM AMD KO MNSO NVDA QUBT CRS MU BRK-B SPY
+          PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out" AAPL ASX TSM JPM AMD KO MNSO NVDA QUBT CRS MU BRK-B SPY AMZN MSFT NKE CCJ ADBE HWM NOW LEU VSAT PPTA NNE RGTI WMT XOM JNJ DIS MCD UNH SAP SHOP
           for f in "$RUNNER_TEMP"/out/fin/*.json; do echo "FIN $(basename "$f" .json) $(cat "$f")"; done
       - name: Build financials
         if: github.ref == 'refs/heads/main'
         env:
           LOTBOOK_GIST: ${{ secrets.LOTBOOK_GIST }}
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
         run: PYTHONPATH=scripts python scripts/build_financials.py "$RUNNER_TEMP/out"
       - name: Publish orphan financials branch
         if: github.ref == 'refs/heads/main'

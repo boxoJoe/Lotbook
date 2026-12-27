@@ -10,11 +10,13 @@ Shape (every field optional, money in the company's reporting currency `cur`):
   re        {cur, q: [{e, est}], y: [{e, est}]}   revenue forecasts for periods not reported yet
   reLog     {"q:" or "y:" + period end: last revenue forecast seen before that period was reported}
   div       {cur, y: [{y, dps, px}]}   dividends by calendar year of the ex-date, and the year's last close
+  seg       revenue by business and country from the latest annual report on SEC EDGAR (see sec_lib)
   nextEarn  next expected report date
   pend      1 while a quarter has been reported but its statements have not arrived yet
 """
 import calendar, datetime, math, sys, time
 import yfinance as yf
+from sec_lib import segments_for
 
 INC = {"rev": ["Total Revenue", "Operating Revenue"], "cogs": ["Cost Of Revenue"], "gp": ["Gross Profit"],
        "oi": ["Operating Income"], "pre": ["Pretax Income"], "ni": ["Net Income", "Net Income Common Stockholders"]}
@@ -196,6 +198,9 @@ def financials_for(sym, prev=None, ticker=None, info=None, today=None):
     fin["cur"] = info.get("financialCurrency") or info.get("currency") or "USD"
     _earnings(fin, t, today)
     _part("dividends", lambda: _dividends(fin, t, today, info.get("currency") or "USD"))
+    seg = segments_for(sym, fin["cur"], (prev or {}).get("seg"))
+    if seg:
+        fin["seg"] = seg
     if prev:
         merge_history(fin, prev)
     return remember_forecasts(fin)
