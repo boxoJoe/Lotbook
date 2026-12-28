@@ -566,6 +566,7 @@ body.dt.dx #detail .perf{height:clamp(200px,40vh,340px)}
           <p class="note" style="margin:0">Low, average and high targets plus rating counts. Free keys cover about 87 large companies and 250 requests a day, and Lotbook stops there. Each stock takes 2. <span id="fmpUse"></span> <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
           <p class="note" style="margin:0">Finnhub adds rating counts using the Finnhub key under Price source. Its free limit is 60 requests a minute, counting live quotes, and Lotbook stops there.</p>
           <div class="row"><button class="btn sm pri" id="saveAn">Save analyst keys</button></div>
+          <p class="note" id="anInfo" style="margin:0"></p>
         </div>
       </div>
       <div class="card" id="resetCard">
@@ -1026,7 +1027,7 @@ function renderRealized(){
 const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
 for(const id of['io','fhk','relay','ghk','avk','fmpk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
-function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');$('avUse').textContent=S.prefs.avk?`Used in the last 24 hours on this device: ${apiUsed('av')} of 25.`:'';$('fmpUse').textContent=S.prefs.fmpk?`Used in the last 24 hours on this device: ${apiUsed('fmp')} of 250.`:'';
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');anInfo();$('avUse').textContent=S.prefs.avk?`Used in the last 24 hours on this device: ${apiUsed('av')} of 25.`:'';$('fmpUse').textContent=S.prefs.fmpk?`Used in the last 24 hours on this device: ${apiUsed('fmp')} of 250.`:'';
   const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
@@ -1945,8 +1946,14 @@ $('dl').onclick=()=>{const b=new Blob([$('io').value],{type:'application/json'})
 function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))throw 0;for(const l of j.lots)if(!l.id||!l.sym||!l.date||!(l.shares>0)||!(l.price>0))throw 0;S.deleted.push(...S.lots.map(l=>l.id),...S.sales.map(x=>x.id));if(Array.isArray(j.watch)){S.deleted.push(...S.watch.map(x=>x.id));S.watch=j.watch.filter(w=>w&&w.id&&w.sym).map(w=>({...w,u:Date.now()}))}S.lots=j.lots.map(l=>({...l,u:Date.now()}));S.sales=(Array.isArray(j.sales)?j.sales:[]).map(x=>({...x,u:Date.now()}));const keep=new Set([...S.lots,...S.sales,...S.watch].map(x=>x.id));S.deleted=S.deleted.filter(i=>!keep.has(i));touch();renderAll();refresh(true);toast(`Loaded ${S.lots.length} lots`)}catch(e){toast('That backup could not be read')}}
 $('imp').onclick=()=>{delete $('io').dataset.ed;importText($('io').value)};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
-$('saveSrc').onclick=()=>{delete $('fhk').dataset.ed;delete $('relay').dataset.ed;S.prefs.fhk=$('fhk').value.trim();S.prefs.relay=$('relay').value.trim();save();toast('Saved');refresh(true)};
-$('saveAn').onclick=()=>{for(const id of['avk','fmpk']){delete $(id).dataset.ed;S.prefs[id]=$(id).value.trim()}save();for(const k in MA)delete MA[k];toast('Analyst keys saved');if(det){renderDetail(holdings());ensureMoreAn(det)}};
+/* Keys are saved as soon as they are typed or pasted, and by either Save button, so a key shown in a box is a saved key. */
+const KEYF=['fhk','avk','fmpk'];
+function keepKeys(ids){let ch=false;for(const id of ids){const v=$(id).value.trim();if((S.prefs[id]||'')!==v){S.prefs[id]=v;ch=true}}if(ch){save();for(const k in MA)delete MA[k]}return ch}
+function anInfo(){const n=[['avk','Alpha Vantage'],['fmpk','Financial Modeling Prep'],['fhk','Finnhub']].filter(([k])=>S.prefs[k]).map(x=>x[1]);$('anInfo').textContent=n.length?`Saved on this device: ${n.join(', ')}. Open any stock and look for “Other analyst sources” under Analysts. Keys are not shared between devices, so add them on each one.`:'No analyst key is saved on this device yet.'}
+function keysChanged(){anInfo();if(det){renderDetail(holdings());ensureMoreAn(det)}}
+let keyT=0;for(const id of KEYF){const el=$(id),go=()=>{clearTimeout(keyT);if(keepKeys([id])){toast('Key saved');keysChanged()}};el.addEventListener('change',go);el.addEventListener('input',()=>{clearTimeout(keyT);keyT=setTimeout(go,900)})}
+$('saveSrc').onclick=()=>{clearTimeout(keyT);for(const id of[...KEYF,'relay'])delete $(id).dataset.ed;keepKeys([...KEYF,'relay']);toast('Saved');keysChanged();refresh(true)};
+$('saveAn').onclick=()=>{clearTimeout(keyT);for(const id of KEYF)delete $(id).dataset.ed;keepKeys(KEYF);toast('Analyst keys saved');keysChanged()};
 let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
 let txPlan=[];
