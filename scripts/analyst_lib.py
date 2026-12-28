@@ -2,7 +2,7 @@
 import datetime, math, sys
 import yfinance as yf
 
-MAX_FIRMS = 8
+MAX_FIRMS = 30  # the app charts the first 5 and lists the rest
 MAX_AGE_DAYS = 180
 
 

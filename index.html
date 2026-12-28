@@ -373,6 +373,9 @@ body.dt.dx #detail .perf{height:clamp(200px,40vh,340px)}
 .colinks{display:grid;gap:0;margin-top:6px}.colinks a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);color:var(--acc);font-size:14px;text-decoration:none}.colinks a::after{content:"↗";margin-left:auto;color:var(--mute)}
 .rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .rkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.mtog{display:block;margin-top:6px;padding:6px 0;min-height:32px;background:none;border:0;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.mdet{padding:2px 0 10px}.mdet h3{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 2px}.mdet small{display:block;font-size:12px;color:var(--mute)}.mdet small a{color:var(--acc)}
+.mrow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.mrow>span:first-child{color:var(--mute);font-size:12px}
 .msrc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.msrc a{color:var(--mute);font-size:13px}.msrc small{display:block;font-size:12px;color:var(--mute)}
 .rkey span{display:flex;align-items:center;gap:5px}.rkey i{width:8px;height:8px;border-radius:2px}
 .lkmsg{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
@@ -558,13 +561,11 @@ body.dt.dx #detail .perf{height:clamp(200px,40vh,340px)}
       </div>
       <div class="card" id="anCard">
         <h2>More analyst sources</h2>
-        <p class="note">Stock pages show analyst ratings and price targets from Yahoo Finance. Add a free key from any service below to see its numbers next to Yahoo’s. Keys and results stay on this device.</p>
+        <p class="note">Stock pages show analyst ratings and price targets from Yahoo Finance. Add a free key from a service below to see its numbers next to Yahoo’s. Alpha Vantage was removed because it now charges for analyst data. Keys and results stay on this device.</p>
         <div style="display:grid;gap:10px;margin-top:10px">
-          <label class="f">Alpha Vantage key<input id="avk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
-          <p class="note" style="margin:0">Average target and rating counts. Free keys allow 25 requests a day and 5 a minute, and Lotbook stops there. <span id="avUse"></span> <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener noreferrer">Get a key</a></p>
           <label class="f">Financial Modeling Prep key<input id="fmpk" autocomplete="off" spellcheck="false" placeholder="Paste key"></label>
-          <p class="note" style="margin:0">Low, average and high targets plus rating counts. Free keys cover about 87 large companies and 250 requests a day, and Lotbook stops there. Each stock takes 2. <span id="fmpUse"></span> <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
-          <p class="note" style="margin:0">Finnhub adds rating counts using the Finnhub key under Price source. Its free limit is 60 requests a minute, counting live quotes, and Lotbook stops there.</p>
+          <p class="note" style="margin:0">Low, average and high targets, rating counts, and each firm’s recent rating changes. Free keys cover about 87 large companies and 250 requests a day, and Lotbook stops there. Each stock takes 2, and opening its details takes up to 3 more. <span id="fmpUse"></span> <a href="https://site.financialmodelingprep.com/pricing-plans" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+          <p class="note" style="margin:0">Finnhub adds rating counts and their month-by-month trend using the Finnhub key under Price source. <a href="https://finnhub.io/register" target="_blank" rel="noopener noreferrer">Get a key</a> Its free limit is 60 requests a minute, counting live quotes, and Lotbook stops there.</p>
           <div class="row"><button class="btn sm pri" id="saveAn">Save analyst keys</button></div>
           <p class="note" id="anInfo" style="margin:0"></p>
         </div>
@@ -1025,9 +1026,9 @@ function renderRealized(){
   svg.innerHTML=`<line x1="6" x2="${W-54}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".3"/><path d="${dpath}" fill="none" stroke="${c>=0?'var(--up)':'var(--dn)'}" stroke-width="2"/><text x="${W-48}" y="${Y(c)+4}" font-size="12" font-weight="600" fill="currentColor">${moneyK(c)}</text><text x="6" y="${H-4}" font-size="11" fill="currentColor" opacity=".6">${fdate(t0)}</text><text x="${W-54}" y="${H-4}" font-size="11" fill="currentColor" opacity=".6" text-anchor="end">Today</text>`;
 }
 const setGhk=()=>{$('ghk').value=SY.token?'••••••••'+SY.token.slice(-4):''};
-for(const id of['io','fhk','relay','ghk','avk','fmpk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
+for(const id of['io','fhk','relay','ghk','fmpk'])$(id).addEventListener('input',()=>$(id).dataset.ed=1);
 const setF=(id,v)=>{const e=$(id);if(!e.dataset.ed&&document.activeElement!==e)e.value=v};
-function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('avk',S.prefs.avk||'');setF('fmpk',S.prefs.fmpk||'');anInfo();$('avUse').textContent=S.prefs.avk?`Used in the last 24 hours on this device: ${apiUsed('av')} of 25.`:'';$('fmpUse').textContent=S.prefs.fmpk?`Used in the last 24 hours on this device: ${apiUsed('fmp')} of 250.`:'';
+function renderData(){setF('io',JSON.stringify({app:'lotbook',v:1,lots:S.lots,sales:S.sales,watch:S.watch},null,1));setF('fhk',S.prefs.fhk);setF('relay',S.prefs.relay);setF('fmpk',S.prefs.fmpk||'');anInfo();$('fmpUse').textContent=S.prefs.fmpk?`Used in the last 24 hours on this device: ${apiUsed('fmp')} of 250.`:'';
   const r=['Yahoo direct','corsproxy.io relay','allorigins relay','codetabs relay'];$('srcInfo').textContent=(snapAt?`Price file from the site's GitHub job: ${new Date(snapAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:'')+(S.prefs.fhk?'Live quotes from Finnhub. ':'')+(yahooDead?'Yahoo relays unreachable from this device.':'')}
 
 function renderAll(){
@@ -1597,18 +1598,12 @@ async function anGet(url){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);
   try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});
     if(r.status===401)throw anErr('the key was not accepted');
-    if(r.status===402||r.status===403)throw anErr('not included in the free plan for this stock');
+    if(r.status===402||r.status===403)throw Object.assign(anErr('not included in the free plan for this stock'),{plan:1});
     if(r.status===429)throw Object.assign(anErr('the free limit is used up for now'),{lim:1});
     if(!r.ok)throw anErr('no answer right now');
     return await r.json()}finally{clearTimeout(t)}
 }
 const ASRC=[
-  {id:'av',name:'Alpha Vantage',key:'avk',cost:1,url:'https://www.alphavantage.co/documentation/#company-overview',
-    async get(sym,k){
-      const j=await anGet(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`);
-      const m=j.Information||j.Note||j['Error Message'];if(m){const lim=/limit|per day|per minute|per second|frequency/i.test(m);throw Object.assign(anErr(lim?'the free limit is used up for now':'the key was not accepted'),{lim:lim?(/per day|daily/i.test(m)?2:1):0})}
-      const t=anum(j.AnalystTargetPrice);
-      return{rec:anRec(j,['AnalystRatingStrongBuy','AnalystRatingBuy','AnalystRatingHold','AnalystRatingSell','AnalystRatingStrongSell']),pt:t>0?{mean:t}:null}}},
   {id:'fmp',name:'Financial Modeling Prep',key:'fmpk',cost:2,url:'https://site.financialmodelingprep.com/developer/docs/stable/price-target-consensus',
     async get(sym,k){
       const q=`?symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`,b='https://financialmodelingprep.com/stable/';
@@ -1621,7 +1616,8 @@ const ASRC=[
     async get(sym,k){
       const j=await anGet(`https://finnhub.io/api/v1/stock/recommendation?symbol=${encodeURIComponent(sym.replace(/-/g,'.'))}&token=${encodeURIComponent(k)}`);
       const r=(Array.isArray(j)?j:[]).filter(x=>x&&x.period).sort((a,b)=>a.period<b.period?1:-1)[0];
-      return{rec:r?anRec(r,['strongBuy','buy','hold','sell','strongSell']):null,asOf:r?r.period:''}}}
+      const all=(Array.isArray(j)?j:[]).filter(x=>x&&x.period).sort((a,b)=>a.period<b.period?1:-1);
+      return{rec:r?anRec(r,['strongBuy','buy','hold','sell','strongSell']):null,asOf:r?r.period:'',hist:all.slice(0,6).map(x=>({d:x.period,...(anRec(x,['strongBuy','buy','hold','sell','strongSell'])||{sb:0,b:0,h:0,s:0,ss:0})}))}}}
 ];
 const maLoad=()=>{try{return JSON.parse(localStorage.getItem(MAKEY))||{}}catch(e){return{}}};
 function maSave(id,sym,v){try{const c=maLoad();c[id+':'+sym]=v;for(const k in c)if(!(Date.now()-c[k].at<MADAY))delete c[k];localStorage.setItem(MAKEY,JSON.stringify(c))}catch(e){}}
@@ -1645,6 +1641,48 @@ async function ensureMoreAn(sym){
     if(det===sym)renderDetail(holdings());
   }));
 }
+/* Details behind a source's row, opened per stock. FMP's are fetched only when the row is opened (they count toward
+   its daily cap) and kept for a day; Finnhub's month-by-month counts arrive with its summary. */
+const MOPEN={},MX={},FMPNO='lotbook.fmpno.v1';
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const fmpNo=()=>{try{return JSON.parse(localStorage.getItem(FMPNO))||{}}catch(e){return{}}};
+async function ensureFmpDetail(sym){
+  const k=S.prefs.fmpk,id='fmpx:'+sym;if(!k)return;
+  const m=MX[id];if(m&&(m.load||Date.now()-m.at<(m.err?6e4:MADAY)))return;
+  const c=maLoad()[id];if(c&&Date.now()-c.at<MADAY){MX[id]=c;if(det===sym)renderDetail(holdings());return}
+  // endpoints the plan refused before are not asked again for a week
+  const no=fmpNo(),want=['grades','price-target-summary','price-target-news'].filter(e=>!(Date.now()-no[e]<7*MADAY));
+  const stop=apiTake('fmp',want.length);
+  if(stop){MX[id]={err:stop,at:Date.now()};if(det===sym)renderDetail(holdings());return}
+  const mine=MX[id]={load:1};if(det===sym)renderDetail(holdings());
+  const q=`?symbol=${encodeURIComponent(sym.replace(/\./g,'-'))}&apikey=${encodeURIComponent(k)}`,b='https://financialmodelingprep.com/stable/';
+  const rs=await Promise.allSettled(want.map(e=>anGet(b+e+q+(e==='price-target-news'?'&limit=10':''))));
+  const got={};let err='';
+  rs.forEach((x,i)=>{if(x.status==='fulfilled')got[want[i]]=x.value;else{err=x.reason.say||'could not be reached';if(x.reason.plan&&want[i]==='price-target-news'){no[want[i]]=Date.now();try{localStorage.setItem(FMPNO,JSON.stringify(no))}catch(e){}}if(x.reason.lim)apiBlock('fmp',12*36e5)}});
+  if(MX[id]!==mine)return;
+  const arr=v=>Array.isArray(v)?v:v&&typeof v==='object'&&!v['Error Message']?[v]:[];
+  const v={at:Date.now()};
+  v.gr=arr(got.grades).filter(g=>g&&g.gradingCompany).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,15).map(g=>({d:String(g.date||'').slice(0,10),f:String(g.gradingCompany),p:String(g.previousGrade||''),n:String(g.newGrade||''),a:String(g.action||'')}));
+  const sm=arr(got['price-target-summary'])[0];
+  if(sm)v.sum=[['Last month','lastMonth'],['Last quarter','lastQuarter'],['Last year','lastYear'],['All time','allTime']].map(([l,f])=>({l,n:Math.round(anum(sm[f+'Count'])),avg:anum(sm[f+'AvgPriceTarget'])})).filter(x=>x.n>0&&x.avg>0);
+  v.news=arr(got['price-target-news']).filter(n=>n&&safeUrl(n.newsURL)).sort((a,b)=>String(b.publishedDate).localeCompare(String(a.publishedDate))).slice(0,8).map(n=>({d:String(n.publishedDate||'').slice(0,10),u:n.newsURL,t:String(n.newsTitle||''),f:String(n.analystCompany||n.analystName||''),pt:anum(n.priceTarget),pub:String(n.newsPublisher||'')}));
+  if(!v.gr.length&&!(v.sum||[]).length&&!v.news.length)MX[id]={err:err||'no details for this stock',at:Date.now()};
+  else{MX[id]=v;maSave('fmpx',sym,v)}
+  if(det===sym)renderDetail(holdings());
+}
+function anDetailHTML(a,sym,v){
+  const recRow=x=>`<div class="mrow"><span>${esc(mdy(x.d))}</span><span>${x.sb+x.b} buy · ${x.h} hold · ${x.s+x.ss} sell<small>${x.sb} strong buy, ${x.b} buy, ${x.s} sell, ${x.ss} strong sell</small></span></div>`;
+  if(a.id==='fh')return`<div class="mdet"><h3>Rating counts by month</h3>${(v.hist||[]).map(recRow).join('')}<p class="note">Finnhub’s free plan gives counts only, with no firm names, targets or reports.</p></div>`;
+  const x=MX['fmpx:'+sym];
+  if(!x||x.load)return'<div class="mdet"><small>Loading details…</small></div>';
+  if(x.err)return`<div class="mdet"><small>Details unavailable: ${esc(x.err)}.</small></div>`;
+  const act={upgrade:'Upgraded',downgrade:'Downgraded',maintain:'Kept',initiate:'Started',initialise:'Started',reiterate:'Repeated'};
+  let h='<div class="mdet">';
+  if((x.sum||[]).length)h+=`<h3>Targets issued</h3>${x.sum.map(o=>`<div class="mrow"><span>${o.l}</span><span>${o.n} target${o.n>1?'s':''}, average <b>${px(o.avg)}</b></span></div>`).join('')}`;
+  if(x.news.length)h+=`<h3>Recent targets and their coverage</h3>${x.news.map(n=>`<div class="mrow"><span>${esc(mdy(n.d))}</span><span>${n.f?esc(n.f)+(n.pt>0?': ':''):''}${n.pt>0?`<b>${px(n.pt)}</b>`:''}<small><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.t||'Read the coverage')}</a>${n.pub?' · '+esc(n.pub):''}</small></span></div>`).join('')}`;
+  if(x.gr.length)h+=`<h3>Latest rating by firm</h3>${x.gr.map(g=>`<div class="mrow"><span>${esc(mdy(g.d))}</span><span>${esc(g.f)}: <b>${esc(g.n||'—')}</b><small>${esc(act[g.a.toLowerCase()]||g.a)}${g.p&&g.p!==g.n?' from '+esc(g.p):''}</small></span></div>`).join('')}`;
+  return h+`<p class="note">${x.news.length?'Links go to published coverage of each call. ':''}The analysts’ full reports are sold by their firms and are not public.</p></div>`;
+}
 function moreAnHTML(sym,P){
   const on=ASRC.filter(a=>S.prefs[a.key]);if(!on.length)return'';
   const row=a=>{
@@ -1658,7 +1696,8 @@ function moreAnHTML(sym,P){
       const n=r?`<small>${r.sb+r.b} buy · ${r.h} hold · ${r.s+r.ss} sell${v.asOf?`, as of ${mdy(v.asOf)}`:''}</small>`:'';
       body=t+n;
     }
-    return`<div class="msrc"><a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.name}</a><div>${body}</div></div>`};
+    const can=v&&!v.load&&!v.err&&(a.id==='fmp'?(v.rec||v.pt):(v.hist||[]).length>1),open=can&&MOPEN[a.id+':'+sym];
+    return`<div class="msrc"><a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.name}</a><div>${body}${can?`<button type="button" class="mtog" data-act="anx" data-id="${a.id}" aria-expanded="${!!open}">${open?'Hide details':'Show details'}</button>`:''}</div></div>${open?anDetailHTML(a,sym,v):''}`};
   return`<div class="dsec"><h2>Other analyst sources</h2>${on.map(row).join('')}<p class="note">Each service polls its own set of analysts, so the numbers differ and the same analyst can appear in more than one. Checked at most once a day per stock.</p></div>`;
 }
 function analystHTML(sym,P){return yahooAnHTML(sym,P)+moreAnHTML(sym,P)}
@@ -1668,10 +1707,12 @@ function yahooAnHTML(sym,P){
   const seg=[['sb','Strong buy','hsl(135 55% 34%)'],['b','Buy','hsl(135 40% 46%)'],['h','Hold','#8b93a1'],['s','Sell','hsl(4 60% 55%)'],['ss','Strong sell','hsl(4 70% 40%)']].filter(([k])=>r[k]>0);
   const p=a.pt||{},up=p.mean&&P?(p.mean/P-1)*100:null;
   if(!lab&&!tot&&!p.mean)return'';
+  const yf=(a.firms||[]).filter(f=>f&&f.f&&f.pt>0),yo=MOPEN['y:'+sym];
   return`<div class="dsec"><h2>Analysts</h2>
 ${lab||a.n?`<div style="font-size:14px;margin-bottom:8px">${lab?`<b>${lab}</b> consensus`:''}${a.n?`${lab?' · ':''}<span class="mute">${a.n} analysts</span>`:''}</div>`:''}
 ${tot?`<div class="rbar">${seg.map(([k,l,c])=>`<i style="flex:${r[k]};background:${c}" title="${l}: ${r[k]}"></i>`).join('')}</div><div class="rkey">${seg.map(([k,l,c])=>`<span><i style="background:${c}"></i>${l} ${r[k]}</span>`).join('')}</div>`:''}
 ${p.mean?`<div class="stats" style="margin-top:8px"><div><span>Lowest target</span><b>${px(p.low)}</b></div><div><span>Average target</span><b>${px(p.mean)} ${up==null?'':`<small class="${cls(up)}" style="font-weight:500">${pct(up)}</small>`}</b></div><div><span>Highest target</span><b>${px(p.high)}</b></div></div>`:''}
+${yf.length?`<button type="button" class="mtog" data-act="anx" data-id="y" aria-expanded="${!!yo}">${yo?'Hide':'Show'} each firm’s latest target (${yf.length})</button>${yo?`<div class="mdet">${yf.map(f=>{const u=P?(f.pt/P-1)*100:null;return`<div class="mrow"><span>${esc(mdy(f.d))}</span><span>${esc(f.f)}: <b>${px(f.pt)}</b>${u==null?'':` <span class="${cls(u)}">${pct(u)}</span>`}<small>${esc(f.g||'')}${f.prior&&f.prior!==f.pt?`${f.g?' · ':''}was ${px(f.prior)}`:''}</small></span></div>`}).join('')}<p class="note">Firms that changed a rating or target in the last 6 months. The analysts’ full reports are sold by their firms and are not public.</p></div>`:''}`:''}
 <p class="note">Source: ratings and 12-month targets as published by <a href="https://finance.yahoo.com/quote/${encodeURIComponent(sym)}/analysis/" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>, refreshed daily. They are analysts’ opinions, not advice.</p></div>`;
 }
 
@@ -1931,6 +1972,7 @@ document.body.addEventListener('click',e=>{
   if(a==='wswap'){setSwap(sym);return}
   if(a==='wcancel'){setSwap('');return}
   if(a==='lookup'){ensureLookup(sym,true);return}
+  if(a==='anx'&&det){const k=t.dataset.id+':'+det;MOPEN[k]=!MOPEN[k];if(MOPEN[k]&&t.dataset.id==='fmp')ensureFmpDetail(det);const y=isWide()?$('detail').scrollTop:scrollY;renderDetail(holdings());if(isWide())$('detail').scrollTop=y;else scrollTo(0,y);return}
   if(a==='lots'){openSym.has(sym)?openSym.delete(sym):openSym.add(sym);renderHoldings(holdings())}
   else if(a==='add')lotSheet(sym);
   else if(a==='sell')sellSheet(sym);
@@ -1947,13 +1989,13 @@ function importText(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.lots))t
 $('imp').onclick=()=>{delete $('io').dataset.ed;importText($('io').value)};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
 /* Keys are saved as soon as they are typed or pasted, and by either Save button, so a key shown in a box is a saved key. */
-const KEYF=['fhk','avk','fmpk'];
+const KEYF=['fhk','fmpk'];
 function keepKeys(ids){let ch=false;for(const id of ids){const v=$(id).value.trim();if((S.prefs[id]||'')!==v){S.prefs[id]=v;ch=true}}if(ch){save();for(const k in MA)delete MA[k]}return ch}
-function anInfo(){const n=[['avk','Alpha Vantage'],['fmpk','Financial Modeling Prep'],['fhk','Finnhub']].filter(([k])=>S.prefs[k]).map(x=>x[1]);$('anInfo').textContent=n.length?`Saved on this device: ${n.join(', ')}. Open any stock and look for “Other analyst sources” under Analysts. Keys are not shared between devices, so add them on each one.`:'No analyst key is saved on this device yet.'}
+function anInfo(){const n=[['fmpk','Financial Modeling Prep'],['fhk','Finnhub']].filter(([k])=>S.prefs[k]).map(x=>x[1]);$('anInfo').textContent=n.length?`Saved on this device: ${n.join(', ')}. Open any stock and look for “Other analyst sources” under Analysts. Keys are not shared between devices, so add them on each one.`:'No analyst key is saved on this device yet.'}
 function keysChanged(){anInfo();if(det){renderDetail(holdings());ensureMoreAn(det)}}
-let keyT=0;for(const id of KEYF){const el=$(id),go=()=>{clearTimeout(keyT);if(keepKeys([id])){toast('Key saved');keysChanged()}};el.addEventListener('change',go);el.addEventListener('input',()=>{clearTimeout(keyT);keyT=setTimeout(go,900)})}
-$('saveSrc').onclick=()=>{clearTimeout(keyT);for(const id of[...KEYF,'relay'])delete $(id).dataset.ed;keepKeys([...KEYF,'relay']);toast('Saved');keysChanged();refresh(true)};
-$('saveAn').onclick=()=>{clearTimeout(keyT);for(const id of KEYF)delete $(id).dataset.ed;keepKeys(KEYF);toast('Analyst keys saved');keysChanged()};
+const keyT={};for(const id of KEYF){const el=$(id),go=()=>{clearTimeout(keyT[id]);if(keepKeys([id])){toast('Key saved');keysChanged()}};el.addEventListener('change',go);el.addEventListener('input',()=>{clearTimeout(keyT[id]);keyT[id]=setTimeout(go,900)})}
+$('saveSrc').onclick=()=>{for(const k in keyT)clearTimeout(keyT[k]);for(const id of[...KEYF,'relay'])delete $(id).dataset.ed;keepKeys([...KEYF,'relay']);toast('Saved');keysChanged();refresh(true)};
+$('saveAn').onclick=()=>{for(const k in keyT)clearTimeout(keyT[k]);for(const id of KEYF)delete $(id).dataset.ed;keepKeys(KEYF);toast('Analyst keys saved');keysChanged()};
 let rArm=false;$('reset').onclick=()=>{if(!rArm){rArm=true;$('reset').textContent='Tap again to reset';return}const p=S.prefs,wl=S.watch,dl=[...S.deleted,...S.lots.map(l=>l.id),...S.sales.map(x=>x.id)];S=seed();S.prefs=p;S.watch=wl;S.lots.forEach(l=>l.u=Date.now());S.deleted=dl;touch();rArm=false;$('reset').textContent='Reset to starting lots';renderAll();refresh(true);toast('Reset to starting lots')};
 
 let txPlan=[];
